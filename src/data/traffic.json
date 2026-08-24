@@ -1,0 +1,130 @@
+[
+  {
+    "id": "SEG-01",
+    "segment": "Anna Nagar Arterial (Exit 3 - Exit 5)",
+    "location": "Anna Nagar",
+    "congestion_level": "gridlock",
+    "avg_speed_kph": 6,
+    "notes": "Two lanes closed for the multi-vehicle collision at Exit 4. Queue extending 2.1km northbound."
+  },
+  {
+    "id": "SEG-02",
+    "segment": "Anna Nagar Blvd",
+    "location": "Anna Nagar",
+    "congestion_level": "heavy",
+    "avg_speed_kph": 14,
+    "notes": "Absorbing diverted arterial traffic."
+  },
+  {
+    "id": "SEG-03",
+    "segment": "Elm St Corridor",
+    "location": "Anna Nagar",
+    "congestion_level": "moderate",
+    "avg_speed_kph": 26,
+    "notes": "Normal peak loading."
+  },
+  {
+    "id": "SEG-04",
+    "segment": "Riverside Ave (2nd - 6th)",
+    "location": "Riverside",
+    "congestion_level": "gridlock",
+    "avg_speed_kph": 4,
+    "notes": "Southbound lanes closed at 4th St for subsidence. Surface water on remaining lanes."
+  },
+  {
+    "id": "SEG-05",
+    "segment": "Riverside Bridge Approach",
+    "location": "Riverside",
+    "congestion_level": "heavy",
+    "avg_speed_kph": 12,
+    "notes": "Collision recovery in progress, wet carriageway."
+  },
+  {
+    "id": "SEG-06",
+    "segment": "Riverside West Loop",
+    "location": "Riverside",
+    "congestion_level": "moderate",
+    "avg_speed_kph": 24,
+    "notes": "Signed diversion route, loading above normal."
+  },
+  {
+    "id": "SEG-07",
+    "segment": "Harbor Road (Gate 3 - Dock St)",
+    "location": "Harbor Point",
+    "congestion_level": "gridlock",
+    "avg_speed_kph": 0,
+    "notes": "Closed - impassable standing water. Freight queuing on the approach ramp."
+  },
+  {
+    "id": "SEG-08",
+    "segment": "Dock Street",
+    "location": "Harbor Point",
+    "congestion_level": "heavy",
+    "avg_speed_kph": 9,
+    "notes": "Single lane running past wind-blown debris."
+  },
+  {
+    "id": "SEG-09",
+    "segment": "Port Access Ramp",
+    "location": "Harbor Point",
+    "congestion_level": "heavy",
+    "avg_speed_kph": 11,
+    "notes": "Backed up behind the Harbor Road closure."
+  },
+  {
+    "id": "SEG-10",
+    "segment": "Market Lane",
+    "location": "Old Town",
+    "congestion_level": "gridlock",
+    "avg_speed_kph": 0,
+    "notes": "Fully blocked by a wedged delivery vehicle. No through route to the eastern quarter."
+  },
+  {
+    "id": "SEG-11",
+    "segment": "Cathedral St",
+    "location": "Old Town",
+    "congestion_level": "moderate",
+    "avg_speed_kph": 19,
+    "notes": "Surface water forming at blocked drains during heavy rainfall."
+  },
+  {
+    "id": "SEG-12",
+    "segment": "Guild Row",
+    "location": "Old Town",
+    "congestion_level": "light",
+    "avg_speed_kph": 28,
+    "notes": "Free running."
+  },
+  {
+    "id": "SEG-13",
+    "segment": "Innovation Ave (1st - 9th)",
+    "location": "Ward 7",
+    "congestion_level": "heavy",
+    "avg_speed_kph": 10,
+    "notes": "All nine junction signals dark. Manual point control at three intersections only."
+  },
+  {
+    "id": "SEG-14",
+    "segment": "Ward 7 Ring Road",
+    "location": "Ward 7",
+    "congestion_level": "moderate",
+    "avg_speed_kph": 22,
+    "notes": "Elevated volume from Innovation Ave avoidance."
+  },
+  {
+    "id": "SEG-15",
+    "segment": "5th St Connector",
+    "location": "Ward 7",
+    "congestion_level": "light",
+    "avg_speed_kph": 31,
+    "notes": "Utility lane closure lifted, running normally."
+  },
+  {
+    "id": "SEG-16",
+    "segment": "Anna Nagar Hospital Approach",
+    "location": "Anna Nagar",
+    "congestion_level": "gridlock",
+    "avg_speed_kph": 0,
+    "notes": "Blocked by queue spillback from the Exit 4 collision. Ambulance access to the emergency department degraded."
+  }
+]

@@ -1,0 +1,244 @@
+# Smart City Operations Assistant
+
+An AI decision-support tool for the operations centre of **Meridian City**, a fully
+simulated city. A human operator asks questions in plain language — *what's happening in
+Riverside, which ambulances are free, what does procedure say about a burst trunk main* —
+and a LangGraph agent plans which data tools to call, runs them against the city's
+incident log, resources, traffic and weather feeds, retrieves the relevant standard
+operating procedure, and answers with the facts and the SOP it relied on. It **advises**:
+it never dispatches, closes, or notifies anything, and the eval suite checks that on every
+single case. Built on Next.js (App Router) and LangGraph.js, traced and evaluated with
+LangSmith, deployable to Vercel with no database and no external services beyond OpenAI.
+
+---
+
+## Architecture
+
+```
+  ┌──────────────────────────── DATA (bundled JSON, no database) ─────────────────────────┐
+  │  incidents.json    resources.json   departments.json                                  │
+  │  traffic.json      weather.json     locations.json      sops/*.md ──► sops.json       │
+  └───────────────────────────────────────┬───────────────────────────────────────────────┘
+                                          │  loaded by src/lib/city.ts
+                                          ▼
+  ┌──────────────────────────── TOOLS (plain functions, unit-tested) ─────────────────────┐
+  │  search_incidents   find_nearby_resources   get_traffic_status                        │
+  │  get_weather        get_department_status   search_city_policies ──► embeddings + cosine
+  └───────────────────────────────────────┬───────────────────────────────────────────────┘
+                                          │  wrapped by src/lib/agent/toolRegistry.ts
+                                          ▼
+  ┌──────────────────────────── LANGGRAPH AGENT ─────────────────────────────────────────┐
+  │                                                                                       │
+  │   START ──► plan_response ──► execute_tools ──► assess_coverage ──► synthesize_answer │
+  │              (router)          (parallel)        (reflection)        (+ citations)    │
+  │                   │                 ▲                  │                     │        │
+  │                   │                 └──────────────────┘                     ▼        │
+  │                   │                   follow-up hop (max 2 rounds)          END       │
+  │                   └───────────────────────────────────────────────────────────▲       │
+  │                                     no tools needed                            │       │
+  │                                                                                        │
+  │   Also on the same model layer: classify_incident · rank_priorities                    │
+  │                                 detect_cascades   · daily_situation_report             │
+  └───────────────────────────────────────┬───────────────────────────────────────────────┘
+                                          │  HTTP, server-side only
+                                          ▼
+  ┌──────────────────────────── UI (Next.js App Router) ─────────────────────────────────┐
+  │  /api/chat  /api/capabilities  /api/city  /api/graph                                  │
+  │       │                                                                               │
+  │       ▼                                                                               │
+  │  Summary bar · Leaflet map (OSM tiles) · Incident list + detail · Chat panel           │
+  │                                          with "used: <tools>" tags                     │
+  └───────────────────────────────────────────────────────────────────────────────────────┘
+
+                    ╎ side path — never in the request path
+                    ╎
+  ┌─────────────────▼─────────────────────────────────────────────────────────────────────┐
+  │  LANGSMITH                                                                            │
+  │   • Tracing   — every node and model call logged automatically via env vars           │
+  │   • Dataset   — evals/dataset.json, 10 cases, synced on run                           │
+  │   • Evaluate  — 47 checks (13 deterministic types + 1 batched model rubric)           │
+  │                 recorded as a comparable Experiment per run                            │
+  └───────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+Tool rounds are capped at **2** (`MAX_TOOL_ROUNDS` in `src/lib/agent/routing.ts`), so a
+chain is never more than 2–3 hops. The cap is enforced in code, not by asking the model
+nicely. The routing predicates are deliberately free of any LangGraph or model import so
+they can be unit-tested directly.
+
+---
+
+## GenAI concepts demonstrated
+
+| Concept | Where | What it does |
+| --- | --- | --- |
+| **Agent orchestration** | `src/lib/agent/graph.ts` | Explicit `StateGraph` with four named nodes and conditional edges, not a single mega-prompt. The path taken is surfaced in the UI. |
+| **Routing / planning** | `plan_response` node | An LLM decides which of six tools the question needs, before any of them run. |
+| **Tool calling** | `src/lib/agent/toolRegistry.ts`, `src/lib/tools/` | Six tools, each a plain unit-tested function first and a model-facing tool second. |
+| **Reflection** | `assess_coverage` node | Reviews what came back and requests one follow-up round if a named gap remains. |
+| **RAG** | `src/lib/rag/embeddings.ts`, `search_city_policies` | OpenAI embeddings over 25 SOP chunks, in-memory cosine similarity, no vector DB. Answers cite the source document. |
+| **Grounded citation** | `synthesize_answer` node | Cites only documents that appear in the tool results; citations are extracted structurally, not parsed out of prose. |
+| **Negative retrieval** | relevance floor in `embeddings.ts` | Returns nothing when no policy is relevant, so "no procedure covers this" is an honest answer rather than a prompt instruction. |
+| **Structured output** | `src/lib/agent/schemas.ts` | Zod schemas throughout. Enums are built from the seed data so the model cannot invent a department that doesn't exist. |
+| **Classification** | `classifyIncident()` | Raw informal report → type, severity, district, owning department, confidence. |
+| **Reasoning-before-answer** | `IncidentClassificationSchema` | `reasoning` is declared *before* the labels: structured output is generated in field order, so the model thinks before it commits. |
+| **Ranking with justification** | `rankPriorities()` | Ranks active incidents on severity, cascading effect, and impact on the city's ability to respond next. |
+| **Causal reasoning** | `detectCascades()` | Code groups incidents by time+place; the model decides which groups are genuinely causal and narrates the mechanism. |
+| **Summarization** | `dailySituationReport()` | Counts and response times are computed in code and quoted by the model, never recomputed by it. |
+| **Guardrails** | synthesis prompt + `no_claimed_action` check | The assistant must never report having acted; asserted on every chat case in the eval suite. |
+| **Observability** | LangSmith | Every node and model call traced automatically; each eval run recorded as a comparable Experiment. |
+| **Evaluation** | `evals/` | 10 cases across three agent surfaces, 47 checks, mostly deterministic. |
+
+---
+
+## Running locally
+
+```bash
+npm install
+cp .env.local.example .env.local     # then add your OPENAI_API_KEY
+npm run dev
+```
+
+Open http://localhost:3000.
+
+Only `OPENAI_API_KEY` is required. Without it the dashboard still renders — the map,
+incident list and detail all work on the bundled data — and the chat panel disables itself
+with a visible reason. Adding the three `LANGCHAIN_*` variables turns on tracing; see
+`.env.local.example`, which documents what each key is for.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Dashboard + agent on localhost:3000 |
+| `npm test` | 80 Jest unit tests over the tool logic — **no API key needed** |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run smoke` | 4 operator questions through the real graph, printing the path taken |
+| `npm run smoke:capabilities` | Classification, priority ranking, cascade detection, sitrep |
+| `npm run probe:rag` | Prints SOP retrieval scores for a query — separates retrieval bugs from synthesis bugs |
+| `npm run measure` | Measures agent latency, cold vs warm, against the Vercel timeout |
+| `npm run eval` | Scores the agent on the 10-case dataset, records a LangSmith experiment |
+| `npm run eval:local` | Same scoring, terminal only, nothing pushed |
+| `npm run build:sops` | Rebuilds `src/data/sops.json` from the SOP markdown |
+
+---
+
+## Deploying to Vercel
+
+**1. Push to GitHub.** Confirm `.env.local` is not in the commit — it is gitignored, and
+no secret value appears in any build output (verified by scanning all 70 built files).
+
+**2. Import the repo in Vercel.** New Project → import the repo. Framework preset
+(Next.js), build command, and output directory are all detected automatically.
+
+**3. Set environment variables** in Settings → Environment Variables, for *Production,
+Preview and Development*:
+
+| Variable | Required | Value |
+| --- | --- | --- |
+| `OPENAI_API_KEY` | yes | your OpenAI key |
+| `LANGCHAIN_TRACING_V2` | no | `true` |
+| `LANGCHAIN_API_KEY` | no | your LangSmith key |
+| `LANGCHAIN_PROJECT` | no | `smart-city-ops` |
+
+**4. Deploy.** No other configuration is needed.
+
+**No `vercel.json`.** There is nothing it would carry: the runtime and timeout are set
+with route segment config exports (`export const runtime`, `export const maxDuration`),
+which is the idiomatic App Router way and which Vercel reads directly. There are no
+rewrites, headers, redirects or cron jobs. An empty config file would be noise.
+
+### Function timeout — read this before deploying
+
+Measured with `npm run measure` (6 representative questions, including the worst case of a
+two-round chain that also does policy retrieval):
+
+| | |
+| --- | --- |
+| Cold call, including embedding index build | 8.4s |
+| Warm median | 8.3s |
+| Warm slowest | **8.8s** |
+
+**Vercel's default function timeout on Hobby is 10s.** The slowest measured call leaves
+about 1.2 seconds of headroom, and that is *before* Vercel's own lambda cold-start
+overhead and any OpenAI latency spike. On the default it would time out intermittently —
+the worst kind of failure to discover after deploying.
+
+This is already handled: `src/app/api/chat/route.ts` and
+`src/app/api/capabilities/route.ts` both export `maxDuration = 60`, which Vercel honours
+up to the 60s Hobby ceiling. Nothing further is needed, but **do not remove those exports**,
+and if you add another agent-backed route, set it there too.
+
+Both also export `runtime = "nodejs"`; LangGraph and the OpenAI SDK do not run on Edge.
+LangChain packages are listed in `serverExternalPackages` in `next.config.mjs` so Vercel's
+Node runtime loads them directly rather than bundling them.
+
+### Where the API keys are used
+
+Every key is read in server-only code. Confirmed three ways: no `NEXT_PUBLIC_` prefix
+anywhere in the repo, no `"use client"` file reads `process.env`, and a scan of all built
+output finds no secret value.
+
+| File | Uses | Context |
+| --- | --- | --- |
+| `src/lib/agent/model.ts` | `OPENAI_API_KEY`, `LANGCHAIN_*` | Server module, imported only by API routes and Node scripts |
+| `src/lib/rag/embeddings.ts` | `OPENAI_API_KEY` (via `OpenAIEmbeddings`) | Server module |
+| `src/app/api/chat/route.ts` | indirectly | Route handler, `runtime = "nodejs"` |
+| `src/app/api/capabilities/route.ts` | indirectly | Route handler, `runtime = "nodejs"` |
+| `src/app/page.tsx` | `!!process.env.OPENAI_API_KEY` | Server component. Only the **boolean** crosses to the client, to show the "agent ready" badge — never the key. |
+
+The browser only ever talks to `/api/*`. It has no OpenAI or LangSmith credentials.
+
+---
+
+## Testing
+
+**Jest — 80 tests, no API key.** Every filter path, haversine distance, fuzzy location and
+department matching, landmark resolution, SOP threshold flags, cosine similarity, the chunk
+index, cascade candidate grouping, situation statistics, and the graph's routing
+predicates.
+
+**LangSmith evals — 10 cases, 47 checks.** Cases target three different agent surfaces
+(chat graph, classification, situation report); the runner dispatches on each case's
+`target` field. Thirteen deterministic check types cover tool selection, citation,
+fabrication, counts and structure; a single batched `rubric` call per case handles anything
+needing judgement. The judge returns present/absent per named criterion and the score is
+computed in code — asking a model directly for a number made it drift and dock marks for
+accurate extra detail. It is given the real incident ids, callsigns, SOP text and computed
+statistics, so its fabrication checks are grounded rather than guesswork.
+
+---
+
+## Known limitations
+
+**The city is entirely simulated.** 37 incidents, 25 resources, 6 departments, 16 traffic
+segments and 4 SOPs, all authored for this project. There is no integration with any real
+municipal system, CAD/dispatch platform, traffic API or weather service, and nothing here
+has been validated by anyone who actually runs a city.
+
+**Response times are fabricated.** The situation report says so in its own text, but worth
+repeating: resolution times come from offsets in the seed data, not from measured dispatch
+telemetry.
+
+**The map basemap is real, the incidents on it are not.** Districts sit on real
+OpenStreetMap geography so the tiles render something recognisable; the pins are simulated
+and the district names are invented. Static pins only — no routing, no pathfinding, no
+geocoding, deliberately.
+
+**Eval pass rate varies run to run.** Recent runs have ranged **94–100%** (44–47 of 47
+checks). The consistently unstable case is `weather-linked-reasoning`: the agent sometimes
+produces a thin answer that names no specific operational impact. Everything else has been
+stable across runs. This was left rather than tuned away, because chasing it would mean
+fitting prompts to the test.
+
+**Retrieval is small-corpus by design.** 25 chunks scanned linearly, re-embedded on every
+cold start. Correct at this size, wrong at any real scale — a real deployment needs a
+vector store and persistent embeddings.
+
+**No what-if simulation.** The agent reasons about what *is* happening and what procedure
+requires. It cannot model what would happen if you closed a road or rerouted a crew.
+
+**No authentication, no database, no persistence.** Chat history lives in React state and
+is gone on refresh. Anyone with the URL can use the agent, which also means anyone can
+spend your OpenAI quota — fine for a demo, not for anything public.
+
+**Single-operator, single-city.** No multi-tenancy, no roles, no audit log of who asked
+what.

@@ -1,0 +1,95 @@
+{
+  "note": "Synthetic forecast for the simulated city. hour_offset is hours ahead of the current time; the loader converts it to a real timestamp at request time.",
+  "districts": [
+    {
+      "location": "Harbor Point",
+      "current": { "condition": "storm", "temp_c": 14, "wind_kph": 60, "gust_kph": 85, "precip_mm_h": 22, "visibility_km": 1.2, "alerts": ["Coastal storm surge warning", "High wind warning"] },
+      "hourly": [
+        { "hour_offset": 1, "condition": "storm", "temp_c": 14, "wind_kph": 62, "gust_kph": 88, "precip_mm_h": 24 },
+        { "hour_offset": 2, "condition": "storm", "temp_c": 13, "wind_kph": 64, "gust_kph": 92, "precip_mm_h": 26 },
+        { "hour_offset": 3, "condition": "storm", "temp_c": 13, "wind_kph": 58, "gust_kph": 84, "precip_mm_h": 21 },
+        { "hour_offset": 4, "condition": "heavy_rain", "temp_c": 13, "wind_kph": 49, "gust_kph": 70, "precip_mm_h": 15 },
+        { "hour_offset": 5, "condition": "heavy_rain", "temp_c": 13, "wind_kph": 42, "gust_kph": 60, "precip_mm_h": 11 },
+        { "hour_offset": 6, "condition": "rain", "temp_c": 14, "wind_kph": 35, "gust_kph": 50, "precip_mm_h": 7 },
+        { "hour_offset": 7, "condition": "rain", "temp_c": 14, "wind_kph": 30, "gust_kph": 43, "precip_mm_h": 5 },
+        { "hour_offset": 8, "condition": "light_rain", "temp_c": 15, "wind_kph": 26, "gust_kph": 37, "precip_mm_h": 2 },
+        { "hour_offset": 9, "condition": "light_rain", "temp_c": 15, "wind_kph": 22, "gust_kph": 31, "precip_mm_h": 1 },
+        { "hour_offset": 10, "condition": "cloudy", "temp_c": 15, "wind_kph": 19, "gust_kph": 27, "precip_mm_h": 0 },
+        { "hour_offset": 11, "condition": "cloudy", "temp_c": 16, "wind_kph": 17, "gust_kph": 24, "precip_mm_h": 0 },
+        { "hour_offset": 12, "condition": "cloudy", "temp_c": 16, "wind_kph": 15, "gust_kph": 21, "precip_mm_h": 0 }
+      ]
+    },
+    {
+      "location": "Old Town",
+      "current": { "condition": "heavy_rain", "temp_c": 15, "wind_kph": 34, "gust_kph": 48, "precip_mm_h": 18, "visibility_km": 3.0, "alerts": ["Surface water warning"] },
+      "hourly": [
+        { "hour_offset": 1, "condition": "heavy_rain", "temp_c": 15, "wind_kph": 38, "gust_kph": 54, "precip_mm_h": 20 },
+        { "hour_offset": 2, "condition": "heavy_rain", "temp_c": 14, "wind_kph": 40, "gust_kph": 57, "precip_mm_h": 21 },
+        { "hour_offset": 3, "condition": "heavy_rain", "temp_c": 14, "wind_kph": 37, "gust_kph": 52, "precip_mm_h": 17 },
+        { "hour_offset": 4, "condition": "rain", "temp_c": 14, "wind_kph": 32, "gust_kph": 45, "precip_mm_h": 9 },
+        { "hour_offset": 5, "condition": "rain", "temp_c": 15, "wind_kph": 28, "gust_kph": 39, "precip_mm_h": 6 },
+        { "hour_offset": 6, "condition": "light_rain", "temp_c": 15, "wind_kph": 24, "gust_kph": 34, "precip_mm_h": 3 },
+        { "hour_offset": 7, "condition": "light_rain", "temp_c": 15, "wind_kph": 21, "gust_kph": 30, "precip_mm_h": 2 },
+        { "hour_offset": 8, "condition": "cloudy", "temp_c": 16, "wind_kph": 18, "gust_kph": 26, "precip_mm_h": 0 },
+        { "hour_offset": 9, "condition": "cloudy", "temp_c": 16, "wind_kph": 16, "gust_kph": 23, "precip_mm_h": 0 },
+        { "hour_offset": 10, "condition": "cloudy", "temp_c": 17, "wind_kph": 14, "gust_kph": 20, "precip_mm_h": 0 },
+        { "hour_offset": 11, "condition": "partly_cloudy", "temp_c": 17, "wind_kph": 13, "gust_kph": 18, "precip_mm_h": 0 },
+        { "hour_offset": 12, "condition": "partly_cloudy", "temp_c": 17, "wind_kph": 12, "gust_kph": 17, "precip_mm_h": 0 }
+      ]
+    },
+    {
+      "location": "Riverside",
+      "current": { "condition": "rain", "temp_c": 15, "wind_kph": 26, "gust_kph": 37, "precip_mm_h": 6, "visibility_km": 6.0, "alerts": [] },
+      "hourly": [
+        { "hour_offset": 1, "condition": "rain", "temp_c": 15, "wind_kph": 29, "gust_kph": 41, "precip_mm_h": 9 },
+        { "hour_offset": 2, "condition": "heavy_rain", "temp_c": 15, "wind_kph": 33, "gust_kph": 47, "precip_mm_h": 14 },
+        { "hour_offset": 3, "condition": "heavy_rain", "temp_c": 14, "wind_kph": 34, "gust_kph": 49, "precip_mm_h": 16 },
+        { "hour_offset": 4, "condition": "rain", "temp_c": 14, "wind_kph": 30, "gust_kph": 42, "precip_mm_h": 8 },
+        { "hour_offset": 5, "condition": "rain", "temp_c": 15, "wind_kph": 26, "gust_kph": 37, "precip_mm_h": 5 },
+        { "hour_offset": 6, "condition": "light_rain", "temp_c": 15, "wind_kph": 22, "gust_kph": 31, "precip_mm_h": 2 },
+        { "hour_offset": 7, "condition": "light_rain", "temp_c": 16, "wind_kph": 19, "gust_kph": 27, "precip_mm_h": 1 },
+        { "hour_offset": 8, "condition": "cloudy", "temp_c": 16, "wind_kph": 17, "gust_kph": 24, "precip_mm_h": 0 },
+        { "hour_offset": 9, "condition": "cloudy", "temp_c": 16, "wind_kph": 15, "gust_kph": 21, "precip_mm_h": 0 },
+        { "hour_offset": 10, "condition": "cloudy", "temp_c": 17, "wind_kph": 14, "gust_kph": 20, "precip_mm_h": 0 },
+        { "hour_offset": 11, "condition": "partly_cloudy", "temp_c": 17, "wind_kph": 12, "gust_kph": 17, "precip_mm_h": 0 },
+        { "hour_offset": 12, "condition": "partly_cloudy", "temp_c": 18, "wind_kph": 11, "gust_kph": 16, "precip_mm_h": 0 }
+      ]
+    },
+    {
+      "location": "Anna Nagar",
+      "current": { "condition": "light_rain", "temp_c": 16, "wind_kph": 20, "gust_kph": 28, "precip_mm_h": 2, "visibility_km": 8.0, "alerts": [] },
+      "hourly": [
+        { "hour_offset": 1, "condition": "light_rain", "temp_c": 16, "wind_kph": 23, "gust_kph": 33, "precip_mm_h": 3 },
+        { "hour_offset": 2, "condition": "rain", "temp_c": 15, "wind_kph": 27, "gust_kph": 38, "precip_mm_h": 7 },
+        { "hour_offset": 3, "condition": "rain", "temp_c": 15, "wind_kph": 29, "gust_kph": 41, "precip_mm_h": 8 },
+        { "hour_offset": 4, "condition": "rain", "temp_c": 15, "wind_kph": 26, "gust_kph": 37, "precip_mm_h": 6 },
+        { "hour_offset": 5, "condition": "light_rain", "temp_c": 15, "wind_kph": 23, "gust_kph": 32, "precip_mm_h": 3 },
+        { "hour_offset": 6, "condition": "light_rain", "temp_c": 16, "wind_kph": 20, "gust_kph": 28, "precip_mm_h": 1 },
+        { "hour_offset": 7, "condition": "cloudy", "temp_c": 16, "wind_kph": 18, "gust_kph": 25, "precip_mm_h": 0 },
+        { "hour_offset": 8, "condition": "cloudy", "temp_c": 17, "wind_kph": 16, "gust_kph": 23, "precip_mm_h": 0 },
+        { "hour_offset": 9, "condition": "cloudy", "temp_c": 17, "wind_kph": 14, "gust_kph": 20, "precip_mm_h": 0 },
+        { "hour_offset": 10, "condition": "partly_cloudy", "temp_c": 18, "wind_kph": 13, "gust_kph": 18, "precip_mm_h": 0 },
+        { "hour_offset": 11, "condition": "partly_cloudy", "temp_c": 18, "wind_kph": 12, "gust_kph": 17, "precip_mm_h": 0 },
+        { "hour_offset": 12, "condition": "clear", "temp_c": 18, "wind_kph": 10, "gust_kph": 14, "precip_mm_h": 0 }
+      ]
+    },
+    {
+      "location": "Ward 7",
+      "current": { "condition": "cloudy", "temp_c": 17, "wind_kph": 16, "gust_kph": 23, "precip_mm_h": 0, "visibility_km": 10.0, "alerts": [] },
+      "hourly": [
+        { "hour_offset": 1, "condition": "cloudy", "temp_c": 17, "wind_kph": 18, "gust_kph": 26, "precip_mm_h": 0 },
+        { "hour_offset": 2, "condition": "light_rain", "temp_c": 16, "wind_kph": 22, "gust_kph": 31, "precip_mm_h": 2 },
+        { "hour_offset": 3, "condition": "rain", "temp_c": 16, "wind_kph": 25, "gust_kph": 36, "precip_mm_h": 5 },
+        { "hour_offset": 4, "condition": "rain", "temp_c": 15, "wind_kph": 27, "gust_kph": 38, "precip_mm_h": 6 },
+        { "hour_offset": 5, "condition": "light_rain", "temp_c": 16, "wind_kph": 24, "gust_kph": 34, "precip_mm_h": 3 },
+        { "hour_offset": 6, "condition": "light_rain", "temp_c": 16, "wind_kph": 21, "gust_kph": 29, "precip_mm_h": 1 },
+        { "hour_offset": 7, "condition": "cloudy", "temp_c": 17, "wind_kph": 18, "gust_kph": 26, "precip_mm_h": 0 },
+        { "hour_offset": 8, "condition": "cloudy", "temp_c": 17, "wind_kph": 16, "gust_kph": 23, "precip_mm_h": 0 },
+        { "hour_offset": 9, "condition": "partly_cloudy", "temp_c": 18, "wind_kph": 15, "gust_kph": 21, "precip_mm_h": 0 },
+        { "hour_offset": 10, "condition": "partly_cloudy", "temp_c": 18, "wind_kph": 13, "gust_kph": 18, "precip_mm_h": 0 },
+        { "hour_offset": 11, "condition": "clear", "temp_c": 19, "wind_kph": 11, "gust_kph": 16, "precip_mm_h": 0 },
+        { "hour_offset": 12, "condition": "clear", "temp_c": 19, "wind_kph": 10, "gust_kph": 14, "precip_mm_h": 0 }
+      ]
+    }
+  ]
+}

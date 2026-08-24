@@ -1,0 +1,40 @@
+{
+  "city": "Meridian City",
+  "districts": [
+    {
+      "name": "Anna Nagar",
+      "lat": 40.758,
+      "lng": -73.9855,
+      "profile": "Dense residential and civic centre. City Hall, Anna Nagar Hospital. Streets: Anna Nagar Arterial (Exits 3-5), Anna Nagar Blvd, Elm St Corridor.",
+      "landmarks": ["Anna Nagar Arterial", "Anna Nagar Blvd", "Elm St", "Anna Nagar Hospital", "City Hall", "Exit 4", "the hospital approach"]
+    },
+    {
+      "name": "Riverside",
+      "lat": 40.73,
+      "lng": -74.01,
+      "profile": "Mixed residential with ageing 1960s water mains and frequent surface flooding. Streets: Riverside Ave, 4th St, Riverside Bridge approach, Riverside West Loop.",
+      "landmarks": ["Riverside Ave", "4th St", "Riverside Bridge", "Riverside West Loop", "Riverside recycling point", "blocks 12-18"]
+    },
+    {
+      "name": "Harbor Point",
+      "lat": 40.705,
+      "lng": -74.015,
+      "profile": "Port and industrial waterfront, storm-surge exposed, heavy freight traffic. Streets: Harbor Road, Dock Street, Port Access Ramp, Gate 3.",
+      "landmarks": ["Harbor Road", "Dock Street", "Dock St", "Gate 3", "Port Access Ramp", "the quayside", "the harbour"]
+    },
+    {
+      "name": "Old Town",
+      "lat": 40.718,
+      "lng": -73.99,
+      "profile": "Historic core, narrow streets, high pedestrian density, limited emergency vehicle access. Streets: Market Lane, Cathedral St, Guild Row, Guild Yard.",
+      "landmarks": ["Market Lane", "Cathedral St", "Guild Row", "Guild Yard", "the Market Lane arch", "the eastern quarter"]
+    },
+    {
+      "name": "Ward 7",
+      "lat": 40.745,
+      "lng": -73.95,
+      "profile": "Business campus district fed by substation TP-2. Signalised grid, high commuter volume. Streets: Innovation Ave (the ward's main road), Ward 7 Ring Road, 5th St Connector.",
+      "landmarks": ["Innovation Ave", "Ward 7 Ring Road", "5th St", "substation TP-2", "the campus", "Ward 7 main road"]
+    }
+  ]
+}

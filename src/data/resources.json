@@ -1,0 +1,31 @@
+[
+  { "id": "RES-A01", "type": "ambulance", "callsign": "Medic 1", "location": "Anna Nagar", "lat": 40.7595, "lng": -73.984, "status": "deployed", "assigned_incident": "INC-1015" },
+  { "id": "RES-A02", "type": "ambulance", "callsign": "Medic 2", "location": "Anna Nagar", "lat": 40.756, "lng": -73.988, "status": "available", "assigned_incident": null },
+  { "id": "RES-F01", "type": "fire", "callsign": "Engine 11", "location": "Anna Nagar", "lat": 40.757, "lng": -73.9835, "status": "deployed", "assigned_incident": "INC-1015" },
+  { "id": "RES-P01", "type": "police", "callsign": "Unit 41", "location": "Anna Nagar", "lat": 40.759, "lng": -73.987, "status": "deployed", "assigned_incident": "INC-1015" },
+  { "id": "RES-P02", "type": "police", "callsign": "Unit 42", "location": "Anna Nagar", "lat": 40.7545, "lng": -73.9825, "status": "available", "assigned_incident": null },
+  { "id": "RES-W01", "type": "waste_crew", "callsign": "Sanitation 7", "location": "Anna Nagar", "lat": 40.7605, "lng": -73.9895, "status": "available", "assigned_incident": null },
+
+  { "id": "RES-U01", "type": "utility_crew", "callsign": "Water Crew 3", "location": "Riverside", "lat": 40.7315, "lng": -74.0085, "status": "deployed", "assigned_incident": "INC-1001" },
+  { "id": "RES-U02", "type": "utility_crew", "callsign": "Water Crew 4", "location": "Riverside", "lat": 40.7285, "lng": -74.0125, "status": "available", "assigned_incident": null },
+  { "id": "RES-P03", "type": "police", "callsign": "Unit 43", "location": "Riverside", "lat": 40.7305, "lng": -74.0095, "status": "deployed", "assigned_incident": "INC-1003" },
+  { "id": "RES-A03", "type": "ambulance", "callsign": "Medic 3", "location": "Riverside", "lat": 40.729, "lng": -74.007, "status": "deployed", "assigned_incident": "INC-1004" },
+  { "id": "RES-F02", "type": "fire", "callsign": "Engine 12", "location": "Riverside", "lat": 40.7325, "lng": -74.0135, "status": "available", "assigned_incident": null },
+
+  { "id": "RES-P04", "type": "police", "callsign": "Unit 44", "location": "Harbor Point", "lat": 40.706, "lng": -74.014, "status": "deployed", "assigned_incident": "INC-1012" },
+  { "id": "RES-U03", "type": "utility_crew", "callsign": "Grid Crew 2", "location": "Harbor Point", "lat": 40.7035, "lng": -74.0165, "status": "deployed", "assigned_incident": "INC-1014" },
+  { "id": "RES-W02", "type": "waste_crew", "callsign": "Sanitation 8", "location": "Harbor Point", "lat": 40.7065, "lng": -74.0125, "status": "deployed", "assigned_incident": "INC-1013" },
+  { "id": "RES-F03", "type": "fire", "callsign": "Engine 13", "location": "Harbor Point", "lat": 40.704, "lng": -74.018, "status": "available", "assigned_incident": null },
+  { "id": "RES-A04", "type": "ambulance", "callsign": "Medic 4", "location": "Harbor Point", "lat": 40.707, "lng": -74.016, "status": "available", "assigned_incident": null },
+
+  { "id": "RES-P05", "type": "police", "callsign": "Unit 45", "location": "Old Town", "lat": 40.719, "lng": -73.9885, "status": "deployed", "assigned_incident": "INC-1021" },
+  { "id": "RES-A05", "type": "ambulance", "callsign": "Medic 5", "location": "Old Town", "lat": 40.717, "lng": -73.9915, "status": "available", "assigned_incident": null },
+  { "id": "RES-W03", "type": "waste_crew", "callsign": "Sanitation 9", "location": "Old Town", "lat": 40.7195, "lng": -73.993, "status": "available", "assigned_incident": null },
+  { "id": "RES-F04", "type": "fire", "callsign": "Engine 14", "location": "Old Town", "lat": 40.7165, "lng": -73.988, "status": "available", "assigned_incident": null },
+
+  { "id": "RES-U04", "type": "utility_crew", "callsign": "Grid Crew 1", "location": "Ward 7", "lat": 40.746, "lng": -73.949, "status": "deployed", "assigned_incident": "INC-1006" },
+  { "id": "RES-U05", "type": "utility_crew", "callsign": "Grid Crew 3", "location": "Ward 7", "lat": 40.7435, "lng": -73.9525, "status": "deployed", "assigned_incident": "INC-1007" },
+  { "id": "RES-P06", "type": "police", "callsign": "Unit 46", "location": "Ward 7", "lat": 40.747, "lng": -73.9515, "status": "deployed", "assigned_incident": "INC-1008" },
+  { "id": "RES-A06", "type": "ambulance", "callsign": "Medic 6", "location": "Ward 7", "lat": 40.744, "lng": -73.948, "status": "available", "assigned_incident": null },
+  { "id": "RES-W04", "type": "waste_crew", "callsign": "Sanitation 10", "location": "Ward 7", "lat": 40.7455, "lng": -73.9535, "status": "available", "assigned_incident": null }
+]

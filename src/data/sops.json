@@ -1,0 +1,369 @@
+{
+  "documents": [
+    {
+      "id": "SOP-001",
+      "title": "Major Traffic Accident Response",
+      "file": "sop-001-major-accident-response.md",
+      "source": "SOP-001 — Major Traffic Accident Response",
+      "department": "Emergency Services",
+      "supporting_departments": [
+        "Traffic Management",
+        "Public Works"
+      ],
+      "applies_to": [
+        "traffic_accident"
+      ],
+      "version": "3.2"
+    },
+    {
+      "id": "SOP-002",
+      "title": "Water Pipeline Failure Response",
+      "file": "sop-002-water-pipeline-failure.md",
+      "source": "SOP-002 — Water Pipeline Failure Response",
+      "department": "Water & Utilities",
+      "supporting_departments": [
+        "Public Works",
+        "Traffic Management",
+        "Emergency Services"
+      ],
+      "applies_to": [
+        "water_issue"
+      ],
+      "version": "2.7"
+    },
+    {
+      "id": "SOP-003",
+      "title": "Power Outage Escalation",
+      "file": "sop-003-power-outage-escalation.md",
+      "source": "SOP-003 — Power Outage Escalation",
+      "department": "Power Grid Operations",
+      "supporting_departments": [
+        "Traffic Management",
+        "Emergency Services"
+      ],
+      "applies_to": [
+        "power_outage"
+      ],
+      "version": "4.1"
+    },
+    {
+      "id": "SOP-004",
+      "title": "Severe Weather Protocol",
+      "file": "sop-004-severe-weather-protocol.md",
+      "source": "SOP-004 — Severe Weather Protocol",
+      "department": "Emergency Services",
+      "supporting_departments": [
+        "Public Works",
+        "Sanitation",
+        "Traffic Management",
+        "Power Grid Operations"
+      ],
+      "applies_to": [
+        "weather"
+      ],
+      "version": "5.0"
+    }
+  ],
+  "chunks": [
+    {
+      "id": "SOP-001#0",
+      "doc_id": "SOP-001",
+      "doc_title": "Major Traffic Accident Response",
+      "source": "SOP-001 — Major Traffic Accident Response",
+      "department": "Emergency Services",
+      "applies_to": [
+        "traffic_accident"
+      ],
+      "section": "2. Classification triggers",
+      "text": "## 2. Classification triggers\n\nA collision is classified as a **Major Traffic Accident** if any one of the following is true:\n\n- Three or more vehicles are involved.\n- Any person is reported trapped in a vehicle (entrapment).\n- Any fatality or life-threatening injury is reported.\n- A fuel, chemical, or load spill is present on the carriageway.\n- A public service vehicle, school transport, or hazardous goods vehicle is involved.\n\nCollisions not meeting these triggers are handled as a **Standard Collision** under\nsection 7."
+    },
+    {
+      "id": "SOP-001#1",
+      "doc_id": "SOP-001",
+      "doc_title": "Major Traffic Accident Response",
+      "source": "SOP-001 — Major Traffic Accident Response",
+      "department": "Emergency Services",
+      "applies_to": [
+        "traffic_accident"
+      ],
+      "section": "3. Immediate actions (first 10 minutes)",
+      "text": "## 3. Immediate actions (first 10 minutes)\n\n1. **Dispatch minimum resourcing.** A Major Traffic Accident requires, as a minimum,\n   one fire appliance, two ambulances, and one police unit. Where entrapment is\n   reported, the fire appliance must be a rescue-capable unit.\n2. **Protect the scene.** The attending police unit establishes a closure of the\n   affected carriageway. Do not attempt partial running past an entrapment scene.\n3. **Notify Traffic Management within 5 minutes** of the closure being established so\n   that diversion signage and signal re-timing can begin.\n4. **Confirm the golden-hour clock.** Where life-threatening injury is reported, record\n   the time of first call; the Operations Centre tracks time-to-hospital against a\n   60-minute target.\n5. **Check the approach network.** Before confirming resource routing, the operator\n   must verify that no active road blockage exists on the responding units' approach.\n   Blocked approaches are the single most common cause of delayed arrival in this city."
+    },
+    {
+      "id": "SOP-001#2",
+      "doc_id": "SOP-001",
+      "doc_title": "Major Traffic Accident Response",
+      "source": "SOP-001 — Major Traffic Accident Response",
+      "department": "Emergency Services",
+      "applies_to": [
+        "traffic_accident"
+      ],
+      "section": "4. Spill and fire risk",
+      "text": "## 4. Spill and fire risk\n\nWhere a fuel leak is present:\n\n- Extend the closure to a minimum of 50 metres upwind of the leak.\n- Suppress ignition sources; the fire appliance takes scene command until the leak is\n  made safe.\n- Notify Public Works for drainage isolation if the spill has reached a gully."
+    },
+    {
+      "id": "SOP-001#3",
+      "doc_id": "SOP-001",
+      "doc_title": "Major Traffic Accident Response",
+      "source": "SOP-001 — Major Traffic Accident Response",
+      "department": "Emergency Services",
+      "applies_to": [
+        "traffic_accident"
+      ],
+      "section": "5. Escalation matrix",
+      "text": "## 5. Escalation matrix\n\n| Condition | Escalation |\n| --- | --- |\n| Entrapment exceeding 30 minutes | Notify the on-call Emergency Services commander |\n| Two or more casualties requiring transport | Request mutual aid from the regional service |\n| Closure expected to exceed 60 minutes | Traffic Management raises a city-wide diversion plan |\n| Arterial or bridge route closed | Notify the Operations Centre duty manager immediately |"
+    },
+    {
+      "id": "SOP-001#4",
+      "doc_id": "SOP-001",
+      "doc_title": "Major Traffic Accident Response",
+      "source": "SOP-001 — Major Traffic Accident Response",
+      "department": "Emergency Services",
+      "applies_to": [
+        "traffic_accident"
+      ],
+      "section": "6. Department responsibilities",
+      "text": "## 6. Department responsibilities\n\n- **Emergency Services** — scene command, casualty extrication and transport.\n- **Traffic Management** — diversion signage, signal re-timing, queue monitoring.\n- **Public Works** — carriageway inspection before handback, drainage isolation,\n  debris and spill clearance."
+    },
+    {
+      "id": "SOP-001#5",
+      "doc_id": "SOP-001",
+      "doc_title": "Major Traffic Accident Response",
+      "source": "SOP-001 — Major Traffic Accident Response",
+      "department": "Emergency Services",
+      "applies_to": [
+        "traffic_accident"
+      ],
+      "section": "7. Standard Collision handling",
+      "text": "## 7. Standard Collision handling\n\nFor collisions below the major threshold: dispatch one police unit; dispatch an\nambulance only where injury is reported; a lane closure rather than a full carriageway\nclosure is preferred; Traffic Management is notified only if the closure will exceed\n20 minutes."
+    },
+    {
+      "id": "SOP-001#6",
+      "doc_id": "SOP-001",
+      "doc_title": "Major Traffic Accident Response",
+      "source": "SOP-001 — Major Traffic Accident Response",
+      "department": "Emergency Services",
+      "applies_to": [
+        "traffic_accident"
+      ],
+      "section": "8. Stand-down and handback",
+      "text": "## 8. Stand-down and handback\n\nThe carriageway may only be reopened after Public Works confirms the running surface is\nsound and free of debris and spill residue. Where the collision occurred on a surface\naffected by a concurrent water escape, refer to SOP-002 section 6 before handback — the\ncarriageway may be structurally compromised even where it appears intact."
+    },
+    {
+      "id": "SOP-002#0",
+      "doc_id": "SOP-002",
+      "doc_title": "Water Pipeline Failure Response",
+      "source": "SOP-002 — Water Pipeline Failure Response",
+      "department": "Water & Utilities",
+      "applies_to": [
+        "water_issue"
+      ],
+      "section": "2. Categories",
+      "text": "## 2. Categories\n\n| Category | Definition | Target isolation time |\n| --- | --- | --- |\n| Category 1 | Trunk main 600mm diameter or greater, or any failure causing ground movement | 30 minutes |\n| Category 2 | Distribution main below 600mm, no ground movement | 2 hours |\n| Category 3 | Service pipe, hydrant, or fitting; contained leak | 8 hours |\n\nA **Category 1** failure is a city-level incident and is managed from the Operations\nCentre, not by the field crew alone."
+    },
+    {
+      "id": "SOP-002#1",
+      "doc_id": "SOP-002",
+      "doc_title": "Water Pipeline Failure Response",
+      "source": "SOP-002 — Water Pipeline Failure Response",
+      "department": "Water & Utilities",
+      "applies_to": [
+        "water_issue"
+      ],
+      "section": "3. Immediate actions for Category 1",
+      "text": "## 3. Immediate actions for Category 1\n\n1. **Isolate.** Close the nearest upstream valves to stop the escape. Target is 30\n   minutes from confirmation. Record valve numbers operated.\n2. **Assume the carriageway is compromised.** Escaping water under pressure removes\n   the bedding material beneath the road surface. A road that looks intact may be\n   undermined. Request a Public Works carriageway assessment immediately — do not wait\n   for visible subsidence.\n3. **Close the affected road surface** to vehicular traffic pending that assessment.\n   Notify Traffic Management to establish a diversion.\n4. **Warn of secondary hazards.** Water on the carriageway creates a skid risk on the\n   approaches, and running water into the highway drainage may surcharge gullies\n   downhill of the break.\n5. **Establish the supply-loss footprint.** Identify which zones lose supply once the\n   valves are closed and check the vulnerable customer register for that zone."
+    },
+    {
+      "id": "SOP-002#2",
+      "doc_id": "SOP-002",
+      "doc_title": "Water Pipeline Failure Response",
+      "source": "SOP-002 — Water Pipeline Failure Response",
+      "department": "Water & Utilities",
+      "applies_to": [
+        "water_issue"
+      ],
+      "section": "4. Supply interruption and public health",
+      "text": "## 4. Supply interruption and public health\n\n- Where supply is lost to any customer, a supply-loss notification is issued within\n  60 minutes.\n- Where network pressure falls below 0.5 bar for more than 4 hours, a\n  **precautionary boil-water notice** must be issued for the affected zone. Ingress of\n  contaminated groundwater at low pressure is the controlling risk.\n- Alternative supply (bottled water or a static tank) is deployed where supply loss is\n  expected to exceed 6 hours, and immediately for any address on the vulnerable\n  customer register."
+    },
+    {
+      "id": "SOP-002#3",
+      "doc_id": "SOP-002",
+      "doc_title": "Water Pipeline Failure Response",
+      "source": "SOP-002 — Water Pipeline Failure Response",
+      "department": "Water & Utilities",
+      "applies_to": [
+        "water_issue"
+      ],
+      "section": "5. Escalation matrix",
+      "text": "## 5. Escalation matrix\n\n| Condition | Escalation |\n| --- | --- |\n| Isolation not achieved within 30 minutes (Cat 1) | Notify the Water & Utilities duty engineer and the Operations Centre duty manager |\n| Both primary water crews committed | Request mutual aid from the regional operator |\n| Ground movement or subsidence confirmed | Treat as a structural incident; Public Works assumes scene command |\n| Supply loss affecting a hospital or care facility | Immediate escalation to the Operations Centre duty manager |"
+    },
+    {
+      "id": "SOP-002#4",
+      "doc_id": "SOP-002",
+      "doc_title": "Water Pipeline Failure Response",
+      "source": "SOP-002 — Water Pipeline Failure Response",
+      "department": "Water & Utilities",
+      "applies_to": [
+        "water_issue"
+      ],
+      "section": "6. Carriageway handback after a water escape",
+      "text": "## 6. Carriageway handback after a water escape\n\nThe road may not be reopened on visual inspection alone. Public Works must confirm one\nof the following: a ground-penetrating radar sweep showing no voiding, or excavation\nand reinstatement of the affected bay. This requirement stands even where the surface\nappears undamaged, and it applies to any collision scene on that surface — see SOP-001\nsection 8."
+    },
+    {
+      "id": "SOP-002#5",
+      "doc_id": "SOP-002",
+      "doc_title": "Water Pipeline Failure Response",
+      "source": "SOP-002 — Water Pipeline Failure Response",
+      "department": "Water & Utilities",
+      "applies_to": [
+        "water_issue"
+      ],
+      "section": "7. Recurring failure",
+      "text": "## 7. Recurring failure\n\nWhere three or more failures occur on the same main within a rolling 12 months, the\nasset is flagged for renewal prioritisation and the Operations Centre raises a\nrecurring-issue note in the daily situation report."
+    },
+    {
+      "id": "SOP-003#0",
+      "doc_id": "SOP-003",
+      "doc_title": "Power Outage Escalation",
+      "source": "SOP-003 — Power Outage Escalation",
+      "department": "Power Grid Operations",
+      "applies_to": [
+        "power_outage"
+      ],
+      "section": "2. Escalation levels",
+      "text": "## 2. Escalation levels\n\n| Level | Trigger | Ownership |\n| --- | --- | --- |\n| Level 1 | Fewer than 500 customers, expected restoration under 2 hours | Field crew |\n| Level 2 | 500 or more customers, **or** any outage exceeding 4 hours, **or** signalised junctions affected | Operations Centre |\n| Level 3 | 5,000 or more customers, **or** loss of supply to a hospital, water pumping station, or the Operations Centre itself | Duty manager, city emergency plan activated |\n\nLevel is reassessed every 60 minutes. An outage may escalate on duration alone even if\nthe customer count never changes."
+    },
+    {
+      "id": "SOP-003#1",
+      "doc_id": "SOP-003",
+      "doc_title": "Power Outage Escalation",
+      "source": "SOP-003 — Power Outage Escalation",
+      "department": "Power Grid Operations",
+      "applies_to": [
+        "power_outage"
+      ],
+      "section": "3. Immediate actions",
+      "text": "## 3. Immediate actions\n\n1. **Confirm the fault location and switching options.** Establish whether supply can\n   be back-fed from an adjacent feeder before dispatching a repair crew.\n2. **Identify dependent critical infrastructure.** Within 15 minutes, list the water\n   pumping stations, care facilities, and traffic signal groups on the affected feeder.\n3. **Check the vulnerable customer register** for the affected zone and begin welfare\n   contact for any customer on life-supporting equipment.\n4. **Notify Traffic Management if any signalised junction is affected.**"
+    },
+    {
+      "id": "SOP-003#2",
+      "doc_id": "SOP-003",
+      "doc_title": "Power Outage Escalation",
+      "source": "SOP-003 — Power Outage Escalation",
+      "department": "Power Grid Operations",
+      "applies_to": [
+        "power_outage"
+      ],
+      "section": "4. Dark traffic signals",
+      "text": "## 4. Dark traffic signals\n\nThis is the most common cascading consequence of an outage in Meridian City and is\ntreated as a distinct hazard.\n\n- Junction battery backup is rated for **4 hours** but degrades with age; assume\n  older installations will fail earlier than rated.\n- Where signals go dark, **manual point control must be established at the highest-flow\n  junctions within 45 minutes**. Where there are insufficient officers to cover every\n  junction, priority order is: (1) junctions on an emergency response route, (2)\n  junctions with a recorded collision history, (3) highest traffic volume.\n- Junctions not under point control are to be signed as an all-way stop.\n- Collision risk at a dark junction is materially elevated. A rise in collisions in an\n  outage area is an expected consequence, not a coincidence, and both incidents should\n  be managed as one event."
+    },
+    {
+      "id": "SOP-003#3",
+      "doc_id": "SOP-003",
+      "doc_title": "Power Outage Escalation",
+      "source": "SOP-003 — Power Outage Escalation",
+      "department": "Power Grid Operations",
+      "applies_to": [
+        "power_outage"
+      ],
+      "section": "5. Restoration priority",
+      "text": "## 5. Restoration priority\n\nWhere multiple faults are queued and crews are limited, restore in this order:\n\n1. Hospitals, care facilities, and water pumping stations.\n2. Outages affecting signalised junctions or emergency response routes.\n3. Cold-storage and industrial process customers at risk of stock loss.\n4. Largest customer count first.\n5. Remaining faults by age of report."
+    },
+    {
+      "id": "SOP-003#4",
+      "doc_id": "SOP-003",
+      "doc_title": "Power Outage Escalation",
+      "source": "SOP-003 — Power Outage Escalation",
+      "department": "Power Grid Operations",
+      "applies_to": [
+        "power_outage"
+      ],
+      "section": "6. Communications",
+      "text": "## 6. Communications\n\n- A restoration estimate is published within 60 minutes of a Level 2 declaration and\n  refreshed at least every 2 hours.\n- Where the estimate cannot be met, an updated estimate is issued **before** the\n  original expires. Silence past a published estimate is the largest single driver of\n  complaint volume.\n- Commercial customers reporting failed backup generation are logged but are not a\n  restoration priority above the order in section 5."
+    },
+    {
+      "id": "SOP-003#5",
+      "doc_id": "SOP-003",
+      "doc_title": "Power Outage Escalation",
+      "source": "SOP-003 — Power Outage Escalation",
+      "department": "Power Grid Operations",
+      "applies_to": [
+        "power_outage"
+      ],
+      "section": "7. Stand-down",
+      "text": "## 7. Stand-down\n\nThe incident is closed once supply is confirmed restored at the network edge, signal\ngroups have been confirmed running on their normal plan, and any manual point control\nhas been formally withdrawn."
+    },
+    {
+      "id": "SOP-004#0",
+      "doc_id": "SOP-004",
+      "doc_title": "Severe Weather Protocol",
+      "source": "SOP-004 — Severe Weather Protocol",
+      "department": "Emergency Services",
+      "applies_to": [
+        "weather"
+      ],
+      "section": "2. Alert states",
+      "text": "## 2. Alert states\n\n| State | Trigger | Posture |\n| --- | --- | --- |\n| Standby | Severe weather forecast within 24 hours | Brief crews, check equipment and fuel |\n| Active | Warning in force, or thresholds in section 3 met | Restrictions apply, crews pre-positioned |\n| Recovery | Thresholds no longer met | Damage assessment, clearance, network reopening |"
+    },
+    {
+      "id": "SOP-004#1",
+      "doc_id": "SOP-004",
+      "doc_title": "Severe Weather Protocol",
+      "source": "SOP-004 — Severe Weather Protocol",
+      "department": "Emergency Services",
+      "applies_to": [
+        "weather"
+      ],
+      "section": "3. Operational thresholds",
+      "text": "## 3. Operational thresholds\n\nThese thresholds are absolute and do not require a formal warning to be in force.\n\n- **Wind gusts above 80 km/h** — suspend all aerial and high-level work, including\n  overhead line repair from an elevated platform and street-lighting work. Impose a\n  high-sided vehicle restriction on exposed bridges and elevated routes.\n- **Rainfall above 15 mm/h** — activate the surface water protocol: inspect known\n  flooding hotspots, prioritise clearance of reported blocked drains, and warn\n  Traffic Management of likely standing water.\n- **Coastal storm surge warning** — close low-lying coastal roads before the water\n  arrives, not after. A road closed early can be reopened; a road closed late strands\n  vehicles in it.\n- **Tide 1.0 m or more above predicted** — pre-position pumping capacity at the\n  harbour and hold freight on the approach rather than at the quayside."
+    },
+    {
+      "id": "SOP-004#2",
+      "doc_id": "SOP-004",
+      "doc_title": "Severe Weather Protocol",
+      "source": "SOP-004 — Severe Weather Protocol",
+      "department": "Emergency Services",
+      "applies_to": [
+        "weather"
+      ],
+      "section": "4. Sequencing of consequences",
+      "text": "## 4. Sequencing of consequences\n\nSevere weather in Meridian City reliably produces a predictable chain, and operators\nshould anticipate each stage rather than wait for it to be reported:\n\n1. Wind brings down branches and loose material onto the carriageway (Sanitation).\n2. Wind brings down overhead lines, causing localised outages (Power Grid Operations).\n3. Rainfall and surge produce standing water on low-lying roads, which then close\n   (Public Works, Traffic Management).\n4. Closures displace traffic onto alternative routes, which then congest.\n5. Wet carriageways and displaced traffic elevate collision rates.\n\nWhere a weather incident and a road, power, or waste incident are logged in the same\ndistrict within a short window, treat them as one weather event with multiple\nconsequences rather than as separate incidents."
+    },
+    {
+      "id": "SOP-004#3",
+      "doc_id": "SOP-004",
+      "doc_title": "Severe Weather Protocol",
+      "source": "SOP-004 — Severe Weather Protocol",
+      "department": "Emergency Services",
+      "applies_to": [
+        "weather"
+      ],
+      "section": "5. Restrictions during the Active state",
+      "text": "## 5. Restrictions during the Active state\n\n- Aerial work suspended above the wind threshold in section 3.\n- Non-urgent planned works suspended; crews released to reactive duty.\n- Waste collection rounds in exposed districts suspended; crews redirected to debris\n  clearance.\n- Emergency Services move to enhanced crewing where a surge or high-wind warning is in\n  force."
+    },
+    {
+      "id": "SOP-004#4",
+      "doc_id": "SOP-004",
+      "doc_title": "Severe Weather Protocol",
+      "source": "SOP-004 — Severe Weather Protocol",
+      "department": "Emergency Services",
+      "applies_to": [
+        "weather"
+      ],
+      "section": "6. Escalation",
+      "text": "## 6. Escalation\n\n| Condition | Escalation |\n| --- | --- |\n| Any road closed by flooding | Notify the Operations Centre duty manager |\n| Surge warning with tide 1.0 m or more above predicted | Activate the city emergency plan |\n| Outage plus flooding in the same district | Joint command between Power Grid Operations and Public Works |\n| Evacuation of any premises considered | Duty manager decision, not a field decision |"
+    },
+    {
+      "id": "SOP-004#5",
+      "doc_id": "SOP-004",
+      "doc_title": "Severe Weather Protocol",
+      "source": "SOP-004 — Severe Weather Protocol",
+      "department": "Emergency Services",
+      "applies_to": [
+        "weather"
+      ],
+      "section": "7. Recovery",
+      "text": "## 7. Recovery\n\nRecovery begins only once the thresholds in section 3 have cleared. Damage assessment\nruns in this order: emergency response routes, then arterial routes, then distributor\nroads, then local streets. Reopening a flooded road requires confirmation that the\nrunning surface and any drainage structures are intact — moving water can scour a\ncarriageway from beneath in the same way a water main failure does."
+    }
+  ]
+}

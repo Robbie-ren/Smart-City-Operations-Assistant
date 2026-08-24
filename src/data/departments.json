@@ -1,0 +1,62 @@
+[
+  {
+    "name": "Emergency Services",
+    "status": "strained",
+    "load_pct": 82,
+    "active_assignments": 7,
+    "available_units": 5,
+    "on_call_supervisor": "Cdr. R. Okafor",
+    "covers": ["traffic_accident", "weather"],
+    "notes": "Three units committed to the Anna Nagar arterial collision. Old Town access is degraded by the Market Lane blockage."
+  },
+  {
+    "name": "Water & Utilities",
+    "status": "critical",
+    "load_pct": 95,
+    "active_assignments": 3,
+    "available_units": 1,
+    "on_call_supervisor": "Eng. M. Haddad",
+    "covers": ["water_issue"],
+    "notes": "Both primary water crews committed to the Riverside trunk main break. Mutual aid requested from the regional operator."
+  },
+  {
+    "name": "Power Grid Operations",
+    "status": "strained",
+    "load_pct": 78,
+    "active_assignments": 3,
+    "available_units": 2,
+    "on_call_supervisor": "Eng. L. Petrov",
+    "covers": ["power_outage"],
+    "notes": "Substation TP-2 restoration in progress. Harbor Point west feeder fault queued behind it."
+  },
+  {
+    "name": "Traffic Management",
+    "status": "elevated",
+    "load_pct": 64,
+    "active_assignments": 4,
+    "available_units": 4,
+    "on_call_supervisor": "Supt. A. Blake",
+    "covers": ["traffic_accident", "road_blockage"],
+    "notes": "Manual point control deployed on Innovation Ave while signals are dark. Diversion signage in place at Riverside."
+  },
+  {
+    "name": "Sanitation",
+    "status": "normal",
+    "load_pct": 41,
+    "active_assignments": 2,
+    "available_units": 3,
+    "on_call_supervisor": "Sup. D. Nwosu",
+    "covers": ["waste"],
+    "notes": "Storm debris clearance prioritised at Harbor Point. Routine collections running to schedule."
+  },
+  {
+    "name": "Public Works",
+    "status": "elevated",
+    "load_pct": 58,
+    "active_assignments": 2,
+    "available_units": 3,
+    "on_call_supervisor": "Eng. S. Varga",
+    "covers": ["road_blockage", "complaint"],
+    "notes": "Carriageway assessment team mobilised for the Riverside subsidence. Storm drain survey backlog in Old Town."
+  }
+]
