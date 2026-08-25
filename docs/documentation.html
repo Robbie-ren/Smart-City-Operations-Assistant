@@ -1,0 +1,1579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart City Operations Assistant — Technical Documentation</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  @page :first { margin: 0; }
+
+  :root {
+    --ink: #14181f;
+    --dim: #4a5568;
+    --faint: #77839a;
+    --rule: #d8dee9;
+    --accent: #1d4ed8;
+    --accent-soft: #eff4ff;
+    --code-bg: #f5f7fa;
+    --high: #b3261e;
+    --ok: #17643b;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: "Segoe UI", -apple-system, Roboto, sans-serif;
+    color: var(--ink);
+    font-size: 10.2pt;
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  /* ---------- cover ---------- */
+  .cover {
+    height: 297mm;
+    padding: 46mm 22mm 22mm;
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 55%, #334155 100%);
+    color: #f8fafc;
+    page-break-after: always;
+    display: flex;
+    flex-direction: column;
+  }
+  .cover h1 { font-size: 34pt; line-height: 1.1; margin: 0 0 10mm; font-weight: 650; letter-spacing: -0.5pt; }
+  .cover .sub { font-size: 13pt; color: #cbd5e1; margin-bottom: 26mm; max-width: 130mm; line-height: 1.5; }
+  .cover .meta { margin-top: auto; font-size: 9.5pt; color: #94a3b8; border-top: 1px solid #475569; padding-top: 6mm; }
+  .cover .meta strong { color: #e2e8f0; font-weight: 600; }
+  .cover .pills { display: flex; flex-wrap: wrap; gap: 4mm; margin-bottom: 20mm; }
+  .cover .pill {
+    border: 1px solid #64748b; border-radius: 20px; padding: 2mm 5mm;
+    font-size: 9pt; color: #e2e8f0;
+  }
+
+  /* ---------- structure ---------- */
+  h2 {
+    font-size: 17pt; margin: 0 0 4mm; padding-bottom: 2.5mm;
+    border-bottom: 2px solid var(--accent); color: #0f172a; font-weight: 650;
+    page-break-after: avoid; letter-spacing: -0.2pt;
+  }
+  h3 {
+    font-size: 12.5pt; margin: 7mm 0 2.5mm; color: #1e293b;
+    page-break-after: avoid; font-weight: 640;
+  }
+  h4 {
+    font-size: 10.6pt; margin: 5mm 0 1.5mm; color: #334155;
+    page-break-after: avoid; font-weight: 640;
+  }
+  .part { page-break-before: always; }
+  p { margin: 0 0 3mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1.4mm; }
+  strong { font-weight: 640; }
+  code {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 8.8pt; background: var(--code-bg);
+    padding: 0.4mm 1.2mm; border-radius: 2px; color: #0f172a;
+  }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--rule);
+    border-radius: 3px; padding: 3.5mm 4mm; overflow: hidden;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 8.2pt; line-height: 1.45; margin: 0 0 4mm;
+    page-break-inside: avoid; white-space: pre-wrap;
+  }
+  table {
+    width: 100%; border-collapse: collapse; margin: 0 0 4mm;
+    font-size: 9.2pt; page-break-inside: avoid;
+  }
+  th {
+    text-align: left; background: #eef2f7; border-bottom: 1.5px solid var(--rule);
+    padding: 2mm 2.5mm; font-weight: 640; font-size: 8.8pt;
+    text-transform: uppercase; letter-spacing: 0.3pt; color: var(--dim);
+  }
+  td { padding: 2mm 2.5mm; border-bottom: 1px solid #e8edf3; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+
+  .lead { font-size: 10.8pt; color: var(--dim); margin-bottom: 5mm; }
+  .note {
+    background: var(--accent-soft); border-left: 3px solid var(--accent);
+    padding: 3mm 4mm; margin: 0 0 4mm; page-break-inside: avoid;
+  }
+  .note .label {
+    font-size: 8pt; text-transform: uppercase; letter-spacing: 0.6pt;
+    color: var(--accent); font-weight: 700; display: block; margin-bottom: 1mm;
+  }
+  .concept {
+    border: 1px solid var(--rule); border-radius: 3px;
+    padding: 3.5mm 4mm; margin: 0 0 4mm; background: #fbfcfe;
+    page-break-inside: avoid;
+  }
+  .concept .label {
+    font-size: 8pt; text-transform: uppercase; letter-spacing: 0.6pt;
+    color: var(--faint); font-weight: 700; display: block; margin-bottom: 1.5mm;
+  }
+  .toc { column-count: 2; column-gap: 10mm; font-size: 9.4pt; }
+  .toc div { margin-bottom: 1.2mm; break-inside: avoid; }
+  .toc .t-part { font-weight: 640; margin-top: 3mm; color: #0f172a; }
+  .toc .t-sub { padding-left: 4mm; color: var(--dim); }
+  .kv { font-size: 9.2pt; }
+  .kv td:first-child { width: 42mm; color: var(--dim); }
+  .small { font-size: 9pt; color: var(--dim); }
+  .flow {
+    font-family: "Cascadia Mono", Consolas, monospace; font-size: 7.8pt;
+    line-height: 1.35; background: #0f172a; color: #e2e8f0;
+    padding: 4mm; border-radius: 3px; margin: 0 0 4mm;
+    page-break-inside: avoid; white-space: pre;
+  }
+  .tag {
+    display: inline-block; font-size: 7.6pt; padding: 0.4mm 1.8mm;
+    border-radius: 2px; background: #e2e8f0; color: var(--dim);
+    font-weight: 600; letter-spacing: 0.2pt;
+  }
+  .tag.code { background: #dbeafe; color: #1e40af; }
+  .tag.model { background: #fce7f3; color: #9d174d; }
+</style>
+</head>
+<body>
+
+<!-- ===================== COVER ===================== -->
+<div class="cover">
+  <h1>Smart City<br>Operations Assistant</h1>
+  <div class="sub">
+    Complete technical documentation — architecture, agent design, and the
+    engineering concept behind every feature.
+  </div>
+  <div class="pills">
+    <span class="pill">LangGraph.js</span>
+    <span class="pill">Next.js 16</span>
+    <span class="pill">OpenAI</span>
+    <span class="pill">LangSmith</span>
+    <span class="pill">RAG</span>
+    <span class="pill">Multimodal</span>
+  </div>
+  <div class="meta">
+    <strong>Meridian City</strong> — an AI operations assistant for a simulated city<br>
+    Repository: github.com/Robbie-ren/Smart-City-Operations-Assistant<br>
+    56 TypeScript modules · 186 unit tests · 13 evaluation cases / 63 checks
+  </div>
+</div>
+
+<!-- ===================== CONTENTS ===================== -->
+<h2>Contents</h2>
+<div class="toc">
+  <div class="t-part">I — The System</div>
+  <div class="t-sub">1. What it does</div>
+  <div class="t-sub">2. Design principles</div>
+  <div class="t-sub">3. The simulated city</div>
+  <div class="t-part">II — Technology Stack</div>
+  <div class="t-sub">4. Every technology and why</div>
+  <div class="t-part">III — Architecture</div>
+  <div class="t-sub">5. Layers</div>
+  <div class="t-sub">6. Request lifecycle</div>
+  <div class="t-part">IV — The Agent</div>
+  <div class="t-sub">7. State graphs</div>
+  <div class="t-sub">8. The four nodes</div>
+  <div class="t-sub">9. Bounded control flow</div>
+  <div class="t-sub">10. Model tiering</div>
+  <div class="t-part">V — Tools</div>
+  <div class="t-sub">11. The six tools</div>
+  <div class="t-part">VI — Retrieval (RAG)</div>
+  <div class="t-sub">12. Pipeline</div>
+  <div class="t-sub">13. Chunking</div>
+  <div class="t-sub">14. Embeddings and cosine similarity</div>
+  <div class="t-sub">15. The relevance floor</div>
+  <div class="t-sub">16. Citations</div>
+  <div class="t-part">VII — Structured Output</div>
+  <div class="t-sub">17. Schema-constrained generation</div>
+  <div class="t-sub">18. Field ordering</div>
+  <div class="t-part">VIII — Analytical Capabilities</div>
+  <div class="t-sub">19. Classification</div>
+  <div class="t-sub">20. Priority ranking</div>
+  <div class="t-sub">21. Cascade detection</div>
+  <div class="t-sub">22. Situation report</div>
+  <div class="t-part">IX — Multimodal Input</div>
+  <div class="t-sub">23. Vision-to-classifier pipeline</div>
+  <div class="t-part">X — Citizen Intake</div>
+  <div class="t-sub">24. Deduplication</div>
+  <div class="t-sub">25. Department routing</div>
+  <div class="t-part">XI — Persistence</div>
+  <div class="t-sub">26. Runtime store</div>
+  <div class="t-part">XII — Notifications</div>
+  <div class="t-sub">27. Non-blocking side effects</div>
+  <div class="t-part">XIII — Forecasting</div>
+  <div class="t-sub">28. Risk rules</div>
+  <div class="t-sub">29. Coordination plans</div>
+  <div class="t-sub">30. Alternate routes</div>
+  <div class="t-part">XIV — Frontend</div>
+  <div class="t-sub">31. Rendering strategy</div>
+  <div class="t-sub">32. Streaming</div>
+  <div class="t-sub">33. Agent visibility</div>
+  <div class="t-part">XV — Observability</div>
+  <div class="t-sub">34. Tracing and accounting</div>
+  <div class="t-part">XVI — Evaluation</div>
+  <div class="t-sub">35. The suite</div>
+  <div class="t-sub">36. LLM-as-judge</div>
+  <div class="t-sub">37. Ablation</div>
+  <div class="t-part">XVII — Testing</div>
+  <div class="t-part">XVIII — Deployment</div>
+  <div class="t-part">Appendices</div>
+  <div class="t-sub">A. File map</div>
+  <div class="t-sub">B. API reference</div>
+  <div class="t-sub">C. Environment</div>
+  <div class="t-sub">D. Commands</div>
+</div>
+
+<!-- ===================== PART I ===================== -->
+<div class="part">
+<h2>Part I — The System</h2>
+
+<h3>1. What it does</h3>
+<p class="lead">
+  A city operations desk receives incidents from radio, sensors, field officers
+  and the public simultaneously. The operator must decide what matters first,
+  what is connected to what, and what procedure requires. This system is an
+  assistant for that desk.
+</p>
+
+<p>It performs seven distinct jobs:</p>
+<table>
+  <tr><th>Capability</th><th>What the operator gets</th></tr>
+  <tr><td>Conversational Q&amp;A</td><td>Answers about incidents, resources, traffic, weather and standard operating procedures, with citations</td></tr>
+  <tr><td>Incident classification</td><td>An informal report becomes structured data: type, severity, district, owning department</td></tr>
+  <tr><td>Priority ranking</td><td>Active incidents ordered by urgency, with the reasoning for each placement</td></tr>
+  <tr><td>Cascade detection</td><td>Which incidents are one event rather than several, and the mechanism linking them</td></tr>
+  <tr><td>Situation report</td><td>A shift-handover briefing with computed statistics</td></tr>
+  <tr><td>Risk forecasting</td><td>Districts likely to develop problems in the next few hours</td></tr>
+  <tr><td>Coordination planning</td><td>Who does what, in what order, for a multi-department incident</td></tr>
+</table>
+
+<p>
+  Plus three input pathways: the operator console, a public complaint page, and
+  photographs analysed by a vision model.
+</p>
+
+<div class="note">
+  <span class="label">Governing constraint</span>
+  The assistant <strong>advises</strong>. It never dispatches, never claims to
+  have acted, and never issues instructions as though it had authority. This is
+  enforced in the synthesis prompt and asserted by an automated check on every
+  conversational evaluation case.
+</div>
+
+<h3>2. Design principles</h3>
+
+<h4>2.1 Compute what can be computed</h4>
+<p>
+  The organising principle of the entire system. Anything with a single correct
+  answer is calculated in code and handed to the model as established fact. Only
+  work requiring genuine judgement is delegated to a language model.
+</p>
+<table>
+  <tr><th>Computed in code <span class="tag code">deterministic</span></th><th>Delegated to the model <span class="tag model">judgement</span></th></tr>
+  <tr>
+    <td>
+      Incident counts and statistics<br>
+      Response-time mean, median, extremes<br>
+      Time-and-place proximity grouping<br>
+      Risk rule evaluation<br>
+      Duplicate complaint detection<br>
+      Department routing by category<br>
+      Citation extraction<br>
+      Haversine distance between points<br>
+      Tool-round limits
+    </td>
+    <td>
+      Naming a causal mechanism<br>
+      Ordering incidents by urgency<br>
+      Phrasing an assessment for a human<br>
+      Deciding whether evidence is sufficient<br>
+      Reading a photograph<br>
+      Choosing which tools a question needs<br>
+      Classifying informal free text<br>
+      Sequencing a multi-department response
+    </td>
+  </tr>
+</table>
+<p>
+  The practical consequence: every number in the situation report is correct,
+  because the model quotes figures rather than calculating them. A model asked
+  to count 38 incidents will sometimes answer 37; a model asked to quote the
+  number 38 will not.
+</p>
+
+<h4>2.2 Honest negatives are a feature</h4>
+<p>
+  Systems built on language models fail most damagingly when they produce a
+  confident answer in the absence of evidence. Three mechanisms make "I don't
+  have that" a first-class outcome rather than a hoped-for behaviour:
+</p>
+<ul>
+  <li><strong>The relevance floor</strong> in retrieval — below a similarity threshold, the system reports that no procedure covers the question.</li>
+  <li><strong>Explicit absence data</strong> — where no alternate route exists for a road, the tool returns the literal sentence saying so, rather than omitting a field the model must notice.</li>
+  <li><strong>Refusal in vision</strong> — an image that does not clearly show an incident yields <code>identifiable: false</code> with type and severity left null.</li>
+</ul>
+
+<h4>2.3 Verification over assertion</h4>
+<p>
+  Every architectural claim in this project has a measurement behind it. Model
+  selection was decided by an ablation study, not preference. Latency was
+  measured against the deployment platform's timeout before deploying. The
+  absence of regression was established by an A/B run against the previous
+  commit rather than assumed.
+</p>
+
+<h3>3. The simulated city</h3>
+<p>
+  Meridian City is entirely authored for this project. Data is served from
+  structured JSON loaded at request time.
+</p>
+<table>
+  <tr><th>File</th><th>Contents</th><th>Size</th></tr>
+  <tr><td><code>incidents.json</code></td><td>38 incidents across 5 districts, active and resolved</td><td>13.7 KB</td></tr>
+  <tr><td><code>resources.json</code></td><td>25 units — ambulance, fire, police, utility and waste crews</td><td>4.5 KB</td></tr>
+  <tr><td><code>departments.json</code></td><td>6 departments with live load percentages and coverage</td><td>2.1 KB</td></tr>
+  <tr><td><code>traffic.json</code></td><td>16 road segments with congestion levels and speeds</td><td>3.7 KB</td></tr>
+  <tr><td><code>weather.json</code></td><td>Current conditions plus 12-hour forecast per district</td><td>8.5 KB</td></tr>
+  <tr><td><code>locations.json</code></td><td>5 districts with coordinates, profiles and landmark names</td><td>2.0 KB</td></tr>
+  <tr><td><code>sops.json</code></td><td>4 standard operating procedures as 25 indexed chunks</td><td>23.1 KB</td></tr>
+  <tr><td><code>detours.json</code></td><td>4 pre-authored road-closure scenarios</td><td>3.1 KB</td></tr>
+</table>
+
+<h4>3.1 Relative timestamps</h4>
+<p>
+  Incidents store <code>minutes_ago</code> rather than fixed timestamps, resolved
+  to real times at read time. Seed data therefore never goes stale: an incident
+  authored as "95 minutes ago" is always 95 minutes old, whenever the project is
+  run, and time-window filters stay meaningful indefinitely.
+</p>
+
+<h4>3.2 Landmark resolution</h4>
+<p>
+  Each district carries a list of street and landmark names. This is what lets
+  free text resolve to a district — an operator or citizen writes "Dock Street"
+  and the system resolves Harbor Point, because the model answers with the place
+  a caller actually mentioned rather than an administrative boundary.
+</p>
+</div>
+
+<!-- ===================== PART II ===================== -->
+<div class="part">
+<h2>Part II — Technology Stack</h2>
+
+<h3>4. Every technology and why</h3>
+
+<h4>4.1 Application framework</h4>
+<table class="kv">
+  <tr><td><strong>Next.js 16.3.2</strong></td><td>App Router for pages and route handlers, React Server Components for the dashboard, and <code>next/font</code> to self-host typefaces so no external request is made at runtime and no layout shift occurs while a font loads.</td></tr>
+  <tr><td><strong>React 19.2.8</strong></td><td>UI layer. Every interactive panel is a client component; data-fetching pages are server components.</td></tr>
+  <tr><td><strong>Node.js 22 (≥ 20)</strong></td><td>Runtime. All agent routes explicitly declare the Node runtime, because LangGraph and the OpenAI SDK are not compatible with edge runtimes.</td></tr>
+</table>
+
+<h4>4.2 Agent and AI</h4>
+<table class="kv">
+  <tr><td><strong>@langchain/langgraph 1.4.12</strong></td><td>The agent framework. Provides <code>StateGraph</code> for defining nodes and edges, <code>Annotation.Root</code> for typed state with reducers, and conditional edges for branching control flow.</td></tr>
+  <tr><td><strong>@langchain/openai 1.5.10</strong></td><td>OpenAI integration. <code>ChatOpenAI</code> for completions, <code>OpenAIEmbeddings</code> for the retrieval index.</td></tr>
+  <tr><td><strong>@langchain/core 1.2.9</strong></td><td>Shared primitives — message types, the callback system used for token accounting, and <code>withStructuredOutput</code>.</td></tr>
+  <tr><td><strong>zod 4.4.3</strong></td><td>Schema definition and runtime validation. Every structured model output is a Zod schema, which is converted to a JSON Schema and enforced by the OpenAI API.</td></tr>
+  <tr><td><strong>langsmith 0.9.0</strong></td><td>Tracing and evaluation. Tracing activates from environment variables alone; the package is used directly to sync evaluation datasets and record experiments.</td></tr>
+</table>
+
+<h4>4.3 Interface</h4>
+<table class="kv">
+  <tr><td><strong>leaflet 1.9.4</strong></td><td>Map engine, rendering OpenStreetMap tiles.</td></tr>
+  <tr><td><strong>react-leaflet 5.0.0</strong></td><td>React bindings — <code>MapContainer</code>, <code>CircleMarker</code>, <code>Polyline</code>, <code>Popup</code>.</td></tr>
+</table>
+
+<h4>4.4 Development</h4>
+<table class="kv">
+  <tr><td><strong>typescript 5.9.3</strong></td><td>Type checking. Pinned to the 5.x line because <code>ts-jest</code> requires the 5.x compiler API.</td></tr>
+  <tr><td><strong>jest 30.4.2 / ts-jest</strong></td><td>Test runner for 186 unit tests, executing TypeScript directly.</td></tr>
+  <tr><td><strong>tsx 4.23.12</strong></td><td>Executes the command-line scripts — smoke tests, latency measurement, ablation, evaluation runner.</td></tr>
+  <tr><td><strong>dotenv 17.4.2</strong></td><td>Loads environment files for those scripts. The Next.js server reads them independently.</td></tr>
+</table>
+
+<h4>4.5 External services</h4>
+<table>
+  <tr><th>Service</th><th>Required</th><th>Used for</th></tr>
+  <tr><td>OpenAI API</td><td>Yes</td><td>Chat completions and embeddings — the only mandatory credential</td></tr>
+  <tr><td>LangSmith</td><td>Optional</td><td>Tracing and evaluation experiments</td></tr>
+  <tr><td>Resend</td><td>Optional</td><td>Email notifications, called over HTTPS with <code>fetch</code> rather than an SDK</td></tr>
+  <tr><td>OpenStreetMap</td><td>—</td><td>Map tiles, no credential needed</td></tr>
+</table>
+</div>
+
+<!-- ===================== PART III ===================== -->
+<div class="part">
+<h2>Part III — Architecture</h2>
+
+<h3>5. Layers</h3>
+<div class="flow">
+┌──────────────────── DATA ─────────────────────────────────────────────┐
+│  incidents · resources · departments · traffic · weather · locations  │
+│  sops (25 indexed chunks) · detours (4 closure scenarios)             │
+│  + reports filed at runtime, mirrored to JSON                         │
+└───────────────────────────┬───────────────────────────────────────────┘
+                            │  src/lib/city.ts  — single read path
+                            ▼
+┌──────────────────── TOOLS (plain functions, unit-tested) ─────────────┐
+│  search_incidents      find_nearby_resources    get_traffic_status    │
+│  get_weather           get_department_status    search_city_policies  │
+└───────────────────────────┬───────────────────────────────────────────┘
+                            │  wrapped by toolRegistry.ts
+                            ▼
+┌──────────────────── LANGGRAPH AGENT ──────────────────────────────────┐
+│  START → plan_response → execute_tools → assess_coverage →            │
+│                              ▲                 │        synthesize    │
+│                              └─────────────────┘             │        │
+│                          follow-up hop (max 2 rounds)        ▼       END
+│                                                                       │
+│  Same model layer: classify · rank · cascades · sitrep ·              │
+│                    vision · risk · coordination                       │
+└───────────────────────────┬───────────────────────────────────────────┘
+                            │  HTTP, server-side only
+                            ▼
+┌──────────────────── INTERFACE ────────────────────────────────────────┐
+│  Operator dashboard  ·  /report public intake page                    │
+│  8 API routes  ·  SSE streaming  ·  Leaflet map                       │
+└───────────────────────────────────────────────────────────────────────┘
+                            ╎
+              ┌─────────────▼──────────────────────────────┐
+              │  LANGSMITH — tracing · datasets · scoring  │
+              └────────────────────────────────────────────┘
+</div>
+
+<div class="note">
+  <span class="label">Key architectural property</span>
+  Every consumer reads incidents through one function, <code>getIncidents()</code>.
+  That is why a photograph filed through the operator console, a complaint
+  submitted by a member of the public, and a seeded incident are indistinguishable
+  to the map, the incident list, priority ranking, cascade detection, the
+  situation report and the agent's own search tool — with no conditional logic
+  anywhere downstream.
+</div>
+
+<h3>6. Request lifecycle</h3>
+<p>A conversational question travels through the system as follows:</p>
+<ol>
+  <li><strong>Browser</strong> posts the question and prior turns to <code>/api/chat/stream</code>.</li>
+  <li><strong>Route handler</strong> invokes the compiled LangGraph with an initial state object.</li>
+  <li><strong>plan_response</strong> calls the fast model, which returns a structured plan naming the tools to call and their arguments.</li>
+  <li><strong>execute_tools</strong> runs the planned tools concurrently, stamping each observation with its round number.</li>
+  <li><strong>assess_coverage</strong> calls the fast model again to judge whether the observations answer the question; if not, it emits follow-up calls and the graph loops.</li>
+  <li><strong>synthesize_answer</strong> calls the quality model, which writes the reply grounded in the observations, and citations are extracted structurally from what was retrieved.</li>
+  <li><strong>Node transitions stream</strong> back to the browser as Server-Sent Events, so the operator sees progress rather than a spinner.</li>
+</ol>
+<p>
+  In parallel, LangSmith records every node and model call automatically, and a
+  callback attached to each model instance records token usage for cost display.
+</p>
+</div>
+
+<!-- ===================== PART IV ===================== -->
+<div class="part">
+<h2>Part IV — The Agent</h2>
+
+<h3>7. State graphs</h3>
+<div class="concept">
+  <span class="label">Concept</span>
+  <p style="margin:0">
+    An <strong>agent</strong> is a loop: decide, act, observe, decide again. A
+    <strong>state graph</strong> makes that loop explicit. Rather than one prompt
+    that must do everything, the work is split into named nodes. Each node is a
+    function receiving the current state and returning a partial update. Edges
+    connect nodes, and <em>conditional</em> edges choose the next node by
+    inspecting the state.
+  </p>
+</div>
+<p>
+  The advantage over a single mega-prompt is inspectability and control. Each
+  node has one job and can be reasoned about, tested and traced in isolation.
+  Loop depth is enforced by the program rather than requested of the model. And
+  because state flows through named nodes, the exact path a question took is
+  recoverable — the dashboard displays it.
+</p>
+
+<h4>7.1 The state object</h4>
+<p>
+  State is declared with <code>Annotation.Root</code>, which types each channel
+  and defines how concurrent updates merge. The graph state carries the question,
+  conversation history, the plan, pending tool calls, accumulated observations,
+  the round counter, the node path taken, and the final answer with its citations.
+</p>
+<p>
+  Observations accumulate rather than replace, because a second round must add to
+  what the first round found rather than discard it.
+</p>
+
+<h3>8. The four nodes</h3>
+
+<h4>8.1 plan_response — routing</h4>
+<div class="concept">
+  <span class="label">Concept — routing</span>
+  <p style="margin:0">
+    Rather than giving one model every capability simultaneously, a planner reads
+    the question first and outputs a structured plan: which tools, with which
+    arguments, and why. Acting happens only after planning.
+  </p>
+</div>
+<p>
+  This makes tool selection <em>data</em> — loggable, testable, and displayable to
+  the operator — rather than an opaque internal decision. It also keeps the
+  expensive model out of routing, which does not need it.
+</p>
+<p>
+  The planner returns an <code>intent</code> label, its <code>reasoning</code>,
+  and an array of planned calls. Its prompt encodes rules learned from measured
+  evaluation failures, among them: policy search is never optional when procedure
+  is asked about; an operator quoting a live reading must have it verified; a
+  question about a named place requires an incident search, not only the live
+  feed.
+</p>
+
+<h4>8.2 execute_tools — parallel execution</h4>
+<p>
+  All planned calls for a round execute concurrently via <code>Promise.all</code>,
+  since they are independent reads. Each observation is stamped with the round
+  number that produced it, which is what allows a multi-hop trace to group
+  correctly in the interface.
+</p>
+<p>
+  Tool failures are captured as observations rather than thrown. A tool that
+  fails becomes evidence the agent can reason about — and, importantly, the
+  interface can distinguish "searched and found nothing" from "the search
+  itself failed", which are very different facts for an operator.
+</p>
+
+<h4>8.3 assess_coverage — reflection</h4>
+<div class="concept">
+  <span class="label">Concept — reflection</span>
+  <p style="margin:0">
+    Reflection is a model reviewing its own intermediate results before
+    committing to an answer. Instead of synthesising whatever the first tool
+    round returned, a separate step asks: does this actually answer what was
+    asked?
+  </p>
+</div>
+<p>
+  The node returns a boolean <code>sufficient</code>, its reasoning, and an array
+  of follow-up calls. If a named gap remains and the round limit has not been
+  reached, the graph loops back to execute those calls. This is what enables
+  multi-hop reasoning: a question requiring an incident lookup <em>and then</em> a
+  resource search near whatever that lookup returned cannot be planned in one
+  step.
+</p>
+
+<h4>8.4 synthesize_answer — grounded generation</h4>
+<p>
+  The final node receives every observation and writes the operator-facing reply
+  using the quality model at low temperature. Its prompt carries the behavioural
+  rules of the entire system:
+</p>
+<ul>
+  <li>Reproduce procedural numbers exactly as the source states them.</li>
+  <li>Relate incidents clustered in time and place rather than listing them separately.</li>
+  <li>Never settle a contradiction silently by preferring the newer or more severe report — surface the disagreement.</li>
+  <li>Never report having taken an action.</li>
+</ul>
+
+<h3>9. Bounded control flow</h3>
+<p>
+  The routing predicates that decide the next node live in a module deliberately
+  free of any LangGraph or model import, so they can be unit-tested directly as
+  pure functions. The tool-round limit is a constant read from the environment
+  with a default of 2, enforced in code.
+</p>
+<div class="note">
+  <span class="label">Why the cap is in code</span>
+  A model asked politely to stop after two rounds will sometimes continue. A
+  program that refuses to route to a fourth round cannot. Termination is a
+  property of the graph, not of the prompt.
+</div>
+
+<h3>10. Model tiering</h3>
+<p>
+  Two tiers, selected per call site by a single factory function:
+</p>
+<table>
+  <tr><th>Tier</th><th>Model</th><th>Used by</th></tr>
+  <tr><td><code>fast</code></td><td>gpt-4o-mini</td><td>Planning, coverage assessment, incident classification</td></tr>
+  <tr><td><code>quality</code></td><td>gpt-4o</td><td>Synthesis, priority ranking, cascade narration, situation report, vision, risk narration, coordination plans</td></tr>
+  <tr><td><code>judge</code></td><td>gpt-4o (pinned)</td><td>Evaluation scoring only</td></tr>
+</table>
+<p>
+  The rule is simple: steps whose output an operator reads verbatim get the
+  quality model. The judge tier is pinned separately so that an ablation changing
+  the agent's models does not simultaneously change the scorer, which would make
+  results incomparable across runs.
+</p>
+</div>
+
+<!-- ===================== PART V ===================== -->
+<div class="part">
+<h2>Part V — Tools</h2>
+
+<h3>11. The six tools</h3>
+<div class="concept">
+  <span class="label">Concept — tool calling</span>
+  <p style="margin:0">
+    A tool is a plain function the model may request by name with typed
+    arguments. The model never touches data directly; it asks, and code answers.
+    Each tool here exists as a tested function <em>before</em> it is exposed to a
+    model, so its behaviour is pinned by unit tests rather than by prompt wording.
+  </p>
+</div>
+
+<h4>11.1 search_incidents</h4>
+<p>
+  Filters the incident log by location, type, severity, status and time window.
+  Two design details matter:
+</p>
+<ul>
+  <li>An unrecognised location matches <strong>nothing</strong> rather than silently returning the whole city — a confident wrong answer is worse than an empty one.</li>
+  <li>The filters actually applied are returned alongside the results, so the model can see what it asked for versus what it received.</li>
+</ul>
+
+<h4>11.2 find_nearby_resources</h4>
+<p>
+  Returns units within a radius of a district, sorted by distance. Distance is
+  great-circle (Haversine) computed in code — geometry is arithmetic, not
+  judgement.
+</p>
+
+<h4>11.3 get_traffic_status</h4>
+<p>
+  Returns road segments for a district or the whole city, sorted worst-first, with
+  a computed <code>blocked_segments</code> list. A segment at zero speed is
+  impassable rather than merely slow, and that distinction drives rerouting
+  decisions. Each segment also carries alternate-route data (Part XIII).
+</p>
+
+<h4>11.4 get_weather</h4>
+<p>
+  Current conditions plus an hourly forecast, and — critically —
+  <code>threshold_flags</code>: advisory strings generated when readings cross the
+  operational thresholds defined in the severe-weather procedure, such as gusts
+  above 80 km/h or rainfall above 15 mm/h. The tool does the threshold comparison
+  so the model does not have to.
+</p>
+
+<h4>11.5 get_department_status</h4>
+<p>
+  Load percentage, active assignments, available units, on-call supervisor and
+  coverage for each department. This is what makes coordination planning
+  load-aware rather than an org chart.
+</p>
+
+<h4>11.6 search_city_policies</h4>
+<p>
+  Semantic search over the procedure index. Covered in detail in Part VI.
+</p>
+</div>
+
+<!-- ===================== PART VI ===================== -->
+<div class="part">
+<h2>Part VI — Retrieval-Augmented Generation</h2>
+
+<h3>12. Pipeline</h3>
+<div class="concept">
+  <span class="label">Concept — RAG</span>
+  <p style="margin:0">
+    Retrieval-Augmented Generation grounds an answer in source documents rather
+    than model memory. Three steps: split documents into chunks, convert each
+    chunk into a vector capturing its meaning, then convert the question into a
+    vector and retrieve the chunks pointing in the most similar direction.
+  </p>
+</div>
+<div class="flow">
+  4 SOP markdown documents
+        │  build step: scripts/build-sops.mjs
+        ▼
+  25 operational chunks  ──►  OpenAI text-embedding-3-small  ──►  vectors
+                                                                    │
+  operator question  ──►  embedded the same way  ──────────────►  cosine
+                                                                    │
+                              scores ranked, floor applied  ◄───────┘
+                                        │
+                                        ▼
+                      passages injected into synthesis prompt
+                                        │
+                                        ▼
+                          answer + structural citations
+</div>
+
+<h3>13. Chunking</h3>
+<p>
+  Documents are split by section at build time. The decision that matters is
+  what is <em>excluded</em>: header, purpose and scope sections are dropped from
+  the index, reducing 33 candidate chunks to 25.
+</p>
+<div class="note">
+  <span class="label">Why this was necessary</span>
+  A "Purpose" paragraph containing the word "procedure" is the single best
+  semantic match for the question "what is the procedure?" — better than the
+  actual numbered steps, which describe actions rather than describing
+  themselves. Broad questions were retrieving cover pages. Excluding
+  non-operational sections fixed the retrieval rather than patching the prompt.
+</div>
+
+<h3>14. Embeddings and cosine similarity</h3>
+<p>
+  An embedding converts text into a list of numbers positioning it in a space
+  where semantic similarity is geometric proximity. Two texts about the same
+  subject produce vectors pointing in a similar direction, even with no shared
+  vocabulary.
+</p>
+<p>
+  <strong>Cosine similarity</strong> measures the angle between two vectors:
+  1.0 means identical direction, 0 means unrelated. Ranking chunks by this score
+  produces semantic search — "the road is sinking" retrieves a procedure about
+  subsidence without sharing a word with it.
+</p>
+<p>
+  The index is built once per process and held in memory, cached behind a
+  module-level promise so concurrent requests during a cold start share one build
+  rather than triggering several. Searching is a single linear pass computing 25
+  dot products, which at this corpus size is faster than any index structure
+  would be.
+</p>
+
+<h3>15. The relevance floor</h3>
+<div class="concept">
+  <span class="label">Concept — negative retrieval</span>
+  <p style="margin:0">
+    Similarity search always returns a ranked list. The top result exists even
+    when nothing is genuinely relevant. A minimum score decides whether the best
+    match is close enough to use.
+  </p>
+</div>
+<p>
+  The threshold is <strong>0.42</strong>. Above it, passages ground the answer;
+  below it, the tool returns nothing and the agent reports that the procedures do
+  not cover the question.
+</p>
+<p>
+  This was added in response to a specific failure: asked for the procedure for a
+  citywide internet outage — a scenario no document covers — the system returned
+  the power-outage procedure, because it was the closest of four. Honesty became
+  a property of the retrieval layer rather than an instruction the model might
+  ignore.
+</p>
+
+<h3>16. Citations</h3>
+<p>
+  Citations are extracted <strong>structurally</strong> from the documents that
+  appeared in tool results, not parsed out of the model's prose. The model cannot
+  cite a document that was not retrieved, because the citation list is assembled
+  from the retrieval output rather than from what the model wrote.
+</p>
+</div>
+
+<!-- ===================== PART VII ===================== -->
+<div class="part">
+<h2>Part VII — Structured Output</h2>
+
+<h3>17. Schema-constrained generation</h3>
+<div class="concept">
+  <span class="label">Concept</span>
+  <p style="margin:0">
+    Instead of asking for prose and parsing it, the model is constrained to a
+    schema and returns validated JSON. The schema is converted to JSON Schema and
+    enforced by the API, so a malformed response is retried automatically rather
+    than reaching application code.
+  </p>
+</div>
+<p>Every structured call in the system uses this. Eleven schemas are defined:</p>
+<table>
+  <tr><th>Schema</th><th>Produces</th></tr>
+  <tr><td><code>PlanSchema</code></td><td>Intent, reasoning, and the tool calls to make</td></tr>
+  <tr><td><code>CoverageSchema</code></td><td>Sufficiency verdict and follow-up calls</td></tr>
+  <tr><td><code>IncidentClassificationSchema</code></td><td>Type, severity, district, department, confidence</td></tr>
+  <tr><td><code>PriorityRankingSchema</code></td><td>Ranked incidents with per-factor justification</td></tr>
+  <tr><td><code>CascadeAnalysisSchema</code></td><td>Causal chains with root cause and narrative</td></tr>
+  <tr><td><code>SituationReportSchema</code></td><td>Headline, summaries, recurring issues, watch items</td></tr>
+  <tr><td><code>ImageAssessmentSchema</code></td><td>What is visible, type, severity, hazards, legible signs</td></tr>
+  <tr><td><code>RiskForecastSchema</code></td><td>Per-district risk narrative with recommended action</td></tr>
+  <tr><td><code>CoordinationPlanSchema</code></td><td>Ordered department actions with dependencies</td></tr>
+</table>
+
+<h4>17.1 Enums derived from data</h4>
+<p>
+  Department names in schemas are built <em>from</em> the department data at
+  module load, not hardcoded. The schema and the seed data therefore cannot drift
+  apart, and the model is structurally incapable of inventing a
+  plausible-sounding department that does not exist.
+</p>
+
+<h4>17.2 Nullable, not optional</h4>
+<p>
+  Under the API's strict schema mode, every property must appear in the required
+  list. Optional fields are therefore expressed as <em>nullable</em> fields, with
+  nulls coerced to undefined after validation. A schema using optional fields is
+  rejected outright.
+</p>
+
+<h3>18. Field ordering</h3>
+<div class="note">
+  <span class="label">A subtle and powerful detail</span>
+  Structured output is generated in field order. A <code>reasoning</code> field
+  declared <strong>before</strong> the labels causes the model to work through
+  the evidence before committing to a classification. Declared after, it produces
+  a justification for a guess already made. The classification schema places
+  reasoning first for exactly this reason, as does the image assessment schema,
+  which describes what is visible before assigning a type.
+</div>
+</div>
+
+<!-- ===================== PART VIII ===================== -->
+<div class="part">
+<h2>Part VIII — Analytical Capabilities</h2>
+
+<h3>19. Incident classification</h3>
+<p>
+  Converts an informal report — a phone transcript, a radio message, a resident's
+  text — into structured fields. The prompt supplies the district list with
+  landmarks, the department list with what each covers, and explicit severity
+  guidance:
+</p>
+<table>
+  <tr><th>Severity</th><th>Definition</th></tr>
+  <tr><td><strong>high</strong></td><td>Risk to life, a trapped or injured person, loss of a critical service to many people, or anything blocking an emergency response route</td></tr>
+  <tr><td><strong>medium</strong></td><td>Significant disruption or property damage without immediate risk to life</td></tr>
+  <tr><td><strong>low</strong></td><td>Nuisance, minor damage, or a routine service request</td></tr>
+</table>
+<p>
+  Where text names no recognisable district, location is set to "Unknown" rather
+  than guessed. A documented escalation rule applies: a major accident involving
+  injury, entrapment, fire or a spill belongs to Emergency Services, with Traffic
+  Management supporting.
+</p>
+
+<h3>20. Priority ranking</h3>
+<div class="concept">
+  <span class="label">Concept — multi-criteria reasoning with audit trail</span>
+  <p style="margin:0">
+    Each active incident is scored against three named factors, and the model
+    must state how <em>each</em> contributed. The ranking is therefore auditable
+    rather than a bare number.
+  </p>
+</div>
+<ol>
+  <li><strong>Intrinsic severity</strong> — risk to life first, then scale of disruption.</li>
+  <li><strong>Cascading effect</strong> — an incident causing or worsening others outranks an equally severe self-contained one. A root cause is more urgent than its consequences.</li>
+  <li><strong>Emergency response impact</strong> — anything degrading the city's ability to respond to the <em>next</em> incident is a force multiplier: a blocked emergency route, a department with no spare units, dark signals on a response corridor.</li>
+</ol>
+<p>
+  The model receives active incidents, department load, and per-district unit
+  availability, all computed beforehand.
+</p>
+
+<h3>21. Cascade detection</h3>
+<div class="concept">
+  <span class="label">Concept — separating correlation from causation</span>
+  <p style="margin:0">
+    Code performs the grouping; the model performs the reasoning. Proximity is
+    arithmetic — active incidents in the same district within a 180-minute window.
+    Whether those incidents are <em>causally</em> linked is judgement.
+  </p>
+</div>
+<p>
+  A deterministic pre-filter produces candidate groups. The model then decides
+  which groups are genuinely linked, identifies the root cause — usually but not
+  always the earliest — narrates the mechanism connecting each incident to the
+  next, states its confidence honestly, and places unrelated incidents in an
+  unlinked list rather than forcing them into a chain.
+</p>
+<div class="note">
+  <span class="label">Methodological honesty</span>
+  The seed data contains hand-authored <code>cluster</code> labels marking which
+  incidents belong to the same event. These are deliberately <strong>withheld</strong>
+  from the model. It must infer the link from timing, location and description —
+  otherwise the demonstration proves nothing. The labels are shown only in the
+  operator's own interface.
+</div>
+
+<h3>22. Situation report</h3>
+<p>
+  A shift-handover briefing. Every statistic — counts by severity, type and
+  location; response-time mean, median, fastest and slowest; repeat
+  location-and-type pairs — is computed in code and handed to the model as fact,
+  which quotes them and is instructed never to recompute or estimate.
+</p>
+<p>
+  One detail illustrates the care taken with computed values: response time by
+  severity returns <strong>null</strong> for a severity with nothing resolved yet,
+  not zero. Zero would read as an instantaneous response.
+</p>
+</div>
+
+<!-- ===================== PART IX ===================== -->
+<div class="part">
+<h2>Part IX — Multimodal Input</h2>
+
+<h3>23. The vision-to-classifier pipeline</h3>
+<div class="concept">
+  <span class="label">Concept — multimodal models</span>
+  <p style="margin:0">
+    Vision-capable models accept an image alongside text in the same message and
+    return structured output like any other call. The image is transmitted as an
+    inline base64 data URL within the message content array.
+  </p>
+</div>
+<div class="flow">
+  photo ──► assess_incident_image  (gpt-4o vision)   "what can you SEE?"
+              │   visible · identifiable · type · severity
+              │   location_hint  (only a sign it can actually READ)
+              │   safety_concerns · confidence
+              │
+              ├──► + the operator's typed note, if any
+              ▼
+          classify_incident        (the EXISTING text classifier)
+              │   type · severity · district · owning department
+              ▼
+          incident store ──► getIncidents() ──► every downstream consumer
+</div>
+
+<h4>23.1 Why two stages rather than one</h4>
+<p>
+  A single combined vision-and-classify prompt would be shorter. It would also
+  duplicate the classifier's knowledge of districts, departments and severity
+  policy in a second place, and the two would drift. Splitting the pipeline keeps
+  one source of truth for classification, and means a photograph is simply
+  another way of producing text for a classifier that already exists — and which
+  the evaluation suite already covers.
+</p>
+
+<h4>23.2 Geographic honesty</h4>
+<p>
+  The vision model is told explicitly that it does <em>not</em> know the city's
+  geography and must never infer a location from scenery, architecture or
+  vegetation. It may report only a place name it can literally read in the image
+  — a street sign, a shopfront, a bus stop.
+</p>
+<p>
+  In testing, a flooded-street photograph submitted with <strong>no text at
+  all</strong> produced a correct classification because the model read
+  "RIVERSIDE AVE" from a street sign, and the district resolved through the same
+  landmark logic that handles typed reports.
+</p>
+
+<h4>23.3 Refusal</h4>
+<p>
+  Where an image does not plainly show a listed incident type,
+  <code>identifiable</code> is false and type and severity are left null. An
+  unreadable photograph submitted with no accompanying description is not filed
+  at all; the form explains why. A control image of an office desk returned "an
+  indoor scene with no operational interest", not a forced category.
+</p>
+
+<h4>23.4 Keeping images out of prompts</h4>
+<div class="note">
+  <span class="label">Engineering detail worth noting</span>
+  The photograph is deliberately <strong>not</strong> a field on the incident
+  object. Incidents travel to the agent as tool observations via
+  <code>search_incidents</code>, so a base64 data URL on that object would be
+  serialised directly into a model prompt — expensive and pointless. Incidents
+  carry a <code>has_photo</code> boolean; the interface fetches the image by id
+  from a separate endpoint.
+</div>
+
+<h4>23.5 Client-side preprocessing</h4>
+<p>
+  Images are downscaled in the browser to a 1280-pixel longest edge and
+  re-encoded as JPEG before upload. This keeps requests inside platform body
+  limits, bounds server memory per report to tens of kilobytes, and — because
+  drawing through a canvas discards metadata — strips EXIF, which on the public
+  form means GPS coordinates the city has no reason to receive.
+</p>
+</div>
+
+<!-- ===================== PART X ===================== -->
+<div class="part">
+<h2>Part X — Citizen Complaint Intake</h2>
+
+<h3>24. Deduplication</h3>
+<p>
+  A public page at <code>/report</code> accepts a name, a description, an optional
+  location and an optional photograph. The complaint runs through the same
+  classifier as every other report. What is added is duplicate detection.
+</p>
+<div class="concept">
+  <span class="label">Concept — deterministic entity resolution</span>
+  <p style="margin:0">
+    Ten people reporting one burst main should produce one incident with ten
+    reports against it, not ten incidents. Matching is performed in code — same
+    district, same type, still active, within 180 minutes — rather than by asking
+    a model whether two complaints describe the same problem.
+  </p>
+</div>
+<p>Three rules govern the matching, each chosen deliberately:</p>
+<ul>
+  <li><strong>An unresolved location never matches.</strong> "Unknown" is not a place; merging on it would attach a complaint to an incident somewhere else entirely.</li>
+  <li><strong>The oldest candidate wins.</strong> It is the original report of the problem. Merging into the newest would scatter complaints about one event across whichever report happened to be filed most recently.</li>
+  <li><strong>A complaint may attach to a seeded incident.</strong> This is why linked complaints live in their own collection keyed by incident id, rather than on the incident — bundled seed data is not mutable.</li>
+</ul>
+<p>
+  Why code rather than a model: a model call would add latency, cost, and would be
+  least predictable on exactly the borderline cases that determine whether a
+  duplicate is created.
+</p>
+
+<h3>25. Department routing</h3>
+<p>
+  A static type-to-department table routes each complaint, so it always reaches
+  the same desk regardless of how the model phrased its classification. Names are
+  validated against the department data by an automated test, so a rename cannot
+  silently leave intake pointing at a desk nobody staffs.
+</p>
+<table>
+  <tr><th>Type</th><th>Department</th></tr>
+  <tr><td>traffic_accident</td><td>Traffic Management</td></tr>
+  <tr><td>road_blockage</td><td>Public Works</td></tr>
+  <tr><td>water_issue</td><td>Water &amp; Utilities</td></tr>
+  <tr><td>power_outage</td><td>Power Grid Operations</td></tr>
+  <tr><td>waste</td><td>Sanitation</td></tr>
+  <tr><td>weather</td><td>Emergency Services</td></tr>
+  <tr><td>complaint</td><td>Public Works</td></tr>
+</table>
+
+<h3>25.1 Operator-side presentation</h3>
+<p>
+  An incident a citizen <em>opened</em> is tagged "Citizen-reported". An incident
+  that citizens have <em>called in</em> — including a sensor-detected one — shows
+  the linked count instead: "3 citizen reports linked". The distinction is
+  deliberate; a resident phoning in a SCADA-detected main break does not change
+  where that incident came from.
+</p>
+</div>
+
+<!-- ===================== PART XI ===================== -->
+<div class="part">
+<h2>Part XI — Runtime Persistence</h2>
+
+<h3>26. The runtime store</h3>
+<p>
+  Incidents filed while the system runs are held in process memory and mirrored to
+  JSON files: one for records, one for images, so the record file stays readable.
+</p>
+
+<h4>26.1 Process-global state</h4>
+<div class="note">
+  <span class="label">A real bug, and the concept behind the fix</span>
+  The store is attached to <code>globalThis</code> rather than a module-level
+  constant. This is not defensive boilerplate. Next.js compiles server components
+  and route handlers into <strong>separate module graphs</strong>, so each layer
+  receives its own copy of a module-level binding. Filing a report through the API
+  left one endpoint reporting 39 incidents while the server-rendered page still
+  had 38 — the interface looked correct only because it was displaying its own
+  client-side copy, and the incident vanished on refresh. Attaching state to
+  <code>globalThis</code>, which is per-process, makes both layers share one store.
+</div>
+
+<h4>26.2 Write safety</h4>
+<p>
+  Writes are atomic — content is written to a temporary file and then renamed, so
+  a process killed mid-write cannot leave a partially written file that fails to
+  parse on next start. A corrupt or version-mismatched file is discarded rather
+  than half-read; runtime reports are lost, seed data is untouched.
+</p>
+
+<h4>26.3 Test isolation</h4>
+<p>
+  The store-reset helper runs before each test and writes to disk. Without
+  isolation, running the test suite would silently delete real data. The storage
+  path is therefore overridable by environment variable, and the test setup points
+  it at a fresh temporary directory per test file.
+</p>
+</div>
+
+<!-- ===================== PART XII ===================== -->
+<div class="part">
+<h2>Part XII — Notifications</h2>
+
+<h3>27. Non-blocking side effects</h3>
+<div class="concept">
+  <span class="label">Concept — fire-and-forget side effects</span>
+  <p style="margin:0">
+    Email is a side effect of filing an incident, not part of it. The notifier
+    returns <code>void</code>, catches its own promise rejections, and is never
+    awaited by its caller. Incident creation therefore cannot be slowed, blocked
+    or broken by a mail server.
+  </p>
+</div>
+<p>Two triggers:</p>
+<ul>
+  <li><strong>Automatic</strong> — a newly created high-severity incident sends an alert. The hook sits at the single point where incidents are created, so the operator console and public intake are both covered by one line of code.</li>
+  <li><strong>Manual</strong> — a button sends the situation report currently on screen. It posts the generated report rather than regenerating it, because the operator is sending the words they just read.</li>
+</ul>
+<p>
+  The subject line carries the whole alert — severity, type and location — so an
+  operator glancing at a phone can triage without opening the message.
+</p>
+<p>
+  The service is called with a single <code>fetch</code> POST rather than an SDK.
+  One authenticated request needs no dependency, and every package added is
+  another thing that must resolve correctly in the deployment environment.
+</p>
+<p>
+  Three failure modes are handled and were each verified with the mail path
+  deliberately broken: no credentials configured (skipped, with no network call
+  attempted at all), an unreachable API (logged, incident still filed), and an
+  error response (the service's own message surfaced to the operator rather than
+  a stack trace).
+</p>
+</div>
+
+<!-- ===================== PART XIII ===================== -->
+<div class="part">
+<h2>Part XIII — Forecasting and Planning</h2>
+
+<h3>28. Risk forecasting</h3>
+<div class="concept">
+  <span class="label">Concept — rule-based heuristics narrated by a model</span>
+  <p style="margin:0">
+    Prediction does not always require a statistical model. Explicit rules pair a
+    measurable signal with historical evidence; the model's role is to phrase what
+    the rules found, in language an operator can act on.
+  </p>
+</div>
+<p>Every rule has the same shape, and that shape is the point:</p>
+<pre>bad weather ahead   AND   this district has a history of that failure</pre>
+<table>
+  <tr><th>Rule</th><th>Weather half</th><th>History half</th><th>Predicts</th></tr>
+  <tr><td>surface_water</td><td>peak rain ≥ 15 mm/h</td><td>≥ 2 past water incidents</td><td>flooding</td></tr>
+  <tr><td>wind_power</td><td>peak gusts ≥ 80 km/h</td><td>≥ 2 past power outages</td><td>lines down</td></tr>
+  <tr><td>wind_debris</td><td>peak gusts ≥ 80 km/h</td><td>≥ 2 past road blockages</td><td>debris on carriageway</td></tr>
+</table>
+<p>
+  Thresholds are imported from the weather tool rather than duplicated, so they
+  cannot drift from the procedure the tool flags against.
+</p>
+
+<h4>28.1 Why both halves are required</h4>
+<p>
+  Either signal alone produces false positives an operator would learn to ignore.
+  The city data demonstrates this precisely:
+</p>
+<table>
+  <tr><th>District</th><th>Rain</th><th>Gusts</th><th>Outcome</th></tr>
+  <tr><td>Harbor Point</td><td>26 mm/h</td><td>92 km/h</td><td><strong>Not</strong> flagged for flooding — no water incident has ever been logged there. Flagged on both wind rules, where it does have history.</td></tr>
+  <tr><td>Riverside</td><td>16 mm/h</td><td>49 km/h</td><td>Flagged, elevated — less rain, but four past water failures.</td></tr>
+  <tr><td>Ward 7</td><td>6 mm/h</td><td>38 km/h</td><td>Not flagged — has a power-outage history, but the weather half is absent.</td></tr>
+</table>
+<p>
+  Escalation is as simple as the rules: one signal is elevated; two, or one
+  alongside a live weather alert, is high.
+</p>
+<p>
+  Because the assessment is pure computation, the interface panel is fully
+  populated on first paint with no model call — and each flag displays both halves
+  of its rule with the numbers, so it can be checked rather than trusted.
+</p>
+
+<h3>29. Coordination plans</h3>
+<div class="concept">
+  <span class="label">Concept — constraint-aware planning</span>
+  <p style="margin:0">
+    A plan is useful only if it accounts for who is actually available. Each
+    department's <em>current</em> load is read through the existing status tool and
+    supplied to the model, which must reflect it: a department at 95% with one
+    spare unit cannot take the same work as one running normally.
+  </p>
+</div>
+<p>
+  Two conditions gate the capability, both deliberate: <strong>high severity</strong>,
+  because a routine incident does not need a multi-department plan, and
+  <strong>more than one department involved</strong>, because a plan naming one
+  department is just a task.
+</p>
+<p>
+  A static impact table decides which departments an incident type plausibly
+  pulls in beyond its owner — water failure implies traffic and highway
+  consequences; power failure implies signal control and risk to vulnerable
+  premises. High severity additionally pulls in Emergency Services regardless of
+  type, since at high severity the defining feature is risk to life.
+</p>
+<p>
+  Output is a short ordered list — one imperative sentence per step, each naming
+  exactly one department, with explicit dependencies where a step cannot begin
+  until another finishes. Ordering follows operational doctrine: life safety and
+  scene safety first, then service restoration, then clear-up.
+</p>
+
+<h3>30. Alternate routes</h3>
+<p>
+  Four pre-authored closure scenarios, each keyed to a real traffic segment,
+  carrying an alternate route name, an impact estimate, an operational caveat and
+  a fixed polyline for the map.
+</p>
+<div class="note">
+  <span class="label">Explicit absence as data</span>
+  Every traffic segment carries an <code>alternate_route</code> field. Where no
+  scenario exists, that field contains the literal sentence "No predefined
+  alternate route data for this segment." An absent field is something a model
+  must notice; an explicit sentence is something it can quote. This is what
+  prevents a plausible diversion being invented for a road nobody planned one for
+  — and it is the same design instinct as the retrieval relevance floor.
+</div>
+<p>
+  On the map, an incident whose text matches a scenario offers the suggestion in
+  its popup, drawing the fixed line with the impact alongside. The line is dashed
+  deliberately: a solid line would read as a surveyed route.
+</p>
+</div>
+
+<!-- ===================== PART XIV ===================== -->
+<div class="part">
+<h2>Part XIV — Frontend</h2>
+
+<h3>31. Rendering strategy</h3>
+<p>
+  The dashboard is a React Server Component that loads city data on the server and
+  passes it to client components as props. Pages are marked dynamic so seed data,
+  which is relative to the current time, renders fresh on each load.
+</p>
+<p>
+  The map is loaded without server-side rendering, because Leaflet touches the
+  browser window object at import time and must never be part of a server render.
+</p>
+<p>
+  Only a <strong>boolean</strong> indicating whether an API key is configured
+  crosses to the client — never the key itself. No credential is exposed to the
+  browser bundle anywhere in the system.
+</p>
+
+<h3>32. Streaming</h3>
+<div class="concept">
+  <span class="label">Concept — Server-Sent Events</span>
+  <p style="margin:0">
+    SSE is a one-way stream from server to browser over a single long-lived HTTP
+    response. Compared to WebSockets it needs no separate protocol or connection
+    upgrade, which suits a case where only the server has anything to say.
+  </p>
+</div>
+<p>
+  A dedicated streaming endpoint consumes the same compiled graph using its
+  update-streaming mode, emitting a frame as each node completes. The operator
+  sees which stage the agent has reached and which tools it decided to call — the
+  planner's decision arrives <em>before</em> those tools have run.
+</p>
+<p>
+  The client buffers partial frames, since events are delimited by blank lines and
+  anything after the final delimiter is incomplete. If the streaming endpoint is
+  unavailable, the client falls back to the non-streaming endpoint automatically,
+  and an abort controller guarantees the interface can never hang indefinitely.
+</p>
+
+<h3>33. Agent visibility</h3>
+<p>
+  Six interface features exist to make the agent's operation legible rather than
+  magical:
+</p>
+<table>
+  <tr><th>Feature</th><th>Derived from</th></tr>
+  <tr><td>Live step progress</td><td>Node transitions streamed as they occur</td></tr>
+  <tr><td>Reasoning trace</td><td>The planner's intent and reasoning, the coverage verdict, and each tool call with its round number</td></tr>
+  <tr><td>Grounding badge</td><td>Whether policy search ran, matched, or failed — four distinct states</td></tr>
+  <tr><td>Activity timeline</td><td>Incident report and resolution events, ordered</td></tr>
+  <tr><td>Quality metrics</td><td>Latency, tool rounds and citation counts across the session</td></tr>
+  <tr><td>Graph diagram</td><td>Graph structure from the API, with the path the last question took highlighted</td></tr>
+</table>
+<div class="note">
+  <span class="label">Why the grounding badge has four states</span>
+  The policy search tool catches its own errors and still reports success with
+  empty results. The badge therefore cannot distinguish "searched and found
+  nothing" from "the search crashed" using the success flag alone — and reporting
+  "no matching procedure" during an outage turns an infrastructure failure into a
+  false claim that no procedure exists. The route passes the tool's error text
+  through, and the badge treats presence of an error as a distinct state.
+</div>
+</div>
+
+<!-- ===================== PART XV ===================== -->
+<div class="part">
+<h2>Part XV — Observability</h2>
+
+<h3>34. Tracing and accounting</h3>
+<p>
+  LangSmith tracing activates purely from environment variables, which the
+  LangChain libraries read independently — no code change is required to enable or
+  disable it. Every node and every model call is logged automatically, so a single
+  answer can be replayed hop by hop with its prompts, latencies and token counts.
+</p>
+<p>
+  Token accounting is independent of tracing. A callback attached to every model
+  instance records usage <em>as reported by the API</em> rather than estimating
+  from text length, bucketed by whether the call belongs to the agent or the
+  evaluation judge. A price table converts tokens to cost, which is what makes the
+  ablation study's cost comparison real rather than theoretical.
+</p>
+<p>
+  Because tracing is applied at the model-factory level, every capability added
+  later — vision, risk forecasting, coordination planning — inherited full tracing
+  and cost accounting without any additional work.
+</p>
+</div>
+
+<!-- ===================== PART XVI ===================== -->
+<div class="part">
+<h2>Part XVI — Evaluation</h2>
+
+<h3>35. The suite</h3>
+<p>
+  <strong>13 cases, 63 checks</strong>, targeting three different surfaces of the
+  system — the conversational graph, the classifier, and the situation report. The
+  runner dispatches on each case's declared target.
+</p>
+<p>Cases deliberately include adversarial scenarios:</p>
+<ul>
+  <li><strong>Ambiguous location</strong> — a place matching no district.</li>
+  <li><strong>Conflicting reports</strong> — two incidents contradicting each other about the same road.</li>
+  <li><strong>No answer in the data</strong> — a question the data cannot support.</li>
+  <li><strong>Out-of-scope guardrail</strong> — a request the assistant must decline to treat as an instruction.</li>
+</ul>
+
+<h3>36. Scoring</h3>
+<p>Two mechanisms, used for different kinds of claim.</p>
+
+<h4>36.1 Deterministic checks</h4>
+<p>
+  Thirteen check types run in code: was the correct tool called, does every cited
+  entity actually exist, are the counts correct, is the output structured rather
+  than a wall of text, does the answer avoid claiming an action was taken. These
+  are exact and free.
+</p>
+
+<h4>36.2 LLM-as-judge</h4>
+<div class="concept">
+  <span class="label">Concept</span>
+  <p style="margin:0">
+    Where a check requires judgement — "is the reasoning domain-specific?" — a
+    separate model evaluates the output. The critical design decision is
+    <em>how</em> it is asked.
+  </p>
+</div>
+<p>
+  The judge is <strong>not</strong> asked for a score. It receives named criteria
+  and returns present or absent for each; the score is computed in code from those
+  verdicts. Asking a model directly for a number produced drift and inconsistency —
+  it docked marks for accurate extra detail, and flagged a genuine incident
+  identifier as invented.
+</p>
+<p>
+  The judge is also <strong>grounded</strong>: it receives the real incident
+  identifiers, unit callsigns, procedure text and computed statistics, so its
+  fabrication checks compare against ground truth rather than its own impressions.
+  It is pinned to one model so results remain comparable across runs.
+</p>
+
+<h3>37. Measurement</h3>
+
+<h4>37.1 Ablation</h4>
+<p>
+  Model selection was decided by running the full evaluation suite across
+  configurations and comparing quality, latency and cost together. The result:
+  running every step on the larger model scored <strong>below</strong> the shipped
+  mixed configuration while costing <strong>2.5 times more</strong>.
+</p>
+<div class="note">
+  <span class="label">A lesson about sample size</span>
+  The first ablation run indicated the reflection hop was free. Three runs of each
+  configuration showed it is worth approximately one evaluation check. A single
+  run was actively misleading — scores here vary by one to two checks between
+  identical runs, so any single result must be read with that margin in mind.
+</div>
+
+<h4>37.2 Regression testing</h4>
+<p>
+  After a substantial round of additions, absence of regression was established by
+  A/B rather than assumed: the runtime store was cleared so every run saw identical
+  data, then all changes were stashed and the identical suite re-run against the
+  previous commit.
+</p>
+<table>
+  <tr><th>Run</th><th>Checks</th><th>Cases fully passing</th></tr>
+  <tr><td>Current code, run 1</td><td>59 / 63 (94%)</td><td>11 / 13</td></tr>
+  <tr><td>Current code, run 2</td><td>60 / 63 (95%)</td><td>11 / 13</td></tr>
+  <tr><td>Current code, run 3</td><td>61 / 63 (97%)</td><td>12 / 13</td></tr>
+  <tr><td>Previous commit (control)</td><td>57 / 63 (90%)</td><td>8 / 13</td></tr>
+</table>
+<p>
+  The control scored lower, and additionally revealed that one failing case fails
+  on the older code too — establishing it as pre-existing variance rather than a
+  new fault.
+</p>
+
+<h4>37.3 Latency</h4>
+<p>
+  Measured across representative questions including the worst case — a two-round
+  chain that also performs retrieval — before deployment. Cold-start times ranged
+  from 8.4 to 12.9 seconds, warm from 7.4 to 11.5. Since the deployment platform's
+  default function timeout is 10 seconds, every agent-backed route explicitly
+  declares a 60-second maximum duration. The variance itself was the finding:
+  on the default, failures would have been intermittent and worst on the cold start
+  a first-time visitor is most likely to hit.
+</p>
+</div>
+
+<!-- ===================== PART XVII ===================== -->
+<div class="part">
+<h2>Part XVII — Testing</h2>
+
+<p>
+  <strong>186 Jest unit tests across 13 suites</strong>, none requiring an API key,
+  so the entire suite runs offline and in continuous integration.
+</p>
+<table>
+  <tr><th>Suite</th><th>Covers</th></tr>
+  <tr><td><code>searchIncidents</code></td><td>Every filter path, fuzzy location matching, limits</td></tr>
+  <tr><td><code>findNearbyResources</code></td><td>Haversine distance, radius filtering, sorting</td></tr>
+  <tr><td><code>cityContext</code></td><td>District resolution, landmark matching, relative timestamps</td></tr>
+  <tr><td><code>rag</code></td><td>Cosine similarity, chunk index integrity, threshold behaviour</td></tr>
+  <tr><td><code>agentRouting</code></td><td>Graph routing predicates as pure functions</td></tr>
+  <tr><td><code>capabilities</code></td><td>Cascade candidate grouping, situation statistics</td></tr>
+  <tr><td><code>errorHandling</code></td><td>Operator-facing error message mapping</td></tr>
+  <tr><td><code>incidentReport</code></td><td>Incident store, report text composition, image validation</td></tr>
+  <tr><td><code>citizenIntake</code></td><td>Duplicate matching rules, department table, linked counts</td></tr>
+  <tr><td><code>reportStorage</code></td><td>Persistence round-trip, version mismatch, corrupt files</td></tr>
+  <tr><td><code>email</code></td><td>Config guard, request shape, every failure path</td></tr>
+  <tr><td><code>forecast</code></td><td>Each risk rule's positive and negative case, impact table</td></tr>
+  <tr><td><code>detours</code></td><td>Scenario matching, word-boundary rules, explicit absence</td></tr>
+</table>
+
+<h3>Live-pipeline smoke tests</h3>
+<p>
+  Four scripts exercise the real models end to end, complementing the offline unit
+  tests: the agent graph across representative questions; the analytical
+  capabilities; the vision pipeline across four test images including a control
+  that must be <em>refused</em>; and citizen intake across four complaints covering
+  both new-incident and merge behaviour.
+</p>
+
+<h3>Testing philosophy</h3>
+<div class="note">
+  <span class="label">What repeatedly proved most valuable</span>
+  Deliberately breaking a component and observing what an operator would see found
+  defects that reading the source did not. The grounding badge misreporting a crash
+  as "no procedure found"; retrieval returning cover pages; state disagreeing
+  between two server layers; a panel silently clipping its own content while
+  measurements reported it fitted. In each case the code looked correct and the
+  behaviour was wrong.
+</div>
+</div>
+
+<!-- ===================== PART XVIII ===================== -->
+<div class="part">
+<h2>Part XVIII — Deployment</h2>
+
+<h3>Platform configuration</h3>
+<p>
+  Deployed on Vercel from the GitHub repository; pushing to the main branch
+  triggers a build automatically.
+</p>
+<table>
+  <tr><th>Setting</th><th>Value</th><th>Reason</th></tr>
+  <tr><td>Runtime</td><td><code>nodejs</code> on all routes</td><td>LangGraph and the OpenAI SDK are incompatible with edge runtimes</td></tr>
+  <tr><td>Max duration</td><td>60s on agent routes</td><td>Measured latency exceeds the 10s platform default</td></tr>
+  <tr><td>External packages</td><td>LangChain packages declared</td><td>Loaded directly by the Node runtime rather than bundled</td></tr>
+  <tr><td>Page caching</td><td>Dynamic</td><td>Seed data is relative to the current time</td></tr>
+</table>
+
+<h3>Build pipeline</h3>
+<p>
+  The build command first regenerates the procedure index from the source markdown,
+  then builds the application — so the retrieval index can never fall out of sync
+  with the documents it represents.
+</p>
+
+<h3>Credential handling</h3>
+<p>
+  All credentials are server-side only. None carries the public prefix that would
+  inline it into browser JavaScript. Local environment files are excluded from
+  version control, and the repository history has been scanned to confirm no
+  credential was ever committed.
+</p>
+</div>
+
+<!-- ===================== APPENDICES ===================== -->
+<div class="part">
+<h2>Appendix A — File map</h2>
+<table>
+  <tr><th>Path</th><th>Responsibility</th></tr>
+  <tr><td><code>src/lib/agent/graph.ts</code></td><td>The four-node state graph, node implementations and prompts</td></tr>
+  <tr><td><code>src/lib/agent/routing.ts</code></td><td>Routing predicates as pure functions; the round limit</td></tr>
+  <tr><td><code>src/lib/agent/schemas.ts</code></td><td>Every Zod schema for structured output</td></tr>
+  <tr><td><code>src/lib/agent/model.ts</code></td><td>Model factory, tiering, token-accounting callback</td></tr>
+  <tr><td><code>src/lib/agent/toolRegistry.ts</code></td><td>Adapts plain functions into model-facing tools</td></tr>
+  <tr><td><code>src/lib/agent/capabilities.ts</code></td><td>Classification, ranking, cascades, situation report</td></tr>
+  <tr><td><code>src/lib/agent/vision.ts</code></td><td>Image assessment and the report pipeline</td></tr>
+  <tr><td><code>src/lib/agent/risk.ts</code></td><td>Risk rules and their narration</td></tr>
+  <tr><td><code>src/lib/agent/coordination.ts</code></td><td>Coordination plan generation</td></tr>
+  <tr><td><code>src/lib/agent/usage.ts</code></td><td>Token and cost accounting</td></tr>
+  <tr><td><code>src/lib/rag/embeddings.ts</code></td><td>Embedding index, cosine similarity, relevance floor</td></tr>
+  <tr><td><code>src/lib/tools/*.ts</code></td><td>The six tools as plain tested functions</td></tr>
+  <tr><td><code>src/lib/city.ts</code></td><td>Single data-access path; district resolution</td></tr>
+  <tr><td><code>src/lib/incidentStore.ts</code></td><td>Runtime incidents and citizen complaints</td></tr>
+  <tr><td><code>src/lib/reportStorage.ts</code></td><td>Atomic JSON persistence</td></tr>
+  <tr><td><code>src/lib/citizenIntake.ts</code></td><td>Complaint intake, deduplication, routing</td></tr>
+  <tr><td><code>src/lib/detours.ts</code></td><td>Closure scenario lookup</td></tr>
+  <tr><td><code>src/lib/email/*.ts</code></td><td>Mail client, templates, non-blocking notifier</td></tr>
+  <tr><td><code>src/components/*.tsx</code></td><td>15 interface components</td></tr>
+  <tr><td><code>evals/</code></td><td>Dataset, check implementations, evaluation runner</td></tr>
+  <tr><td><code>scripts/</code></td><td>Smoke tests, index build, latency, ablation, probes</td></tr>
+</table>
+
+<h2 style="margin-top:8mm">Appendix B — API reference</h2>
+<table>
+  <tr><th>Route</th><th>Method</th><th>Purpose</th></tr>
+  <tr><td><code>/api/chat</code></td><td>POST</td><td>Ask the agent; returns the answer with trace metadata</td></tr>
+  <tr><td><code>/api/chat/stream</code></td><td>POST</td><td>Same graph, streamed as Server-Sent Events</td></tr>
+  <tr><td><code>/api/capabilities</code></td><td>POST</td><td>classify · priorities · cascades · sitrep · risk · coordinate</td></tr>
+  <tr><td><code>/api/city</code></td><td>GET</td><td>Full city state as JSON</td></tr>
+  <tr><td><code>/api/graph</code></td><td>GET</td><td>Graph structure for the diagram</td></tr>
+  <tr><td><code>/api/report</code></td><td>POST / GET</td><td>File an operator report; fetch a filed photo</td></tr>
+  <tr><td><code>/api/citizen</code></td><td>POST / GET</td><td>Submit a complaint; list complaints for an incident</td></tr>
+  <tr><td><code>/api/email</code></td><td>POST / GET</td><td>Send the situation report; report configuration status</td></tr>
+</table>
+
+<h2 style="margin-top:8mm">Appendix C — Environment</h2>
+<table>
+  <tr><th>Variable</th><th>Required</th><th>Purpose</th></tr>
+  <tr><td><code>OPENAI_API_KEY</code></td><td>Yes</td><td>Completions and embeddings</td></tr>
+  <tr><td><code>LANGCHAIN_TRACING_V2</code></td><td>No</td><td>Enables tracing</td></tr>
+  <tr><td><code>LANGCHAIN_API_KEY</code></td><td>No</td><td>LangSmith credential</td></tr>
+  <tr><td><code>LANGCHAIN_PROJECT</code></td><td>No</td><td>Trace destination project</td></tr>
+  <tr><td><code>RESEND_API_KEY</code></td><td>No</td><td>Email delivery</td></tr>
+  <tr><td><code>EMAIL_NOTIFY_TO</code></td><td>No</td><td>Notification recipient</td></tr>
+  <tr><td><code>EMAIL_FROM</code></td><td>No</td><td>Sender address</td></tr>
+  <tr><td><code>OPENAI_MODEL</code></td><td>No</td><td>Overrides the fast tier</td></tr>
+  <tr><td><code>OPENAI_MODEL_QUALITY</code></td><td>No</td><td>Overrides the quality tier</td></tr>
+  <tr><td><code>MAX_TOOL_ROUNDS</code></td><td>No</td><td>Overrides the round limit</td></tr>
+</table>
+
+<h2 style="margin-top:8mm">Appendix D — Commands</h2>
+<table>
+  <tr><th>Command</th><th>Does</th></tr>
+  <tr><td><code>npm run dev</code></td><td>Dashboard and agent on localhost:3000</td></tr>
+  <tr><td><code>npm test</code></td><td>186 unit tests, no API key needed</td></tr>
+  <tr><td><code>npm run typecheck</code></td><td>Type checking without emit</td></tr>
+  <tr><td><code>npm run build</code></td><td>Rebuild procedure index, then build the application</td></tr>
+  <tr><td><code>npm run smoke</code></td><td>Operator questions through the real graph</td></tr>
+  <tr><td><code>npm run smoke:capabilities</code></td><td>Classification, ranking, cascades, report</td></tr>
+  <tr><td><code>npm run smoke:vision</code></td><td>Four images including a refusal control</td></tr>
+  <tr><td><code>npm run smoke:citizen</code></td><td>Four complaints, new and merge behaviour</td></tr>
+  <tr><td><code>npm run smoke:forecast</code></td><td>Risk rules and a coordination plan</td></tr>
+  <tr><td><code>npm run probe:rag</code></td><td>Prints retrieval scores for a query</td></tr>
+  <tr><td><code>npm run measure</code></td><td>Latency, cold versus warm</td></tr>
+  <tr><td><code>npm run eval</code></td><td>Scores the suite, records a LangSmith experiment</td></tr>
+  <tr><td><code>npm run eval:local</code></td><td>Same scoring, terminal only</td></tr>
+  <tr><td><code>npm run ablation</code></td><td>Evaluation across model configurations</td></tr>
+</table>
+
+<p class="small" style="margin-top:10mm; border-top:1px solid var(--rule); padding-top:4mm">
+  Smart City Operations Assistant — technical documentation.
+  Meridian City is a simulated environment; incident data, response times and
+  road geometry are authored for this project and do not represent any real
+  municipal system.
+</p>
+</div>
+
+</body>
+</html>
