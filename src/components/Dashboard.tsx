@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import ChatPanel, { type ChatMessage } from "./ChatPanel";
+import ChatPanel, { type ChatMessage, type LiveStep } from "./ChatPanel";
 import IncidentList from "./IncidentList";
 import IncidentDetail from "./IncidentDetail";
 import InsightsPanel from "./InsightsPanel";
@@ -52,6 +52,8 @@ export default function Dashboard({
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [busy, setBusy] = useState(false);
+  /** What the agent is doing right now, streamed from the graph as it runs. */
+  const [liveSteps, setLiveSteps] = useState<LiveStep[]>([]);
 
   const visible = useMemo(
     () =>
@@ -125,36 +127,126 @@ export default function Dashboard({
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS);
 
+    const asAnswer = (data: Record<string, unknown>): ChatMessage => ({
+      role: "assistant",
+      content: data.answer as string,
+      path: data.path as string[],
+      toolCalls: data.toolCalls as ChatMessage["toolCalls"],
+      citations: data.citations as string[],
+      elapsed_ms: data.elapsed_ms as number,
+      rounds: data.rounds as number,
+      intent: data.intent as string | null,
+      planReasoning: data.planReasoning as string | null,
+      coverageReasoning: data.coverageReasoning as string | null,
+    });
+
     try {
-      const response = await fetch("/api/chat", {
+      setLiveSteps([]);
+
+      const streamed = await fetch("/api/chat/stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question, history }),
         signal: controller.signal,
       });
-      const { ok, data } = await readResponse(response);
 
-      setMessages((prev) => [
-        ...prev,
-        ok
-          ? {
-              role: "assistant",
-              content: data.answer as string,
-              path: data.path as string[],
-              toolCalls: data.toolCalls as ChatMessage["toolCalls"],
-              citations: data.citations as string[],
-              elapsed_ms: data.elapsed_ms as number,
-              rounds: data.rounds as number,
-              intent: data.intent as string | null,
-              planReasoning: data.planReasoning as string | null,
-              coverageReasoning: data.coverageReasoning as string | null,
+      if (streamed.ok && streamed.body) {
+        const reader = streamed.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let settled = false;
+
+        // Server-sent events are delimited by a blank line; anything after the
+        // last delimiter is a partial frame and must be kept for the next read.
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() ?? "";
+
+          for (const frame of frames) {
+            const line = frame.replace(/^data: /, "").trim();
+            if (!line) continue;
+
+            let event: Record<string, unknown>;
+            try {
+              event = JSON.parse(line);
+            } catch {
+              continue;
             }
-          : {
+
+            if (event.type === "step") {
+              setLiveSteps((prev) => [
+                ...prev.map((s) => ({ ...s, done: true })),
+                { node: event.node as string, label: event.label as string },
+              ]);
+            }
+
+            if (event.type === "tools") {
+              setLiveSteps((prev) =>
+                prev.map((s, i) =>
+                  i === prev.length - 1
+                    ? { ...s, tools: event.calls as LiveStep["tools"] }
+                    : s
+                )
+              );
+            }
+
+            if (event.type === "done") {
+              settled = true;
+              setMessages((prev) => [...prev, asAnswer(event)]);
+            }
+
+            if (event.type === "error") {
+              settled = true;
+              setMessages((prev) => [
+                ...prev,
+                {
+                  role: "error",
+                  content: (event.error as string) ?? "The agent failed to answer.",
+                  detail: event.detail as string | undefined,
+                },
+              ]);
+            }
+          }
+        }
+
+        // The stream ended without a verdict — treat it as a failure rather
+        // than leaving the operator with a question and no reply.
+        if (!settled) {
+          setMessages((prev) => [
+            ...prev,
+            {
               role: "error",
-              content: (data.error as string) ?? "The agent failed to answer.",
-              detail: data.detail as string | undefined,
+              content:
+                "The agent's response ended unexpectedly. Nothing was lost — try the question again.",
             },
-      ]);
+          ]);
+        }
+      } else {
+        // Streaming unavailable: fall back to the plain request/response route,
+        // which is unchanged and always works.
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, history }),
+          signal: controller.signal,
+        });
+        const { ok, data } = await readResponse(response);
+
+        setMessages((prev) => [
+          ...prev,
+          ok
+            ? asAnswer(data)
+            : {
+                role: "error",
+                content: (data.error as string) ?? "The agent failed to answer.",
+                detail: data.detail as string | undefined,
+              },
+        ]);
+      }
     } catch (err) {
       const aborted = (err as Error).name === "AbortError";
       setMessages((prev) => [
@@ -169,6 +261,7 @@ export default function Dashboard({
     } finally {
       clearTimeout(timer);
       setBusy(false);
+      setLiveSteps([]);
     }
   }
 
@@ -340,7 +433,13 @@ export default function Dashboard({
         </div>
 
         <div className="stack">
-          <ChatPanel messages={messages} busy={busy} onSend={ask} disabled={!hasKey} />
+          <ChatPanel
+            messages={messages}
+            busy={busy}
+            liveSteps={liveSteps}
+            onSend={ask}
+            disabled={!hasKey}
+          />
           <QualityMetrics messages={messages} tracing={tracing} />
           <InsightsPanel disabled={!hasKey} lastPath={lastPath} />
         </div>

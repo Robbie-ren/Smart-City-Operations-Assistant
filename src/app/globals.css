@@ -1,17 +1,29 @@
 :root {
-  --bg: #0d1117;
-  --panel: #151b23;
-  --panel-2: #1c232c;
-  --border: #2a323d;
-  --text: #e6edf3;
-  --muted: #8d97a5;
-  --accent: #58a6ff;
+  /* Command-centre palette: near-black slate, so severity colour is the only
+     thing that draws the eye. Every accent below is checked for contrast
+     against --panel, not against pure black. */
+  --bg: #080b11;
+  --panel: #0f141d;
+  --panel-2: #151c27;
+  --panel-3: #1b2331;
+  --border: #212b3a;
+  --border-strong: #2d3a4d;
 
-  --high: #f85149;
-  --medium: #e3a008;
-  --low: #3fb950;
+  --text: #eaf0f8;
+  --text-dim: #b6c2d2;
+  --muted: #7d8a9c;
 
-  --radius: 10px;
+  --accent: #4d9fff;
+  --accent-dim: #2b6fd4;
+
+  /* Severity. Used identically on map pins, list bars, tiles and badges. */
+  --high: #ff5a5f;
+  --medium: #f5a524;
+  --low: #35c46b;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 8px 24px rgba(0, 0, 0, 0.35);
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -121,6 +133,7 @@ button {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
+  box-shadow: var(--shadow);
 }
 
 .panel > header {
@@ -590,7 +603,8 @@ textarea.free {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 13px 15px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
 }
 
 .stat-n {
@@ -658,9 +672,17 @@ textarea.free {
   font-size: 13px;
 }
 
-/* Tone the basemap down so the pins carry the signal, not the streets. */
+/*
+ * Darken the OSM raster tiles. Inverting and rotating the hue turns the white
+ * paper near-black while keeping roads and labels readable; simply cutting
+ * brightness leaves a muddy grey that fights the rest of the interface.
+ *
+ * Heavily desaturated on purpose: inversion turns OSM road fills salmon, which
+ * competes with red-for-high-severity. Red belongs to incidents alone.
+ */
 .map-shell .leaflet-tile-pane {
-  filter: grayscale(0.85) brightness(0.62) contrast(1.08);
+  filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.92)
+    grayscale(0.82);
 }
 
 .map-shell .leaflet-control-attribution {
@@ -1367,4 +1389,504 @@ textarea.free {
   background: rgba(255, 255, 255, 0.06);
   padding: 1px 4px;
   border-radius: 3px;
+}
+
+/* ---------- theme refinements ---------- */
+
+/* Severity is one language across tiles, list bars, pins and badges. */
+.stat.alert .stat-n { color: var(--high); }
+.tile.high .n,  .sev-high  { color: var(--high); }
+.tile.medium .n, .sev-medium { color: var(--medium); }
+.tile.low .n,   .sev-low   { color: var(--low); }
+
+.stat-n {
+  color: var(--text);
+  letter-spacing: -0.6px;
+}
+
+.masthead h1 {
+  font-size: 20px;
+  letter-spacing: -0.3px;
+}
+
+.panel > header h2 {
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+  font-size: 11.5px;
+}
+
+.incident-row .desc,
+.tl-desc {
+  color: var(--text-dim);
+}
+
+/* A scroll region that ends in a hard clip looks broken; fade it out instead. */
+.incident-list,
+.timeline,
+.insight-body,
+.chat-log {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.incident-list::-webkit-scrollbar,
+.timeline::-webkit-scrollbar,
+.insight-body::-webkit-scrollbar,
+.chat-log::-webkit-scrollbar {
+  width: 9px;
+}
+
+.incident-list::-webkit-scrollbar-thumb,
+.timeline::-webkit-scrollbar-thumb,
+.insight-body::-webkit-scrollbar-thumb,
+.chat-log::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.incident-row,
+.tl-row {
+  transition: background 0.12s ease;
+}
+
+.chip {
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.chip:hover:not([aria-pressed="true"]) {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.btn {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset;
+  transition: filter 0.12s ease;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn.ghost {
+  box-shadow: none;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---------- live thinking state ---------- */
+
+.msg.thinking {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 100%;
+  width: 100%;
+}
+
+.think-row {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 9px;
+  align-items: start;
+  font-size: 12.5px;
+}
+
+.think-row.done {
+  opacity: 0.55;
+}
+
+.think-tick {
+  color: var(--low);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.think-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.think-label {
+  color: var(--text-dim);
+}
+
+.think-row.active .think-label {
+  color: var(--text);
+}
+
+.think-tools {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* ---------- chat empty state ---------- */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 2px;
+}
+
+.empty-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+}
+
+.empty-label {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.empty-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.empty-examples button {
+  text-align: left;
+  font-size: 12.5px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text-dim);
+  transition: border-color 0.12s ease, color 0.12s ease, transform 0.12s ease;
+}
+
+.empty-examples button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--text);
+  transform: translateX(2px);
+}
+
+.empty-examples button::before {
+  content: "→ ";
+  color: var(--accent);
+}
+
+/* ---------- motion ---------- */
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Staggered so a filter change reads as a list settling, not a flash. */
+.incident-row,
+.tl-row {
+  animation: fade-in-up 0.28s ease both;
+}
+
+.incident-row:nth-child(1),  .tl-row:nth-child(1)  { animation-delay: 0ms; }
+.incident-row:nth-child(2),  .tl-row:nth-child(2)  { animation-delay: 22ms; }
+.incident-row:nth-child(3),  .tl-row:nth-child(3)  { animation-delay: 44ms; }
+.incident-row:nth-child(4),  .tl-row:nth-child(4)  { animation-delay: 66ms; }
+.incident-row:nth-child(5),  .tl-row:nth-child(5)  { animation-delay: 88ms; }
+.incident-row:nth-child(6),  .tl-row:nth-child(6)  { animation-delay: 110ms; }
+.incident-row:nth-child(n + 7), .tl-row:nth-child(n + 7) { animation-delay: 130ms; }
+
+.msg {
+  animation: fade-in-up 0.22s ease both;
+}
+
+/*
+ * A slow breath on unresolved high-severity pins — attention, not alarm.
+ * Leaflet renders a CircleMarker as a <path>, not a <circle>, so the SVG
+ * geometry property r is not available to animate. Stroke width and opacity
+ * are, and read as a halo.
+ */
+@keyframes pin-pulse {
+  0%, 100% {
+    stroke-width: 2;
+    stroke-opacity: 0.9;
+  }
+  50% {
+    stroke-width: 9;
+    stroke-opacity: 0.12;
+  }
+}
+
+.leaflet-interactive.pin-critical {
+  animation: pin-pulse 2.4s ease-in-out infinite;
+}
+
+/* Anyone who has asked for less motion gets none of it. */
+@media (prefers-reduced-motion: reduce) {
+  .incident-row,
+  .tl-row,
+  .msg,
+  .leaflet-interactive.pin-critical {
+    animation: none;
+  }
+  .empty-examples button:hover:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ---------- map pins ---------- */
+
+/* CSS wins over Leaflet's SVG presentation attributes, so one palette rules. */
+.leaflet-interactive.pin {
+  stroke: #05070b;
+  stroke-width: 2;
+  transition: fill-opacity 0.15s ease;
+}
+
+.pin-high   { fill: var(--high); stroke: var(--high); }
+.pin-medium { fill: var(--medium); stroke: var(--medium); }
+.pin-low    { fill: var(--low); stroke: var(--low); }
+
+.pin-active   { fill-opacity: 0.95; }
+.pin-resolved { fill-opacity: 0.28; stroke-opacity: 0.4; }
+
+.leaflet-interactive.pin-selected {
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-opacity: 1;
+}
+
+.dot.sev-high   { background: var(--high); }
+.dot.sev-medium { background: var(--medium); }
+.dot.sev-low    { background: var(--low); }
+
+/* ---------- map popup card ---------- */
+
+.map-shell .leaflet-popup-content-wrapper {
+  padding: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--panel-2);
+  border: 1px solid var(--border-strong);
+}
+
+.map-shell .leaflet-popup-content {
+  margin: 0;
+  width: auto !important;
+}
+
+.pin-card {
+  display: grid;
+  grid-template-columns: 3px 1fr;
+  min-width: 232px;
+}
+
+.pin-card-bar {
+  background: var(--muted);
+}
+
+.pin-card.sev-high   .pin-card-bar { background: var(--high); }
+.pin-card.sev-medium .pin-card-bar { background: var(--medium); }
+.pin-card.sev-low    .pin-card-bar { background: var(--low); }
+
+.pin-card-body {
+  padding: 10px 12px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pin-card-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.pin-card-icon {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.pin-card-id {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.pin-card-sev {
+  margin-left: auto;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.pin-card-sev.sev-high   { color: var(--high); }
+.pin-card-sev.sev-medium { color: var(--medium); }
+.pin-card-sev.sev-low    { color: var(--low); }
+
+.pin-card-meta {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.pin-card-summary {
+  margin: 2px 0 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-dim);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pin-card-body button {
+  align-self: flex-start;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.pin-card-body button:hover {
+  text-decoration: underline;
+}
+
+/* ---------- typography & rhythm ---------- */
+
+:root {
+  /* One spacing scale, so panels and their contents share a rhythm. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 22px;
+}
+
+html,
+body {
+  font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04";
+}
+
+.mono,
+.badge,
+.rt-key,
+.rt-node-id,
+.rt-call-name,
+.tl-time,
+.tl-id,
+.incident-row .id,
+.incident-row .meta,
+.used,
+.tool-tag,
+.chain-flow,
+.pin-card-id,
+.gd-node-id,
+.gd-terminal-label,
+.qm-note code,
+.msg code {
+  font-family: var(--font-mono), var(--mono);
+  font-feature-settings: "zero" 1;
+}
+
+/* Numerals in the summary bar should never jitter as values change. */
+.stat-n,
+.qm-n,
+.tile .n {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.shell {
+  padding: var(--sp-5) var(--sp-5) 48px;
+}
+
+.masthead {
+  padding-bottom: var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+
+.summary,
+.columns,
+.stack {
+  gap: var(--sp-4);
+}
+
+.summary {
+  margin-bottom: var(--sp-5);
+}
+
+.panel > header {
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.panel-body,
+.filter-row,
+.insight-body {
+  padding: var(--sp-4);
+}
+
+.incident-row,
+.tl-row {
+  padding: 11px var(--sp-4);
+}
+
+.chat-log,
+.composer {
+  padding: var(--sp-4);
+}
+
+/* ---------- column balance ---------- */
+
+/*
+ * The left column (map, incidents, detail, timeline) is far taller than the
+ * right (chat, quality, insights). Pinning the right column keeps the chat and
+ * the agent panels in view while the operator scrolls the incident log, and
+ * removes the dead space that a plain two-column grid leaves underneath.
+ */
+@media (min-width: 1081px) {
+  .columns > .stack:last-child {
+    position: sticky;
+    top: var(--sp-4);
+    max-height: calc(100vh - var(--sp-5) * 2);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+    padding-right: 2px;
+  }
+
+  .columns > .stack:last-child::-webkit-scrollbar {
+    width: 9px;
+  }
+
+  .columns > .stack:last-child::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+}
+
+.chat-log {
+  height: 400px;
 }

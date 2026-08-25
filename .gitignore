@@ -13,3 +13,6 @@ next-env.d.ts
 
 .DS_Store
 .vercel
+
+# Local UI screenshots
+.shots/

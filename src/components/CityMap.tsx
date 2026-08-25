@@ -14,11 +14,34 @@ import type { District, Incident } from "@/lib/types";
  * district centre so overlapping reports stay individually clickable.
  */
 
-const SEVERITY_COLOR: Record<string, string> = {
-  high: "#f85149",
-  medium: "#e3a008",
-  low: "#3fb950",
+/** A glyph per incident type, so a popup is identifiable before it is read. */
+const TYPE_ICON: Record<string, string> = {
+  traffic_accident: "🚗",
+  road_blockage: "🚧",
+  water_issue: "💧",
+  power_outage: "⚡",
+  complaint: "💬",
+  waste: "🗑",
+  weather: "🌧",
 };
+
+/*
+ * Pin appearance is driven by CSS classes rather than inline colours, so the
+ * map shares one palette with the rest of the dashboard. A CSS fill property
+ * overrides Leaflet's SVG presentation attribute, which is what makes this work.
+ */
+const severityClass = (incident: Incident, selected: boolean): string =>
+  [
+    "pin",
+    `pin-${incident.severity}`,
+    incident.status === "active" ? "pin-active" : "pin-resolved",
+    incident.severity === "high" && incident.status === "active"
+      ? "pin-critical"
+      : "",
+    selected ? "pin-selected" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
 interface Props {
   districts: District[];
@@ -112,26 +135,35 @@ export default function CityMap({
               key={incident.id}
               center={[lat, lng]}
               radius={selected ? 11 : incident.status === "active" ? 7 : 5}
-              pathOptions={{
-                color: selected ? "#ffffff" : "#10151c",
-                weight: selected ? 3 : 1.5,
-                fillColor: SEVERITY_COLOR[incident.severity],
-                fillOpacity: incident.status === "active" ? 0.92 : 0.35,
-              }}
+              pathOptions={{ className: severityClass(incident, selected) }}
               eventHandlers={{ click: () => onSelect(incident.id) }}
             >
-              <Popup>
-                <div className="pin-popup">
-                  <strong>{incident.id}</strong>
-                  <span className="pin-type">
-                    {incident.type.replace(/_/g, " ")} · {incident.severity} ·{" "}
-                    {incident.status}
-                  </span>
-                  <span className="pin-loc">{incident.location}</span>
-                  <p>{incident.description}</p>
-                  <button type="button" onClick={() => onSelect(incident.id)}>
-                    Open detail
-                  </button>
+              <Popup closeButton={false} maxWidth={280}>
+                <div className={`pin-card sev-${incident.severity}`}>
+                  <div className="pin-card-bar" />
+                  <div className="pin-card-body">
+                    <div className="pin-card-head">
+                      <span className="pin-card-icon" aria-hidden>
+                        {TYPE_ICON[incident.type] ?? "•"}
+                      </span>
+                      <span className="pin-card-id">{incident.id}</span>
+                      <span className={`pin-card-sev sev-${incident.severity}`}>
+                        {incident.severity}
+                      </span>
+                    </div>
+
+                    <div className="pin-card-meta">
+                      {incident.type.replace(/_/g, " ")} · {incident.location} ·{" "}
+                      {incident.status}
+                    </div>
+
+                    {/* One line only: a map popup is a glance, not a document. */}
+                    <p className="pin-card-summary">{incident.description}</p>
+
+                    <button type="button" onClick={() => onSelect(incident.id)}>
+                      Open detail →
+                    </button>
+                  </div>
                 </div>
               </Popup>
             </CircleMarker>
@@ -141,13 +173,13 @@ export default function CityMap({
 
       <div className="legend">
         <span>
-          <i className="dot" style={{ background: SEVERITY_COLOR.high }} /> high
+          <i className="dot sev-high" /> high
         </span>
         <span>
-          <i className="dot" style={{ background: SEVERITY_COLOR.medium }} /> medium
+          <i className="dot sev-medium" /> medium
         </span>
         <span>
-          <i className="dot" style={{ background: SEVERITY_COLOR.low }} /> low
+          <i className="dot sev-low" /> low
         </span>
         <span className="muted">faded = resolved</span>
         <span className="muted">

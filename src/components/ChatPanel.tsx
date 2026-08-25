@@ -18,6 +18,14 @@ export interface ToolCallView {
   error?: string | null;
 }
 
+/** One node of the graph, as it is executing. Streamed from the run itself. */
+export interface LiveStep {
+  node: string;
+  label: string;
+  done?: boolean;
+  tools?: Array<{ tool: string; ok: boolean; duration_ms: number; error?: string | null }>;
+}
+
 export interface ChatMessage {
   role: "user" | "assistant" | "error";
   content: string;
@@ -44,11 +52,18 @@ const SUGGESTIONS = [
 interface Props {
   messages: ChatMessage[];
   busy: boolean;
+  liveSteps?: LiveStep[];
   onSend: (question: string) => void;
   disabled: boolean;
 }
 
-export default function ChatPanel({ messages, busy, onSend, disabled }: Props) {
+export default function ChatPanel({
+  messages,
+  busy,
+  liveSteps = [],
+  onSend,
+  disabled,
+}: Props) {
   const [draft, setDraft] = useState("");
   const logRef = useRef<HTMLDivElement>(null);
 
@@ -72,11 +87,28 @@ export default function ChatPanel({ messages, busy, onSend, disabled }: Props) {
       </header>
 
       <div className="chat-log" ref={logRef}>
-        {messages.length === 0 && (
-          <div className="muted small">
+        {messages.length === 0 && !busy && (
+          <div className="empty-state">
+            <div className="empty-title">Ask the operations assistant</div>
+            <div className="muted small">
             Ask about incidents, resources, traffic, weather, or what the city&apos;s
             standard operating procedures require. The agent reads the city data and
-            cites the SOPs it used — it advises, it does not dispatch.
+              cites the SOPs it used — it advises, it does not dispatch.
+            </div>
+
+            <div className="empty-label">Try one of these</div>
+            <div className="empty-examples">
+              {SUGGESTIONS.slice(0, 4).map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => setDraft(suggestion)}
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
@@ -138,25 +170,42 @@ export default function ChatPanel({ messages, busy, onSend, disabled }: Props) {
         ))}
 
         {busy && (
-          <div className="msg assistant muted small">
-            <span className="spinner" /> Planning, calling tools, and synthesising…
+          <div className="msg assistant thinking">
+            {liveSteps.length === 0 ? (
+              <div className="think-row">
+                <span className="spinner" />
+                <span className="muted small">Starting the agent…</span>
+              </div>
+            ) : (
+              liveSteps.map((step, i) => (
+                <div key={i} className={`think-row ${step.done ? "done" : "active"}`}>
+                  {step.done ? (
+                    <span className="think-tick">✓</span>
+                  ) : (
+                    <span className="spinner" />
+                  )}
+                  <span className="think-body">
+                    <span className="think-label">{step.label}</span>
+                    {step.tools && step.tools.length > 0 && (
+                      <span className="think-tools">
+                        {step.tools.map((t, j) => (
+                          <span
+                            key={j}
+                            className={`tool-tag${t.ok && !t.error ? "" : " failed"}`}
+                          >
+                            {t.tool} {t.duration_ms}ms
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                </div>
+              ))
+            )}
           </div>
         )}
       </div>
 
-      {messages.length === 0 && (
-        <div className="suggestions">
-          {SUGGESTIONS.map((suggestion) => (
-            <button
-              key={suggestion}
-              disabled={busy || disabled}
-              onClick={() => onSend(suggestion)}
-            >
-              {suggestion}
-            </button>
-          ))}
-        </div>
-      )}
 
       <form className="composer" onSubmit={submit}>
         <input
