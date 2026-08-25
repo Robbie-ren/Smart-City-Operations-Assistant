@@ -5,7 +5,12 @@
  */
 import type { PlannedToolCall } from "./schemas";
 
-export const MAX_TOOL_ROUNDS = 2;
+/**
+ * How many rounds of tool execution a single question may trigger.
+ * Overridable so the ablation can measure what the reflection hop is worth;
+ * the default of 2 is what ships.
+ */
+export const MAX_TOOL_ROUNDS = Number(process.env.MAX_TOOL_ROUNDS ?? 2);
 
 export interface RoutingState {
   pendingCalls: PlannedToolCall[];

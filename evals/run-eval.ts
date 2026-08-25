@@ -22,6 +22,9 @@ import { evaluate, type EvaluatorT } from "langsmith/evaluation";
 import { runOpsAgent } from "../src/lib/agent/graph";
 import { tracingStatus } from "../src/lib/agent/model";
 import { classifyIncident, dailySituationReport } from "../src/lib/agent/capabilities";
+import { FAST_MODEL, QUALITY_MODEL, JUDGE_MODEL } from "../src/lib/agent/model";
+import { MAX_TOOL_ROUNDS } from "../src/lib/agent/routing";
+import { resetUsage, setUsageBucket, totalsFor } from "../src/lib/agent/usage";
 import datasetFile from "./dataset.json";
 import {
   runDeterministicChecks,
@@ -117,8 +120,11 @@ async function runCaseTarget(evalCase: EvalCase): Promise<TargetOutput> {
 
 async function scoreCase(evalCase: EvalCase, out: TargetOutput): Promise<EvalScore[]> {
   const deterministic = runDeterministicChecks(evalCase.checks, out);
-  // Every rubric criterion for a case is judged in a single model call.
+  // Every rubric criterion for a case is judged in a single model call. Its
+  // tokens are bucketed separately: grading is not part of the product cost.
+  setUsageBucket("judge");
   const judged = await runRubric(evalCase.input, out, rubricCriteria(evalCase.checks));
+  setUsageBucket("agent");
 
   // Re-order to match the dataset, so the terminal output reads in spec order.
   const byKey = new Map([...deterministic, ...judged].map((s) => [s.key, s]));
@@ -233,6 +239,8 @@ async function main() {
   );
   console.log(`Evaluating ${selected.length} case(s).\n`);
 
+  resetUsage();
+  const runStarted = Date.now();
   const scored: Scored[] = [];
 
   for (const [i, evalCase] of selected.entries()) {
@@ -299,6 +307,33 @@ async function main() {
       }
     }
   }
+
+  // Machine-readable summary, consumed by scripts/ablation.ts. Kept on one
+  // line and clearly delimited so parsing never depends on the pretty output.
+  const agent = totalsFor("agent");
+  const judge = totalsFor("judge");
+  const elapsedMs = Date.now() - runStarted;
+
+  console.log(
+    "\nRESULT_JSON " +
+      JSON.stringify({
+        config: {
+          fastModel: FAST_MODEL,
+          qualityModel: QUALITY_MODEL,
+          judgeModel: JUDGE_MODEL,
+          maxToolRounds: MAX_TOOL_ROUNDS,
+        },
+        cases: scored.length,
+        checksPassed: passedAll,
+        checksTotal: all.length,
+        casesFullyPassing: fullyPassing,
+        elapsedMs,
+        msPerCase: Math.round(elapsedMs / Math.max(scored.length, 1)),
+        agent,
+        judge,
+        failures: all.filter((s) => s.score < 1).map((s) => s.key),
+      })
+  );
 
   if (experimentName) {
     console.log(

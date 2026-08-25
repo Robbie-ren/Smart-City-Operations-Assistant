@@ -338,7 +338,7 @@ export async function runRubric(
     criteria.map((c) => c.reference).filter((r): r is string => !!r)
   );
 
-  const model = chatModel("quality").withStructuredOutput(RubricSchema, {
+  const model = chatModel("judge").withStructuredOutput(RubricSchema, {
     name: "grade_answer",
   });
 

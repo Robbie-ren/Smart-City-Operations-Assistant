@@ -1,0 +1,143 @@
+[
+  {
+    "id": "all-mini",
+    "label": "all gpt-4o-mini",
+    "note": "Cheapest. Is the quality model earning its cost?",
+    "config": {
+      "fastModel": "gpt-4o-mini",
+      "qualityModel": "gpt-4o-mini",
+      "judgeModel": "gpt-4o",
+      "maxToolRounds": 2
+    },
+    "cases": 10,
+    "checksPassed": 45,
+    "checksTotal": 47,
+    "casesFullyPassing": 9,
+    "elapsedMs": 71181,
+    "msPerCase": 7118,
+    "agent": {
+      "calls": 26,
+      "inputTokens": 48381,
+      "outputTokens": 3855,
+      "costUsd": 0.00957015,
+      "unpricedModels": []
+    },
+    "judge": {
+      "calls": 7,
+      "inputTokens": 8798,
+      "outputTokens": 775,
+      "costUsd": 0.029745,
+      "unpricedModels": []
+    },
+    "failures": [
+      "does_not_hallucinate_policy",
+      "states_uncertainty_clearly"
+    ],
+    "passRate": "96%",
+    "costPerCaseUsd": 0.000957015
+  },
+  {
+    "id": "baseline",
+    "label": "mini plan + 4o synth  (shipped)",
+    "note": "What the project currently ships.",
+    "config": {
+      "fastModel": "gpt-4o-mini",
+      "qualityModel": "gpt-4o",
+      "judgeModel": "gpt-4o",
+      "maxToolRounds": 2
+    },
+    "cases": 10,
+    "checksPassed": 47,
+    "checksTotal": 47,
+    "casesFullyPassing": 10,
+    "elapsedMs": 67384,
+    "msPerCase": 6738,
+    "agent": {
+      "calls": 26,
+      "inputTokens": 48207,
+      "outputTokens": 3869,
+      "costUsd": 0.0638915,
+      "unpricedModels": []
+    },
+    "judge": {
+      "calls": 7,
+      "inputTokens": 8894,
+      "outputTokens": 893,
+      "costUsd": 0.031165,
+      "unpricedModels": []
+    },
+    "failures": [],
+    "passRate": "100%",
+    "costPerCaseUsd": 0.0063891500000000006
+  },
+  {
+    "id": "all-4o",
+    "label": "all gpt-4o",
+    "note": "Most expensive. Does planning on 4o buy anything?",
+    "config": {
+      "fastModel": "gpt-4o",
+      "qualityModel": "gpt-4o",
+      "judgeModel": "gpt-4o",
+      "maxToolRounds": 2
+    },
+    "cases": 10,
+    "checksPassed": 46,
+    "checksTotal": 47,
+    "casesFullyPassing": 9,
+    "elapsedMs": 66398,
+    "msPerCase": 6640,
+    "agent": {
+      "calls": 26,
+      "inputTokens": 49462,
+      "outputTokens": 3833,
+      "costUsd": 0.161985,
+      "unpricedModels": []
+    },
+    "judge": {
+      "calls": 7,
+      "inputTokens": 8989,
+      "outputTokens": 855,
+      "costUsd": 0.0310225,
+      "unpricedModels": []
+    },
+    "failures": [
+      "does_not_hallucinate_policy"
+    ],
+    "passRate": "98%",
+    "costPerCaseUsd": 0.016198499999999998
+  },
+  {
+    "id": "one-round",
+    "label": "shipped, 1 tool round",
+    "note": "Removes the reflection hop. What is it worth?",
+    "config": {
+      "fastModel": "gpt-4o-mini",
+      "qualityModel": "gpt-4o",
+      "judgeModel": "gpt-4o",
+      "maxToolRounds": 1
+    },
+    "cases": 10,
+    "checksPassed": 47,
+    "checksTotal": 47,
+    "casesFullyPassing": 10,
+    "elapsedMs": 50603,
+    "msPerCase": 5060,
+    "agent": {
+      "calls": 18,
+      "inputTokens": 28017,
+      "outputTokens": 2921,
+      "costUsd": 0.053855200000000006,
+      "unpricedModels": []
+    },
+    "judge": {
+      "calls": 7,
+      "inputTokens": 8866,
+      "outputTokens": 790,
+      "costUsd": 0.030065,
+      "unpricedModels": []
+    },
+    "failures": [],
+    "passRate": "100%",
+    "costPerCaseUsd": 0.00538552
+  }
+]

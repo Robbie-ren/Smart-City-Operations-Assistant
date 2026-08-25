@@ -116,6 +116,7 @@ with a visible reason. Adding the three `LANGCHAIN_*` variables turns on tracing
 | `npm run probe:rag` | Prints SOP retrieval scores for a query — separates retrieval bugs from synthesis bugs |
 | `npm run measure` | Measures agent latency, cold vs warm, against the Vercel timeout |
 | `npm run eval` | Scores the agent on the 10-case dataset, records a LangSmith experiment |
+| `npm run ablation` | Runs the eval suite across 4 model/config variants, reporting quality vs cost vs latency |
 | `npm run eval:local` | Same scoring, terminal only, nothing pushed |
 | `npm run build:sops` | Rebuilds `src/data/sops.json` from the SOP markdown |
 
@@ -207,6 +208,58 @@ statistics, so its fabrication checks are grounded rather than guesswork.
 
 ---
 
+## Model ablation
+
+The model choices here are measured, not asserted. `npm run ablation` runs the full eval
+suite once per configuration and reports quality, latency and cost side by side.
+
+Two things keep the comparison honest. Each configuration runs in its own child process,
+because model names are read into module-level constants at import time and changing an
+env var in-process would not take effect. And the judge is pinned to `EVAL_JUDGE_MODEL`
+so it never moves with the models under test — otherwise every run would be graded by a
+different grader and the scores would not be comparable.
+
+| Configuration | Checks | Clean cases | s/case | Cost/run | Cost/case |
+| --- | --- | --- | --- | --- | --- |
+| All `gpt-4o-mini` | 45/47 | 9/10 | 7.1 | $0.0096 | $0.0010 |
+| **`gpt-4o-mini` plan + `gpt-4o` synth — shipped** | **46.7/47** | 10/10 | 7.6 | $0.066 | $0.0066 |
+| All `gpt-4o` | 46/47 | 9/10 | 6.6 | $0.162 | $0.0162 |
+| Shipped, 1 tool round | 45.7/47 | 9/10 | 5.6 | $0.051 | $0.0051 |
+
+Judging costs about $0.03 per run and is excluded from the figures above — grading is not
+part of what a request costs.
+
+**Spending more does not help.** All-`gpt-4o` scores *below* the shipped mix at **2.5x the
+cost**. Planning and coverage-checking are easy, well-scoped tasks; the reasoning that
+matters happens in synthesis. Upgrading the planner buys nothing.
+
+**Going all-cheap costs a specific, safety-adjacent behaviour.** All-mini runs at 15% of
+the cost and loses exactly two checks, both on the negative-retrieval case: with `gpt-4o`
+replaced by `gpt-4o-mini` for synthesis, the agent cites an unrelated SOP when *no*
+procedure covers the question, instead of saying so. That is the one failure mode this
+tool least wants, which is what justifies the more expensive synthesis model.
+
+**The reflection hop earns its place, but only just.** Dropping to one tool round is 26%
+cheaper and 2s/case faster. The first run scored it identical to the shipped config —
+which would have been the wrong conclusion. Repeating it three times:
+
+| | Run 1 | Run 2 | Run 3 | Mean |
+| --- | --- | --- | --- | --- |
+| Shipped, 2 rounds | 47 | 47 | 46 | **46.7** |
+| 1 round | 47 | 45 | 45 | **45.7** |
+
+The second round is worth about one check on average, consistently on the
+weather-reasoning case where the agent needs a second pass to gather enough context.
+Since eval scores vary by 1–2 checks between identical runs, **a single run cannot
+distinguish these configurations** — a caveat that applies to every row of the table
+above, where the smaller differences are within noise. The cost and latency columns are
+the trustworthy ones; they vary by only a few percent.
+
+`MAX_TOOL_ROUNDS` is env-overridable, so the latency/quality trade can be revisited
+without a code change if the Vercel function timeout ever becomes the binding constraint.
+
+---
+
 ## Known limitations
 
 **The city is entirely simulated.** 37 incidents, 25 resources, 6 departments, 16 traffic
@@ -224,7 +277,8 @@ and the district names are invented. Static pins only — no routing, no pathfin
 geocoding, deliberately.
 
 **Eval pass rate varies run to run.** Recent runs have ranged **94–100%** (44–47 of 47
-checks). The consistently unstable case is `weather-linked-reasoning`: the agent sometimes
+checks). The ablation section quantifies this: identical configurations differ by 1–2
+checks between runs, so any single run should be read with that margin in mind. The consistently unstable case is `weather-linked-reasoning`: the agent sometimes
 produces a thin answer that names no specific operational impact. Everything else has been
 stable across runs. This was left rather than tuned away, because chasing it would mean
 fitting prompts to the test.

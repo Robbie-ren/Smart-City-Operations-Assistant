@@ -15,7 +15,8 @@
     "smoke:capabilities": "tsx scripts/smoke-capabilities.ts",
     "eval:local": "tsx evals/run-eval.ts --local",
     "probe:rag": "tsx scripts/probe-rag.ts",
-    "measure": "tsx scripts/measure-latency.ts"
+    "measure": "tsx scripts/measure-latency.ts",
+    "ablation": "tsx scripts/ablation.ts"
   },
   "dependencies": {
     "@langchain/core": "^1.2.9",
