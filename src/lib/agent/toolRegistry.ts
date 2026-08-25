@@ -19,6 +19,8 @@ export interface ToolObservation {
   result: unknown;
   /** Wall-clock duration in ms, shown in the UI trace panel. */
   duration_ms: number;
+  /** Which tool round produced this, so a multi-hop trace can be grouped. */
+  round?: number;
 }
 
 interface ToolSpec {

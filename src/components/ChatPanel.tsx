@@ -2,12 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import Markdown from "./Markdown";
+import ReasoningTrace from "./ReasoningTrace";
+import GroundingBadge from "./GroundingBadge";
 
 export interface ToolCallView {
   tool: string;
   args: Record<string, unknown>;
   ok: boolean;
   duration_ms: number;
+  /** Which tool round produced this call. */
+  round?: number;
+  /** The planner’s one-line justification for making this call. */
+  reason?: string;
+  /** Set when the tool reported a failure, including one it caught itself. */
+  error?: string | null;
 }
 
 export interface ChatMessage {
@@ -17,6 +25,10 @@ export interface ChatMessage {
   toolCalls?: ToolCallView[];
   citations?: string[];
   elapsed_ms?: number;
+  rounds?: number;
+  intent?: string | null;
+  planReasoning?: string | null;
+  coverageReasoning?: string | null;
   /** Technical detail for an error, shown collapsed under the message. */
   detail?: string;
 }
@@ -53,7 +65,7 @@ export default function ChatPanel({ messages, busy, onSend, disabled }: Props) {
   };
 
   return (
-    <div className="panel">
+    <div className="panel" id="operator-chat">
       <header>
         <h2>Operator chat</h2>
         <span className="badge">LangGraph agent</span>
@@ -105,33 +117,21 @@ export default function ChatPanel({ messages, busy, onSend, disabled }: Props) {
                   )}
                 </div>
 
-                <details className="trace-more">
-                  <summary>graph trace</summary>
-                  <div className="trace-lines">
-                    <span>
-                      <span className="hop">path</span> {message.path.join(" → ")}
-                    </span>
-                    {message.toolCalls?.map((call, j) => (
-                      <span key={j}>
-                        <span className="hop">call</span>
-                        {call.ok ? " " : " FAILED "}
-                        {call.tool}({JSON.stringify(call.args)}) {call.duration_ms}ms
-                      </span>
-                    ))}
-                    {message.citations && message.citations.length > 0 && (
-                      <span>
-                        <span className="hop">cited</span>{" "}
-                        {message.citations.join("; ")}
-                      </span>
-                    )}
-                    {message.elapsed_ms !== undefined && (
-                      <span>
-                        <span className="hop">took</span>{" "}
-                        {(message.elapsed_ms / 1000).toFixed(1)}s
-                      </span>
-                    )}
-                  </div>
-                </details>
+                <GroundingBadge
+                  toolCalls={message.toolCalls}
+                  citations={message.citations}
+                />
+
+                <ReasoningTrace
+                  path={message.path}
+                  rounds={message.rounds}
+                  intent={message.intent}
+                  planReasoning={message.planReasoning}
+                  coverageReasoning={message.coverageReasoning}
+                  toolCalls={message.toolCalls}
+                  citations={message.citations}
+                  elapsedMs={message.elapsed_ms}
+                />
               </div>
             )}
           </div>

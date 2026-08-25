@@ -171,12 +171,16 @@ async function planResponse(state: OpsStateType): Promise<Partial<OpsStateType>>
 
 async function executeTools(state: OpsStateType): Promise<Partial<OpsStateType>> {
   const calls = state.pendingCalls ?? [];
-  const observations = await Promise.all(calls.map(executeToolCall));
+  const round = state.rounds + 1;
+  const observations = (await Promise.all(calls.map(executeToolCall))).map((o) => ({
+    ...o,
+    round,
+  }));
 
   return {
     observations,
     pendingCalls: [],
-    rounds: state.rounds + 1,
+    rounds: round,
     path: ["execute_tools"],
   };
 }

@@ -6,6 +6,8 @@ import ChatPanel, { type ChatMessage } from "./ChatPanel";
 import IncidentList from "./IncidentList";
 import IncidentDetail from "./IncidentDetail";
 import InsightsPanel from "./InsightsPanel";
+import ActivityTimeline from "./ActivityTimeline";
+import QualityMetrics from "./QualityMetrics";
 import type { District, Incident, Resource } from "@/lib/types";
 import type { CityPosture } from "@/lib/posture";
 
@@ -94,8 +96,19 @@ export default function Dashboard({
     }
   }
 
-  async function ask(question: string) {
+  async function ask(question: string, opts?: { focusChat?: boolean }) {
     if (busy || !hasKey) return;
+
+    // A click from the incident card is otherwise invisible: on a narrow
+    // viewport the chat sits below the fold, so the question appears somewhere
+    // the operator cannot see. Only scroll when the panel is actually offscreen.
+    if (opts?.focusChat && typeof window !== "undefined") {
+      const panel = document.getElementById("operator-chat");
+      const box = panel?.getBoundingClientRect();
+      if (box && (box.top < 0 || box.top > window.innerHeight - 120)) {
+        panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
 
     // Only completed exchanges go into history, so a failed turn never poisons
     // the next one.
@@ -131,6 +144,10 @@ export default function Dashboard({
               toolCalls: data.toolCalls as ChatMessage["toolCalls"],
               citations: data.citations as string[],
               elapsed_ms: data.elapsed_ms as number,
+              rounds: data.rounds as number,
+              intent: data.intent as string | null,
+              planReasoning: data.planReasoning as string | null,
+              coverageReasoning: data.coverageReasoning as string | null,
             }
           : {
               role: "error",
@@ -314,10 +331,17 @@ export default function Dashboard({
               />
             </div>
           )}
+
+          <ActivityTimeline
+            incidents={incidents}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+          />
         </div>
 
         <div className="stack">
           <ChatPanel messages={messages} busy={busy} onSend={ask} disabled={!hasKey} />
+          <QualityMetrics messages={messages} tracing={tracing} />
           <InsightsPanel disabled={!hasKey} lastPath={lastPath} />
         </div>
       </div>

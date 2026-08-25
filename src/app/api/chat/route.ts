@@ -68,6 +68,9 @@ export async function POST(request: Request) {
         reason: o.reason,
         ok: o.ok,
         duration_ms: o.duration_ms,
+        round: o.round ?? 1,
+        error:
+          (o.result as { error?: string } | null)?.error?.slice(0, 200) ?? null,
       })),
       elapsed_ms: Date.now() - started,
       tracing: tracingStatus(),

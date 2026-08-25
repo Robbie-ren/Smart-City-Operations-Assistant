@@ -7,7 +7,7 @@ interface Props {
   allIncidents: Incident[];
   resources: Resource[];
   onSelect: (id: string) => void;
-  onAsk: (question: string) => void;
+  onAsk: (question: string, opts?: { focusChat?: boolean }) => void;
   busy: boolean;
 }
 
@@ -15,6 +15,25 @@ function age(minutes: number): string {
   if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
   return hours < 24 ? `${hours}h ago` : `${Math.floor(hours / 24)}d ago`;
+}
+
+/**
+ * The one-click explain query.
+ *
+ * It hands the agent this incident's own attributes so it does not waste a hop
+ * looking them up, but says nothing about related incidents or cascades.
+ * Finding those is the thing worth demonstrating, so the question must not
+ * contain its own answer.
+ */
+function explainQuery(incident: Incident): string {
+  return [
+    `Explain incident ${incident.id} for me: ${incident.description}`,
+    `It is logged as a ${incident.severity} severity`,
+    `${incident.type.replace(/_/g, " ")} in ${incident.location},`,
+    `reported ${age(incident.minutes_ago)}, currently ${incident.status}.`,
+    "What is driving it, is anything else happening nearby connected to it,",
+    "and what should I be watching over the next hour?",
+  ].join(" ");
 }
 
 export default function IncidentDetail({
@@ -112,26 +131,35 @@ export default function IncidentDetail({
 
       <div className="detail-actions">
         <button
-          className="btn ghost"
+          className="btn"
           disabled={busy}
-          onClick={() =>
-            onAsk(
-              `What does procedure say I should do about ${incident.id} — ${incident.description}`
-            )
-          }
+          onClick={() => onAsk(explainQuery(incident), { focusChat: true })}
         >
-          Ask: what does procedure say?
+          Explain this incident
         </button>
         <button
           className="btn ghost"
           disabled={busy}
           onClick={() =>
             onAsk(
-              `What resources are available near ${incident.location} for ${incident.id}?`
+              `What does procedure say I should do about ${incident.id} — ${incident.description}`,
+              { focusChat: true }
             )
           }
         >
-          Ask: what&apos;s available nearby?
+          What does procedure say?
+        </button>
+        <button
+          className="btn ghost"
+          disabled={busy}
+          onClick={() =>
+            onAsk(
+              `What resources are available near ${incident.location} for ${incident.id}?`,
+              { focusChat: true }
+            )
+          }
+        >
+          What&apos;s available nearby?
         </button>
       </div>
     </div>
