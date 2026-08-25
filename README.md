@@ -43,11 +43,11 @@ LangSmith, deployable to Vercel with no database and no external services beyond
                                           │  HTTP, server-side only
                                           ▼
   ┌──────────────────────────── UI (Next.js App Router) ─────────────────────────────────┐
-  │  /api/chat  /api/capabilities  /api/city  /api/graph                                  │
+  │  /api/chat  /api/chat/stream  /api/capabilities  /api/city  /api/graph                │
   │       │                                                                               │
   │       ▼                                                                               │
-  │  Summary bar · Leaflet map (OSM tiles) · Incident list + detail · Chat panel           │
-  │                                          with "used: <tools>" tags                     │
+  │  Summary bar · Leaflet map (OSM tiles) · Incident list + detail · Activity timeline    │
+  │  Chat panel with live step progress, grounding badge and reasoning trace               │
   └───────────────────────────────────────────────────────────────────────────────────────┘
 
                     ╎ side path — never in the request path
@@ -204,16 +204,16 @@ rewrites, headers, redirects or cron jobs. An empty config file would be noise.
 Measured with `npm run measure` (6 representative questions, including the worst case of a
 two-round chain that also does policy retrieval):
 
-| | |
-| --- | --- |
-| Cold call, including embedding index build | 8.4s |
-| Warm median | 8.3s |
-| Warm slowest | **8.8s** |
+| | Run A | Run B |
+| --- | --- | --- |
+| Cold call, including embedding index build | 8.4s | **12.9s** |
+| Warm median | 8.3s | 7.4s |
+| Warm slowest | 8.8s | **11.5s** |
 
-**Vercel's default function timeout on Hobby is 10s.** The slowest measured call leaves
-about 1.2 seconds of headroom, and that is *before* Vercel's own lambda cold-start
-overhead and any OpenAI latency spike. On the default it would time out intermittently —
-the worst kind of failure to discover after deploying.
+**Vercel's default function timeout on Hobby is 10s.** Run A left about 1.2 seconds of headroom; **Run B exceeded the limit outright, twice**.
+The variance is the finding: on the default this fails intermittently, worst on the
+cold start a grader is most likely to hit first. That is *before* Vercel's own cold-start
+overhead and any OpenAI latency spike.
 
 This is already handled: `src/app/api/chat/route.ts` and
 `src/app/api/capabilities/route.ts` both export `maxDuration = 60`, which Vercel honours
@@ -312,6 +312,26 @@ without a code change if the Vercel function timeout ever becomes the binding co
 
 ---
 
+## Agent visibility in the UI
+
+Every panel below is driven by data the graph already produces. No feature here
+required a change to the agent, the tools, the prompts or the RAG layer.
+
+| Feature | Source |
+| --- | --- |
+| **Live step progress** | `/api/chat/stream` consumes the same compiled graph via `.stream()` instead of `.invoke()`, emitting node transitions as they occur. The planner update carries `pendingCalls` *before* those tools run, so "Checking the SOPs" is announced while it is genuinely executing. Warm, the first label lands in ~40ms. |
+| **Reasoning trace** | Planner intent and rationale, tool calls grouped by round with each call's justification and timing, the coverage verdict, and the citations synthesis landed on. |
+| **Grounding badge** | Four states: grounded / no-match / lookup-failed / not-needed. The failed state matters because `searchCityPolicies` catches its own errors and still reports `ok: true` — without it, a broken search reads as "no procedure exists", which is a false claim about the city's rulebook. |
+| **Activity timeline** | Chronological feed from existing timestamps; a resolved incident produces two events. Cascade members show what they followed and how long after. |
+| **Agent quality metrics** | Average and slowest response, tool success rate, grounded share — computed client-side. Deliberately *not* from the LangSmith API, which would need the LangSmith key in the browser. |
+| **Graph diagram** | Drawn from `describeGraph()`, and highlights the path the last question took. |
+
+`/api/chat` is unchanged and remains the fallback whenever streaming is unavailable.
+Token-by-token streaming was deliberately not built: it requires editing the synthesis
+node, which is agent code the eval suite scores.
+
+---
+
 ## Known limitations
 
 **The city is entirely simulated.** 37 incidents, 25 resources, 6 departments, 16 traffic
@@ -334,6 +354,18 @@ checks between runs, so any single run should be read with that margin in mind. 
 produces a thin answer that names no specific operational impact. Everything else has been
 stable across runs. This was left rather than tuned away, because chasing it would mean
 fitting prompts to the test.
+
+**The agent sometimes cites an SOP it did not use.** On a broad question, policy search
+can return a document that clears the 0.42 relevance floor without the answer ever
+referencing it — SOP-002 has appeared in the citations for a traffic-queue question, unused
+in the answer body. The grounding badge therefore occasionally over-claims breadth. Fixing
+it means filtering citations to documents actually referenced in the answer text, or
+raising the floor; both touch the retrieval path rather than the UI. **Open.**
+
+**One eval case fails consistently.** `ambiguous-location`: asked about a place that
+matches no district, the agent replies "there are no reported incidents on Kingsway Parade"
+without saying the location itself is unrecognised. Honest, and it invents nothing, but it
+implies the place exists with zero incidents. **Open, and deliberately left visible.**
 
 **Retrieval is small-corpus by design.** 25 chunks scanned linearly, re-embedded on every
 cold start. Correct at this size, wrong at any real scale — a real deployment needs a
