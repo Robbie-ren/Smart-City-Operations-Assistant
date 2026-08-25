@@ -168,6 +168,9 @@ cp .env.local.example .env.local     # then add your OPENAI_API_KEY
 npm run dev
 ```
 
+Requires Node 20 or newer. Every dependency and what it is for is annotated in
+[DEPENDENCIES.md](DEPENDENCIES.md); `package.json` is the source of truth.
+
 Open http://localhost:3000.
 
 Only `OPENAI_API_KEY` is required. Without it the dashboard still renders — the map,
