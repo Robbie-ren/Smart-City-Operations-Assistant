@@ -17,7 +17,9 @@
     "probe:rag": "tsx scripts/probe-rag.ts",
     "measure": "tsx scripts/measure-latency.ts",
     "ablation": "tsx scripts/ablation.ts",
-    "smoke:vision": "tsx scripts/smoke-vision.ts"
+    "smoke:vision": "tsx scripts/smoke-vision.ts",
+    "smoke:citizen": "tsx scripts/smoke-citizen.ts",
+    "smoke:forecast": "tsx scripts/smoke-forecast.ts"
   },
   "dependencies": {
     "@langchain/core": "^1.2.9",

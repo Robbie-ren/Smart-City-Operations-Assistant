@@ -1,0 +1,73 @@
+{
+  "note": "Hand-authored closure scenarios. There is no routing engine anywhere in this project: each alternate route is a fixed name, a fixed impact estimate, and a fixed polyline. Coordinates are plausible lines near the relevant district centre on the real basemap, not a computed path along real streets. Segment ids match traffic.json.",
+  "scenarios": [
+    {
+      "id": "DET-01",
+      "segment_id": "SEG-07",
+      "closed_segment": "Harbor Road (Gate 3 - Dock St)",
+      "location": "Harbor Point",
+      "aliases": ["harbor road", "harbour road", "gate 3", "dock st approach"],
+      "alternate_route": "Route via Port Access Ramp and Dock Street",
+      "estimated_impact": "+11 min travel time. Heavy congestion expected on Dock Street, which is already running heavy.",
+      "caveats": "Port Access Ramp has a 7.5t limit, so this does not work for port freight.",
+      "path": [
+        [40.7075, -74.0195],
+        [40.7062, -74.0161],
+        [40.7041, -74.0138],
+        [40.7036, -74.0104],
+        [40.7052, -74.0081]
+      ]
+    },
+    {
+      "id": "DET-02",
+      "segment_id": "SEG-04",
+      "closed_segment": "Riverside Ave (2nd - 6th)",
+      "location": "Riverside",
+      "aliases": ["riverside ave", "riverside avenue", "2nd", "4th st", "6th"],
+      "alternate_route": "Route via Riverside West Loop and 4th Street",
+      "estimated_impact": "+8 min travel time. Moderate congestion expected on the West Loop.",
+      "caveats": "Adds traffic past the Riverside works site, where a lane is already coned off.",
+      "path": [
+        [40.7328, -74.0141],
+        [40.7345, -74.0118],
+        [40.7336, -74.0079],
+        [40.7305, -74.0062],
+        [40.7281, -74.0083]
+      ]
+    },
+    {
+      "id": "DET-03",
+      "segment_id": "SEG-01",
+      "closed_segment": "Anna Nagar Arterial (Exit 3 - Exit 5)",
+      "location": "Anna Nagar",
+      "aliases": ["anna nagar arterial", "arterial", "exit 4", "exit 3", "exit 5"],
+      "alternate_route": "Route via Anna Nagar Blvd and Elm Street Corridor",
+      "estimated_impact": "+14 min travel time. Severe congestion expected — the Boulevard is already heavy and absorbs arterial traffic badly.",
+      "caveats": "Does NOT preserve the hospital approach. Ambulances should be routed separately via SEG-16.",
+      "path": [
+        [40.7602, -73.9886],
+        [40.7589, -73.9841],
+        [40.7566, -73.9818],
+        [40.7551, -73.9843],
+        [40.7563, -73.9879]
+      ]
+    },
+    {
+      "id": "DET-04",
+      "segment_id": "SEG-10",
+      "closed_segment": "Market Lane",
+      "location": "Old Town",
+      "aliases": ["market lane", "the market lane arch", "market"],
+      "alternate_route": "Route via Cathedral Street and Guild Row",
+      "estimated_impact": "+6 min travel time. Light congestion expected — Guild Row is currently the quietest street in the district.",
+      "caveats": "Cathedral Street is narrow and unsuitable for articulated vehicles.",
+      "path": [
+        [40.7196, -73.9925],
+        [40.7211, -73.9897],
+        [40.7191, -73.9866],
+        [40.7168, -73.9879],
+        [40.7166, -73.9914]
+      ]
+    }
+  ]
+}

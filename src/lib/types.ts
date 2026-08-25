@@ -59,11 +59,23 @@ export interface Incident extends Omit<RawIncident, "minutes_ago" | "resolved_mi
   response_minutes: number | null;
 
   /**
-   * Present only on incidents filed through the operator report form. Seed
-   * incidents leave these undefined, so every existing consumer is unaffected —
-   * a reported incident is an ordinary Incident that happens to carry a photo.
+   * Present only on incidents filed at runtime. Seed incidents leave these
+   * undefined, so every existing consumer is unaffected — a reported incident
+   * is an ordinary Incident that happens to carry a photo.
    */
-  source?: "operator_report";
+  source?: "operator_report" | "citizen_report";
+
+  /**
+   * How many citizen complaints are linked to this incident.
+   *
+   * Set on *any* incident, seeded ones included, because a citizen complaint
+   * about an existing problem is linked to it rather than duplicated. Undefined
+   * or 0 means nobody has called it in.
+   */
+  citizen_report_count?: number;
+
+  /** Owning department, from the static type lookup used by citizen intake. */
+  department?: string;
   /**
    * Whether a photo was filed with this report — a flag, not the image.
    *
@@ -73,6 +85,29 @@ export interface Incident extends Omit<RawIncident, "minutes_ago" | "resolved_mi
    * fetches the photo by id from /api/report instead.
    */
   has_photo?: boolean;
+}
+
+/**
+ * A complaint submitted through the public /report page.
+ *
+ * Always attached to an incident — either a new one it created, or an existing
+ * active incident it was recognised as another report of. There is no citizen
+ * account behind `reported_by`; it is a self-declared label, and is treated as
+ * such everywhere it is displayed.
+ */
+export interface CitizenReport {
+  id: string;
+  /** The incident this complaint is linked to. */
+  incident_id: string;
+  reported_by: string;
+  description: string;
+  /** What the citizen typed, before the classifier resolved it to a district. */
+  location_text: string | null;
+  timestamp: string;
+  minutes_ago: number;
+  has_photo: boolean;
+  /** True when this complaint was merged into an incident that already existed. */
+  merged: boolean;
 }
 
 /** What a vision model reads off an uploaded incident photo. */

@@ -6,16 +6,30 @@ import {
   findCascadeCandidates,
   rankPriorities,
 } from "@/lib/agent/capabilities";
+import { riskForecast } from "@/lib/agent/risk";
+import { generateCoordinationPlan } from "@/lib/agent/coordination";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
-type Action = "classify" | "priorities" | "cascades" | "sitrep";
+type Action = "classify" | "priorities" | "cascades" | "sitrep" | "risk" | "coordinate";
 
-const ACTIONS: Action[] = ["classify", "priorities", "cascades", "sitrep"];
+const ACTIONS: Action[] = [
+  "classify",
+  "priorities",
+  "cascades",
+  "sitrep",
+  "risk",
+  "coordinate",
+];
 
 export async function POST(request: Request) {
-  let body: { action?: string; text?: string; window_minutes?: number };
+  let body: {
+    action?: string;
+    text?: string;
+    window_minutes?: number;
+    incident_id?: string;
+  };
   try {
     body = await request.json();
   } catch {
@@ -79,6 +93,42 @@ export async function POST(request: Request) {
           action,
           stats,
           report,
+          elapsed_ms: Date.now() - started,
+        });
+      }
+
+      case "risk": {
+        // The deterministic assessment is returned alongside the model's
+        // wording, so the UI can show which rule fired on which numbers
+        // rather than asking anyone to take the narrative on trust.
+        const { assessments, flagged, forecast } = await riskForecast();
+        return NextResponse.json({
+          action,
+          assessments,
+          flagged,
+          forecast,
+          elapsed_ms: Date.now() - started,
+        });
+      }
+
+      case "coordinate": {
+        const incidentId = body.incident_id?.trim();
+        if (!incidentId) {
+          return NextResponse.json(
+            { error: "incident_id is required for coordinate." },
+            { status: 400 }
+          );
+        }
+
+        const result = await generateCoordinationPlan(incidentId);
+        if ("error" in result) {
+          return NextResponse.json({ error: result.error }, { status: 400 });
+        }
+
+        return NextResponse.json({
+          action,
+          incident_id: result.incident.id,
+          plan: result.plan,
           elapsed_ms: Date.now() - started,
         });
       }

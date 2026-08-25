@@ -16,3 +16,6 @@ next-env.d.ts
 
 # Local UI screenshots
 .shots/
+
+# Runtime reports filed through the app (JSON, not a database)
+.data/

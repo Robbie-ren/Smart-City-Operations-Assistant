@@ -19,9 +19,14 @@ export interface GetWeatherResult {
 const DEFAULT_FORECAST_HOURS = 6;
 const MAX_FORECAST_HOURS = 12;
 
-/** Thresholds mirror SOP-004 section 3 (Severe Weather Protocol). */
-const GUST_THRESHOLD_KPH = 80;
-const RAIN_THRESHOLD_MM_H = 15;
+/**
+ * Thresholds mirror SOP-004 section 3 (Severe Weather Protocol).
+ *
+ * Exported so the risk forecast uses the same numbers this tool flags on,
+ * rather than a second copy that could drift away from the SOP.
+ */
+export const GUST_THRESHOLD_KPH = 80;
+export const RAIN_THRESHOLD_MM_H = 15;
 
 function thresholdFlags(
   current: WeatherCurrent,

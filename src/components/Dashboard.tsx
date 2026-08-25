@@ -2,12 +2,15 @@
 
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import ChatPanel, { type ChatMessage, type LiveStep } from "./ChatPanel";
 import IncidentList from "./IncidentList";
 import IncidentDetail from "./IncidentDetail";
 import InsightsPanel from "./InsightsPanel";
 import ActivityTimeline from "./ActivityTimeline";
 import QualityMetrics from "./QualityMetrics";
+import RiskForecast from "./RiskForecast";
+import type { DistrictRisk } from "@/lib/agent/risk";
 import type { District, Incident, Resource } from "@/lib/types";
 import type { CityPosture } from "@/lib/posture";
 
@@ -30,6 +33,7 @@ interface Props {
   incidents: Incident[];
   resources: Resource[];
   posture: CityPosture;
+  risk: DistrictRisk[];
   tracing: { enabled: boolean; project: string | null };
   models: { fast: string; quality: string };
   hasKey: boolean;
@@ -41,6 +45,7 @@ export default function Dashboard({
   incidents,
   resources,
   posture,
+  risk,
   tracing,
   models,
   hasKey,
@@ -317,6 +322,11 @@ export default function Dashboard({
           </div>
         </div>
         <div className="badges">
+          {/* The public intake page. Same tab, as an operator switching to it is
+              changing task rather than opening a reference. */}
+          <Link href="/report" className="portal-link">
+            Citizen Report Portal →
+          </Link>
           <span className={`badge ${hasKey ? "on" : "off"}`}>
             {hasKey ? "agent ready" : "OPENAI_API_KEY missing"}
           </span>
@@ -472,6 +482,7 @@ export default function Dashboard({
             onSend={ask}
             disabled={!hasKey}
           />
+          <RiskForecast assessments={risk} disabled={!hasKey} />
           <QualityMetrics messages={messages} tracing={tracing} />
           <InsightsPanel
             disabled={!hasKey}

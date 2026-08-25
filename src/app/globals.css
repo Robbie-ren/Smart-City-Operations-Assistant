@@ -2038,3 +2038,504 @@ body {
 .kv.tight dd {
   padding: 2px 0;
 }
+
+/* ---------------------------------------------------------------------------
+   Citizen complaint intake
+   --------------------------------------------------------------------------- */
+
+/* Origin tags on incident rows. Deliberately quiet: severity colour must stay
+   the only thing that pulls the eye across the list. */
+.tag {
+  display: inline-block;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  margin-left: 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  white-space: nowrap;
+  vertical-align: 1px;
+}
+
+.tag.citizen {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.tag.operator {
+  color: var(--muted);
+}
+
+.portal-link {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border));
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.portal-link:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* --- linked complaints on the operator's detail card --- */
+
+.citizen-reports {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+
+.citizen-reports-head {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.citizen-report-row {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+
+.citizen-report-row:first-of-type {
+  border-top: 0;
+}
+
+.citizen-report-meta {
+  font-size: 11px;
+  margin-bottom: 3px;
+}
+
+.citizen-report-text {
+  font-size: 13px;
+}
+
+/* --- the public page --- */
+
+.citizen-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 28px 22px 64px;
+}
+
+.citizen-head {
+  margin-bottom: 22px;
+}
+
+.back-link {
+  display: inline-block;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  margin-bottom: 18px;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.citizen-head h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  letter-spacing: -0.4px;
+}
+
+.citizen-sub {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.citizen-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+}
+
+.field {
+  display: block;
+  margin-bottom: 18px;
+}
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.req {
+  font-weight: 400;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.field-hint {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+.text-input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.text-input:focus,
+.citizen-card textarea.free:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+/* The public form gets a taller box than the operator console's: a member of
+   the public writes prose, an operator pastes a radio message. */
+.citizen-card textarea.free {
+  min-height: 130px;
+  font-size: 14px;
+}
+
+.btn.big {
+  width: 100%;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.citizen-receipt {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--low) 45%, var(--border));
+  background: color-mix(in srgb, var(--low) 8%, var(--panel-2));
+}
+
+.receipt-head {
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.receipt-lede {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.citizen-aside {
+  margin-top: 26px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.citizen-aside h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.citizen-aside ol {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+.citizen-aside li {
+  margin-bottom: 7px;
+}
+
+.citizen-emergency {
+  margin: 14px 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--high);
+  background: color-mix(in srgb, var(--high) 8%, transparent);
+  font-size: 13.5px;
+}
+
+@media (max-width: 560px) {
+  .citizen-shell {
+    padding: 20px 14px 48px;
+  }
+  .citizen-card {
+    padding: 16px;
+  }
+  .citizen-head h1 {
+    font-size: 22px;
+  }
+}
+
+/* Email-this-report action under the situation report. */
+.email-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------------------------------------------------------------------------
+   Risk forecast and coordination plans
+   --------------------------------------------------------------------------- */
+
+.risk-row {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  margin-bottom: 10px;
+  border-left-width: 3px;
+}
+
+.risk-row.risk-high {
+  border-left-color: var(--high);
+}
+
+.risk-row.risk-elevated {
+  border-left-color: var(--medium);
+}
+
+.risk-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.risk-loc {
+  font-weight: 600;
+}
+
+.risk-level {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+}
+
+.risk-level.high {
+  color: var(--high);
+  border-color: color-mix(in srgb, var(--high) 45%, var(--border));
+}
+
+.risk-level.elevated {
+  color: var(--medium);
+  border-color: color-mix(in srgb, var(--medium) 45%, var(--border));
+}
+
+.risk-signal {
+  padding: 6px 0 6px 10px;
+  border-left: 1px solid var(--border-strong);
+  margin: 6px 0;
+}
+
+.risk-rule {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+.risk-narrative {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-3);
+  font-size: 13px;
+}
+
+.risk-narrative b {
+  color: var(--text-dim);
+}
+
+.risk-alerts {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--medium);
+}
+
+/* --- coordination plan on the incident detail card --- */
+
+.coordination {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+
+.coordination-head {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.plan-step {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 7px 0;
+  border-top: 1px solid var(--border);
+}
+
+.plan-step:first-of-type {
+  border-top: 0;
+}
+
+.plan-n {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--panel-3);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.plan-dept {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.plan-action {
+  font-size: 13px;
+}
+
+.plan-constraints {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border);
+  font-size: 12.5px;
+}
+
+.plan-constraints ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--text-dim);
+}
+
+/* ---------------------------------------------------------------------------
+   Simulated alternate routes
+   --------------------------------------------------------------------------- */
+
+/* Dashed on purpose: a solid line would read as a surveyed route. This is a
+   drawn suggestion, and it should look like one. */
+.detour-line {
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-opacity: 0.9;
+  stroke-dasharray: 10 7;
+  fill: none;
+}
+
+.detour-btn {
+  background: color-mix(in srgb, var(--accent) 16%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 50%, var(--border)) !important;
+  color: var(--accent) !important;
+}
+
+.detour-card {
+  position: absolute;
+  right: 12px;
+  bottom: 44px;
+  z-index: 500;
+  width: min(300px, calc(100% - 24px));
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  backdrop-filter: blur(3px);
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+}
+
+.detour-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.detour-close {
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.detour-close:hover {
+  color: var(--text);
+}
+
+.detour-closed {
+  color: var(--high);
+  margin-bottom: 4px;
+}
+
+.detour-route {
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.detour-impact {
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+.detour-caveat {
+  color: var(--medium);
+  margin-bottom: 6px;
+}
+
+.detour-note {
+  font-size: 11px;
+  color: var(--muted);
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}

@@ -15,7 +15,7 @@ import trafficRaw from "@/data/traffic.json";
 import weatherRaw from "@/data/weather.json";
 import locationsRaw from "@/data/locations.json";
 import sopsRaw from "@/data/sops.json";
-import { getReportedIncidents } from "./incidentStore";
+import { citizenReportCounts, getReportedIncidents } from "./incidentStore";
 
 import type {
   Department,
@@ -86,7 +86,19 @@ export function resolveDistrict(input: string): District | null {
  * single conditional anywhere else.
  */
 export function getIncidents(now: number = Date.now()): Incident[] {
-  return [...getReportedIncidents(now), ...getSeedIncidents(now)];
+  // Complaint counts are applied here rather than inside either loader, because
+  // a citizen complaint can be linked to a *seeded* incident just as easily as
+  // to one filed at runtime, and the seed JSON is not writable.
+  const counts = citizenReportCounts();
+  const withCounts = (incident: Incident): Incident => {
+    const count = counts.get(incident.id) ?? 0;
+    return count === 0 ? incident : { ...incident, citizen_report_count: count };
+  };
+
+  return [
+    ...getReportedIncidents(now).map(withCounts),
+    ...getSeedIncidents(now).map(withCounts),
+  ];
 }
 
 function getSeedIncidents(now: number): Incident[] {

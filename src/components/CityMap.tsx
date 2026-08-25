@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
-import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from "react-leaflet";
+import { useEffect, useMemo, useState } from "react";
+import {
+  MapContainer,
+  TileLayer,
+  CircleMarker,
+  Polyline,
+  Popup,
+  useMap,
+} from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import type { District, Incident } from "@/lib/types";
+import { findDetour, type DetourScenario } from "@/lib/detours";
 
 /**
  * A static incident map: OpenStreetMap tiles with one pin per incident.
@@ -93,6 +101,14 @@ export default function CityMap({
       ]
     : [40.73, -73.99];
 
+  /**
+   * The closure scenario currently drawn, if any.
+   *
+   * Nothing is computed: the line is the fixed `path` from the lookup table.
+   * One at a time, because two overlapping fake routes would read as a network.
+   */
+  const [detour, setDetour] = useState<DetourScenario | null>(null);
+
   // Fan incidents out around their district centre. The offset is derived from
   // the incident's index within its district, so a pin never moves between
   // renders and two incidents never land on the same pixel.
@@ -146,8 +162,20 @@ export default function CityMap({
         />
         <MapViewportSync districts={districts} />
 
+        {detour && (
+          <Polyline
+            positions={detour.path}
+            pathOptions={{ className: "detour-line" }}
+          />
+        )}
+
         {pins.map(({ incident, lat, lng }) => {
           const selected = incident.id === selectedId;
+          // Matched from the incident's own text, so a blockage on a road with
+          // a pre-authored scenario offers it and nothing else does.
+          const scenario = findDetour(
+            `${incident.description} ${incident.location}`
+          );
           return (
             <CircleMarker
               key={incident.id}
@@ -178,6 +206,22 @@ export default function CityMap({
                     {/* One line only: a map popup is a glance, not a document. */}
                     <p className="pin-card-summary">{incident.description}</p>
 
+                    {scenario && (
+                      <button
+                        type="button"
+                        className="detour-btn"
+                        onClick={() =>
+                          setDetour((current) =>
+                            current?.id === scenario.id ? null : scenario
+                          )
+                        }
+                      >
+                        {detour?.id === scenario.id
+                          ? "Hide alternate route"
+                          : "Suggest alternate route"}
+                      </button>
+                    )}
+
                     <button type="button" onClick={() => onSelect(incident.id)}>
                       Open detail →
                     </button>
@@ -188,6 +232,30 @@ export default function CityMap({
           );
         })}
       </MapContainer>
+
+      {detour && (
+        <div className="detour-card">
+          <div className="detour-head">
+            Alternate route
+            <button
+              type="button"
+              className="detour-close"
+              onClick={() => setDetour(null)}
+              aria-label="Hide alternate route"
+            >
+              ×
+            </button>
+          </div>
+          <div className="detour-closed">Closed: {detour.closed_segment}</div>
+          <div className="detour-route">{detour.alternate_route}</div>
+          <div className="detour-impact">{detour.estimated_impact}</div>
+          <div className="detour-caveat">{detour.caveats}</div>
+          <div className="detour-note">
+            Pre-authored scenario. The line is drawn from fixed points, not computed —
+            there is no routing engine here.
+          </div>
+        </div>
+      )}
 
       <div className="legend">
         <span>

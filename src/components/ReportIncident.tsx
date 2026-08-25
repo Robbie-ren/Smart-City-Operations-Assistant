@@ -4,21 +4,7 @@ import { useRef, useState } from "react";
 import type { Incident } from "@/lib/types";
 import type { ImageAssessment } from "@/lib/types";
 import type { IncidentClassification } from "@/lib/agent/schemas";
-
-/**
- * Longest edge of the uploaded image, in pixels.
- *
- * Downscaling in the browser rather than on the server is what keeps this
- * feature inside the platform's request body limit and off the slow path: a
- * modern phone photo is 3-6MB, and the vision model gains nothing from the
- * extra resolution. It also means the base64 held in server memory per report
- * is tens of kilobytes rather than megabytes.
- */
-const MAX_EDGE = 1280;
-const JPEG_QUALITY = 0.82;
-
-/** Guard before we even try to read the file, so a mistake fails fast. */
-const MAX_INPUT_BYTES = 12 * 1024 * 1024;
+import { readImageFile } from "@/lib/scaleImage";
 
 interface ReportResponse {
   incident: Incident | null;
@@ -26,29 +12,6 @@ interface ReportResponse {
   classification: IncidentClassification | null;
   rejected: string | null;
   elapsed_ms: number;
-}
-
-/**
- * Reads a File, draws it to a canvas at a bounded size, and returns a JPEG data
- * URL. Canvas also strips EXIF, which is a small privacy win for a photo taken
- * in the field.
- */
-async function toScaledDataUrl(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  const width = Math.round(bitmap.width * scale);
-  const height = Math.round(bitmap.height * scale);
-
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("This browser could not process the image.");
-  ctx.drawImage(bitmap, 0, 0, width, height);
-  bitmap.close();
-
-  return canvas.toDataURL("image/jpeg", JPEG_QUALITY);
 }
 
 interface Props {
@@ -70,21 +33,13 @@ export default function ReportIncident({ disabled, onFiled }: Props) {
     if (!file) return;
     setError(null);
 
-    if (!file.type.startsWith("image/")) {
-      setError("That file is not an image.");
+    const { dataUrl, error: readError } = await readImageFile(file);
+    if (readError) {
+      setError(readError);
       return;
     }
-    if (file.size > MAX_INPUT_BYTES) {
-      setError("That image is too large. Please choose one under 12MB.");
-      return;
-    }
-
-    try {
-      setPhoto(await toScaledDataUrl(file));
-      setPhotoName(file.name);
-    } catch (err) {
-      setError((err as Error).message);
-    }
+    setPhoto(dataUrl);
+    setPhotoName(file.name);
   }
 
   function clearPhoto() {

@@ -57,6 +57,9 @@ export default function InsightsPanel({
     candidates: CascadeCandidate[];
   } | null>(null);
   const [sitrep, setSitrep] = useState<SituationReport | null>(null);
+  const [sitrepStats, setSitrepStats] = useState<unknown>(null);
+  const [emailState, setEmailState] = useState<string | null>(null);
+  const [emailing, setEmailing] = useState(false);
   const [classification, setClassification] = useState<IncidentClassification | null>(
     null
   );
@@ -78,12 +81,47 @@ export default function InsightsPanel({
       if (action === "priorities") setPriorities(data.ranking);
       if (action === "cascades")
         setCascades({ analysis: data.analysis, candidates: data.candidates });
-      if (action === "sitrep") setSitrep(data.report);
+      if (action === "sitrep") {
+        setSitrep(data.report);
+        setSitrepStats(data.stats);
+        // A freshly generated report has not been emailed yet.
+        setEmailState(null);
+      }
       if (action === "classify") setClassification(data.classification);
     } catch (err) {
       setError((err as Error).message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  /**
+   * Emails the report currently on screen.
+   *
+   * It posts the generated report rather than asking the server to regenerate:
+   * the operator is sending the words they just read, and regenerating would
+   * cost another model call and could produce different ones.
+   */
+  async function emailSitrep() {
+    if (!sitrep || emailing) return;
+    setEmailing(true);
+    setEmailState(null);
+
+    try {
+      const response = await fetch("/api/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "sitrep", report: sitrep, stats: sitrepStats }),
+      });
+      const data = await response.json();
+
+      if (data.sent) setEmailState("Sent.");
+      else if (data.skipped) setEmailState(`Not sent — ${data.reason}.`);
+      else setEmailState(data.error ?? "The email could not be sent.");
+    } catch (err) {
+      setEmailState((err as Error).message);
+    } finally {
+      setEmailing(false);
     }
   }
 
@@ -272,6 +310,17 @@ export default function InsightsPanel({
                     <li key={i}>{item}</li>
                   ))}
                 </ul>
+
+                <div className="email-row">
+                  <button
+                    className="btn ghost"
+                    disabled={emailing}
+                    onClick={emailSitrep}
+                  >
+                    {emailing ? <span className="spinner" /> : "Email me this report"}
+                  </button>
+                  {emailState && <span className="muted small">{emailState}</span>}
+                </div>
               </div>
             )}
           </>

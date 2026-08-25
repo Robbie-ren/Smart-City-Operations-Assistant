@@ -1,7 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { ImageAssessment, Incident, Resource } from "@/lib/types";
+import type {
+  CitizenReport,
+  ImageAssessment,
+  Incident,
+  Resource,
+} from "@/lib/types";
+// The pure rules module — importing the server-side capability here would pull
+// node:fs into the client bundle and break the production build.
+import {
+  qualifiesForCoordination,
+  departmentsInvolved,
+} from "@/lib/coordinationRules";
+import type { CoordinationPlan } from "@/lib/agent/schemas";
 
 interface Props {
   incident: Incident;
@@ -91,6 +103,36 @@ function usePhotoDetail(incident: Incident): {
   return { detail, missing };
 }
 
+/** The citizen complaints linked to this incident, fetched when there are any. */
+function useCitizenReports(incident: Incident): CitizenReport[] {
+  const [reports, setReports] = useState<CitizenReport[]>([]);
+
+  useEffect(() => {
+    if ((incident.citizen_report_count ?? 0) === 0) {
+      setReports([]);
+      return;
+    }
+
+    let live = true;
+    fetch(`/api/citizen?incident_id=${encodeURIComponent(incident.id)}`)
+      .then(async (response) => {
+        if (!live || !response.ok) return;
+        const data = (await response.json()) as { reports: CitizenReport[] };
+        setReports(data.reports ?? []);
+      })
+      .catch(() => {
+        // A failed fetch leaves the count visible without the detail, which is
+        // the honest state: we know complaints exist, we just cannot list them.
+      });
+
+    return () => {
+      live = false;
+    };
+  }, [incident.id, incident.citizen_report_count]);
+
+  return reports;
+}
+
 export default function IncidentDetail({
   incident,
   allIncidents,
@@ -101,6 +143,37 @@ export default function IncidentDetail({
 }: Props) {
   const assigned = resources.filter((r) => r.assigned_incident === incident.id);
   const { detail: photoDetail, missing: photoMissing } = usePhotoDetail(incident);
+  const citizenReports = useCitizenReports(incident);
+  const citizenCount = incident.citizen_report_count ?? 0;
+
+  const [plan, setPlan] = useState<CoordinationPlan | null>(null);
+  const [planBusy, setPlanBusy] = useState(false);
+  const [planError, setPlanError] = useState<string | null>(null);
+
+  // Only high-severity incidents that genuinely span departments get the
+  // button. A plan naming one department is just a task.
+  const needsCoordination = qualifiesForCoordination(incident);
+
+  async function buildPlan() {
+    if (planBusy) return;
+    setPlanBusy(true);
+    setPlanError(null);
+    setPlan(null);
+    try {
+      const response = await fetch("/api/capabilities", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "coordinate", incident_id: incident.id }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "Request failed");
+      setPlan(data.plan);
+    } catch (err) {
+      setPlanError((err as Error).message);
+    } finally {
+      setPlanBusy(false);
+    }
+  }
 
   // Incidents seeded as part of the same cascade. Shown here for the operator's
   // benefit; the agent never sees this label and has to infer the link itself.
@@ -129,6 +202,13 @@ export default function IncidentDetail({
 
         <dt>Location</dt>
         <dd>{incident.location}</dd>
+
+        {incident.department && (
+          <>
+            <dt>Department</dt>
+            <dd>{incident.department}</dd>
+          </>
+        )}
 
         <dt>Reported</dt>
         <dd>
@@ -159,6 +239,44 @@ export default function IncidentDetail({
       </dl>
 
       <p className="detail-desc">{incident.description}</p>
+
+      {citizenCount > 0 && (
+        <div className="citizen-reports">
+          <div className="citizen-reports-head">
+            {citizenCount} citizen report{citizenCount === 1 ? "" : "s"} linked
+            <span className="muted small">
+              {" "}
+              · names are self-declared and unverified
+            </span>
+          </div>
+
+          {citizenReports.length === 0 && (
+            <p className="muted small">Loading reports…</p>
+          )}
+
+          {citizenReports.map((report) => (
+            <div className="citizen-report-row" key={report.id}>
+              <div className="citizen-report-meta">
+                <span className="mono">{report.id}</span>
+                <span className="muted"> · {report.reported_by}</span>
+                <span className="muted"> · {age(report.minutes_ago)}</span>
+                {report.merged && (
+                  <span className="tag citizen" title="Linked to an existing incident">
+                    merged
+                  </span>
+                )}
+                {report.has_photo && <span className="tag operator">photo</span>}
+              </div>
+              <div className="citizen-report-text">{report.description}</div>
+              {report.location_text && (
+                <div className="muted small">
+                  Reporter gave the location as: {report.location_text}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
 
       {incident.has_photo && (
         <div className="photo-evidence">
@@ -252,6 +370,69 @@ export default function IncidentDetail({
               <span className="muted mono">{age(r.minutes_ago)}</span>
             </button>
           ))}
+        </div>
+      )}
+
+      {needsCoordination && (
+        <div className="coordination">
+          <div className="coordination-head">
+            Multi-department incident
+            <span className="muted small">
+              {" "}
+              · {departmentsInvolved(incident.type, incident.severity).join(", ")}
+            </span>
+          </div>
+
+          <button className="btn ghost" disabled={planBusy} onClick={buildPlan}>
+            {planBusy ? (
+              <span className="spinner" />
+            ) : plan ? (
+              "Regenerate coordination plan"
+            ) : (
+              "Generate coordination plan"
+            )}
+          </button>
+
+          {planError && (
+            <p className="small" style={{ color: "var(--high)", marginTop: 8 }}>
+              {planError}
+            </p>
+          )}
+
+          {plan && (
+            <div style={{ marginTop: 12 }}>
+              <div className="small">
+                <b>Lead:</b> {plan.lead_department}
+              </div>
+              <p style={{ margin: "6px 0 10px" }}>{plan.summary}</p>
+
+              {[...plan.steps]
+                .sort((a, b) => a.order - b.order)
+                .map((step) => (
+                  <div className="plan-step" key={`${step.order}-${step.department}`}>
+                    <div className="plan-n">{step.order}</div>
+                    <div>
+                      <div className="plan-dept">{step.department}</div>
+                      <div className="plan-action">{step.action}</div>
+                      {step.depends_on && (
+                        <div className="muted small">after: {step.depends_on}</div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+
+              {plan.constraints.length > 0 && (
+                <div className="plan-constraints">
+                  <b>Constraints</b>
+                  <ul>
+                    {plan.constraints.map((constraint, i) => (
+                      <li key={i}>{constraint}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
 

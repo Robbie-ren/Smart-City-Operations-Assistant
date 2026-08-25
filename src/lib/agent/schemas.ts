@@ -273,6 +273,86 @@ export const CascadeAnalysisSchema = z.object({
 
 export type CascadeAnalysis = z.infer<typeof CascadeAnalysisSchema>;
 
+/**
+ * Predictive risk forecasting: the model's phrasing of what the rules found.
+ *
+ * `location` is a plain string rather than an enum because the model is told to
+ * copy the flagged districts back verbatim; a check in the UI would be cheaper
+ * than an enum here, and the prompt already forbids introducing a district that
+ * was not flagged.
+ */
+export const RiskForecastSchema = z.object({
+  summary: z
+    .string()
+    .describe(
+      "One or two sentences an operator could read aloud at a shift handover, naming the districts at risk and of what."
+    ),
+  areas: z.array(
+    z.object({
+      location: z.string().describe("The district, copied exactly from the flagged list."),
+      level: z.enum(["elevated", "high"]),
+      expects: z
+        .string()
+        .describe("What could develop here, in plain words: surface water flooding, lines down, debris on the carriageway."),
+      why: z
+        .string()
+        .describe(
+          "The rule in plain English: the weather figure and the district's own history, both quoted from the input."
+        ),
+      watch_for: z
+        .string()
+        .describe("The first sign an operator would actually see if this starts happening."),
+      recommended_action: z
+        .string()
+        .describe("One sentence. Something an operations desk can do before it happens."),
+    })
+  ),
+  caveat: z
+    .string()
+    .describe(
+      "State that this is a rule-based heuristic over simulated data, not a statistical forecast."
+    ),
+});
+
+export type RiskForecast = z.infer<typeof RiskForecastSchema>;
+
+/** Cross-department coordination plan for a multi-department incident. */
+export const CoordinationPlanSchema = z.object({
+  incident_id: z.string(),
+  lead_department: z
+    .enum(DEPARTMENT_NAMES)
+    .describe("The department holding command for this incident."),
+  summary: z
+    .string()
+    .describe("One sentence on what the combined response is trying to achieve."),
+  steps: z
+    .array(
+      z.object({
+        order: z.number().describe("1 is done first."),
+        department: z
+          .enum(DEPARTMENT_NAMES)
+          .describe("Exactly one department, from those given."),
+        action: z
+          .string()
+          .describe("A single imperative sentence. Not a paragraph."),
+        depends_on: z
+          .string()
+          .nullable()
+          .describe(
+            "The department or step this cannot start until, or null if it can start now."
+          ),
+      })
+    )
+    .describe("Ordered by what has to happen first. Life safety, then service, then clear-up."),
+  constraints: z
+    .array(z.string())
+    .describe(
+      "Real limits visible in the load data, such as a department with no spare units. Empty if none."
+    ),
+});
+
+export type CoordinationPlan = z.infer<typeof CoordinationPlanSchema>;
+
 /** Step 4: daily situation report. */
 export const SituationReportSchema = z.object({
   headline: z.string().describe("One sentence an operations manager could read aloud."),

@@ -1,5 +1,21 @@
 import { getTrafficSegments, resolveDistrict } from "@/lib/city";
+import { detourSummary } from "@/lib/detours";
 import type { CongestionLevel, TrafficSegment } from "@/lib/types";
+
+/**
+ * A segment plus whatever the closure lookup knows about it.
+ *
+ * `alternate_route` is present on EVERY segment, either as a scenario or as the
+ * literal string "No predefined alternate route data for this segment.". That
+ * is deliberate: an absent field is something a model has to notice, whereas an
+ * explicit "no data" is something it can quote. It is what stops a plausible
+ * diversion being invented for a road nobody planned one for.
+ */
+export interface TrafficSegmentWithDetour extends TrafficSegment {
+  alternate_route:
+    | string
+    | { alternate_route: string; estimated_impact: string; caveats: string };
+}
 
 export interface GetTrafficStatusParams {
   location?: string;
@@ -10,7 +26,7 @@ export interface GetTrafficStatusResult {
   count: number;
   worst_level: CongestionLevel | null;
   blocked_segments: string[];
-  segments: TrafficSegment[];
+  segments: TrafficSegmentWithDetour[];
   error?: string;
 }
 
@@ -69,6 +85,9 @@ export function getTrafficStatus(
     blocked_segments: sorted
       .filter((s) => s.avg_speed_kph === 0)
       .map((s) => s.segment),
-    segments: sorted,
+    segments: sorted.map((segment) => ({
+      ...segment,
+      alternate_route: detourSummary(segment.id),
+    })),
   };
 }
