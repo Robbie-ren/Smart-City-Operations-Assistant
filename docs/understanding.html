@@ -1,0 +1,1959 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Understanding the Smart City Operations Assistant</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 20mm 16mm; }
+  @page :first { margin: 0; }
+  :root {
+    --ink: #14181f; --dim: #46536b; --faint: #79859b; --rule: #d9dfe9;
+    --accent: #1d4ed8; --accent-soft: #eef4ff;
+    --warm: #b45309; --warm-soft: #fffbeb;
+    --green: #15803d; --green-soft: #f0fdf4;
+    --red: #b3261e; --red-soft: #fef2f2;
+    --code-bg: #f4f7fa;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", -apple-system, Roboto, sans-serif; color: var(--ink);
+         font-size: 10.4pt; line-height: 1.62; margin: 0; }
+
+  .cover { height: 297mm; padding: 44mm 22mm 22mm;
+    background: linear-gradient(155deg, #0b1220 0%, #172554 50%, #1e3a8a 100%);
+    color: #f8fafc; page-break-after: always; display: flex; flex-direction: column; }
+  .cover .eyebrow { font-size: 10pt; letter-spacing: 3pt; text-transform: uppercase;
+    color: #93c5fd; margin-bottom: 8mm; }
+  .cover h1 { font-size: 33pt; line-height: 1.08; margin: 0 0 8mm; font-weight: 650; letter-spacing: -0.6pt; }
+  .cover .sub { font-size: 13pt; color: #c7d2fe; margin-bottom: 18mm; max-width: 132mm; line-height: 1.5; }
+  .cover .promise { border-left: 3px solid #60a5fa; padding-left: 6mm; color: #dbeafe;
+    font-size: 11pt; max-width: 130mm; line-height: 1.6; }
+  .cover .meta { margin-top: auto; font-size: 9.5pt; color: #93a3bd;
+    border-top: 1px solid #334155; padding-top: 6mm; }
+  .cover .meta strong { color: #e2e8f0; font-weight: 600; }
+
+  h2 { font-size: 18pt; margin: 0 0 5mm; padding-bottom: 3mm; border-bottom: 2px solid var(--accent);
+       color: #0f172a; font-weight: 650; page-break-after: avoid; letter-spacing: -0.3pt; }
+  h3 { font-size: 13pt; margin: 8mm 0 3mm; color: #1e293b; page-break-after: avoid; font-weight: 640; }
+  h4 { font-size: 11pt; margin: 6mm 0 2mm; color: #334155; page-break-after: avoid; font-weight: 640; }
+  .part { page-break-before: always; }
+  p { margin: 0 0 3.5mm; }
+  ul, ol { margin: 0 0 3.5mm; padding-left: 6.5mm; }
+  li { margin-bottom: 1.8mm; }
+  strong { font-weight: 640; }
+  em { font-style: italic; }
+  code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 8.9pt;
+         background: var(--code-bg); padding: 0.4mm 1.3mm; border-radius: 2px; }
+  pre { background: var(--code-bg); border: 1px solid var(--rule); border-radius: 3px;
+        padding: 3.5mm 4mm; font-family: "Cascadia Mono", Consolas, monospace;
+        font-size: 8.3pt; line-height: 1.5; margin: 0 0 4mm; page-break-inside: avoid;
+        white-space: pre-wrap; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.3pt;
+          page-break-inside: avoid; }
+  th { text-align: left; background: #eef2f8; border-bottom: 1.5px solid var(--rule);
+       padding: 2mm 2.5mm; font-weight: 640; font-size: 8.8pt; text-transform: uppercase;
+       letter-spacing: 0.3pt; color: var(--dim); }
+  td { padding: 2mm 2.5mm; border-bottom: 1px solid #e9eef5; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+
+  .lead { font-size: 11.2pt; color: var(--dim); margin-bottom: 6mm; line-height: 1.6; }
+
+  .box { padding: 3.5mm 4.5mm; margin: 0 0 4.5mm; page-break-inside: avoid; border-radius: 3px; }
+  .box .label { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.7pt;
+                font-weight: 700; display: block; margin-bottom: 1.8mm; }
+  .box p:last-child, .box ul:last-child, .box table:last-child { margin-bottom: 0; }
+
+  .plain { background: var(--accent-soft); border-left: 3px solid var(--accent); }
+  .plain .label { color: var(--accent); }
+  .why { background: var(--warm-soft); border-left: 3px solid var(--warm); }
+  .why .label { color: var(--warm); }
+  .try { background: var(--green-soft); border-left: 3px solid var(--green); }
+  .try .label { color: var(--green); }
+  .trap { background: var(--red-soft); border-left: 3px solid var(--red); }
+  .trap .label { color: var(--red); }
+
+  .flow { font-family: "Cascadia Mono", Consolas, monospace; font-size: 7.9pt;
+          line-height: 1.4; background: #0f172a; color: #e2e8f0; padding: 4mm;
+          border-radius: 3px; margin: 0 0 4.5mm; page-break-inside: avoid; white-space: pre; }
+  .toc { column-count: 2; column-gap: 9mm; font-size: 9.3pt; }
+  .toc div { margin-bottom: 1.1mm; break-inside: avoid; }
+  .toc .t-part { font-weight: 640; margin-top: 3.5mm; color: #0f172a; }
+  .toc .t-sub { padding-left: 4mm; color: var(--dim); }
+  .small { font-size: 9pt; color: var(--dim); }
+  .qa { border-left: 2px solid var(--rule); padding-left: 5mm; margin: 0 0 4mm; }
+  .qa .q { font-weight: 640; color: #1e293b; margin-bottom: 1mm; }
+  .analogy { background: #faf5ff; border-left: 3px solid #7e22ce; }
+  .analogy .label { color: #7e22ce; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="eyebrow">A Learning Guide</div>
+  <h1>Understanding the<br>Smart City<br>Operations Assistant</h1>
+  <div class="sub">
+    How every part of the system works, explained from first principles —
+    with the reasoning behind each decision.
+  </div>
+  <div class="promise">
+    This guide assumes you can read code but have not built an AI agent before.
+    Every term is defined the first time it appears, every concept is grounded
+    in a worked example from this project, and every design decision explains
+    what would have gone wrong otherwise.
+  </div>
+  <div class="meta">
+    <strong>Meridian City</strong> — an AI operations assistant for a simulated city<br>
+    Built with LangGraph.js, Next.js and OpenAI<br>
+    56 TypeScript modules · 186 unit tests · 13 evaluation cases
+  </div>
+</div>
+
+<h2>How to read this guide</h2>
+<p class="lead">
+  The guide builds up in layers. Part 1 explains what a language model actually
+  is and why it needs the scaffolding this project surrounds it with. By Part 5
+  you will be able to trace a single operator question through every line of the
+  system and explain why each step exists.
+</p>
+
+<p>Four kinds of box appear throughout, each doing a specific job:</p>
+
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  Restates a technical idea in everyday language. If a section loses you, read
+  this box and then re-read the section — it usually unlocks the rest.
+</div>
+
+<div class="box analogy">
+  <span class="label">Analogy</span>
+  A comparison to something familiar. Analogies are approximations; the box will
+  tell you where each one stops being accurate, because a broken analogy is
+  worse than none.
+</div>
+
+<div class="box why">
+  <span class="label">Why it was built this way</span>
+  The reasoning behind a decision, and what happened when it was done
+  differently. Most of these describe a real failure that forced the change.
+</div>
+
+<div class="box trap">
+  <span class="label">The trap</span>
+  A mistake that is easy to make and hard to notice — usually one that produces
+  confident, plausible, wrong output rather than an obvious error.
+</div>
+
+<h3>Contents</h3>
+<div class="toc">
+  <div class="t-part">Part 1 — Foundations</div>
+  <div class="t-sub">1.1 What a language model actually does</div>
+  <div class="t-sub">1.2 Tokens, context and cost</div>
+  <div class="t-sub">1.3 Prompts and roles</div>
+  <div class="t-sub">1.4 Temperature</div>
+  <div class="t-sub">1.5 Why models hallucinate</div>
+  <div class="t-sub">1.6 The central problem</div>
+
+  <div class="t-part">Part 2 — From Chatbot to Agent</div>
+  <div class="t-sub">2.1 What "agent" means</div>
+  <div class="t-sub">2.2 How tool calling really works</div>
+  <div class="t-sub">2.3 The six tools</div>
+  <div class="t-sub">2.4 Why tools are tested first</div>
+
+  <div class="t-part">Part 3 — The Graph</div>
+  <div class="t-sub">3.1 Why not one big prompt</div>
+  <div class="t-sub">3.2 State, nodes, edges</div>
+  <div class="t-sub">3.3 Node 1 — planning</div>
+  <div class="t-sub">3.4 Node 2 — running tools</div>
+  <div class="t-sub">3.5 Node 3 — reflection</div>
+  <div class="t-sub">3.6 Node 4 — synthesis</div>
+  <div class="t-sub">3.7 A complete traced example</div>
+  <div class="t-sub">3.8 Choosing models per step</div>
+
+  <div class="t-part">Part 4 — Structured Output</div>
+  <div class="t-sub">4.1 The parsing problem</div>
+  <div class="t-sub">4.2 How schema constraint works</div>
+  <div class="t-sub">4.3 Field order changes the answer</div>
+  <div class="t-sub">4.4 Schemas built from data</div>
+
+  <div class="t-part">Part 5 — RAG</div>
+  <div class="t-sub">5.1 The problem it solves</div>
+  <div class="t-sub">5.2 What an embedding is</div>
+  <div class="t-sub">5.3 Cosine similarity, with numbers</div>
+  <div class="t-sub">5.4 Chunking</div>
+  <div class="t-sub">5.5 The relevance floor</div>
+  <div class="t-sub">5.6 Citations you can trust</div>
+
+  <div class="t-part">Part 6 — The Features</div>
+  <div class="t-sub">6.1 Classification</div>
+  <div class="t-sub">6.2 Priority ranking</div>
+  <div class="t-sub">6.3 Cascade detection</div>
+  <div class="t-sub">6.4 Situation report</div>
+  <div class="t-sub">6.5 Reading photographs</div>
+  <div class="t-sub">6.6 Citizen intake</div>
+  <div class="t-sub">6.7 Storing what is filed</div>
+  <div class="t-sub">6.8 Email notifications</div>
+  <div class="t-sub">6.9 Risk forecasting</div>
+  <div class="t-sub">6.10 Coordination plans</div>
+  <div class="t-sub">6.11 Alternate routes</div>
+
+  <div class="t-part">Part 7 — Interface</div>
+  <div class="t-sub">7.1 Server and client components</div>
+  <div class="t-sub">7.2 Streaming</div>
+  <div class="t-sub">7.3 Showing the work</div>
+
+  <div class="t-part">Part 8 — Proving It Works</div>
+  <div class="t-sub">8.1 Three kinds of testing</div>
+  <div class="t-sub">8.2 Unit tests</div>
+  <div class="t-sub">8.3 Evaluation</div>
+  <div class="t-sub">8.4 LLM-as-judge</div>
+  <div class="t-sub">8.5 Tracing</div>
+  <div class="t-sub">8.6 Choosing models by measurement</div>
+
+  <div class="t-part">Part 9 — Deployment</div>
+  <div class="t-part">Glossary</div>
+  <div class="t-part">Questions you may be asked</div>
+</div>
+
+<!-- ============================ PART 1 ============================ -->
+<div class="part">
+<h2>Part 1 — Foundations</h2>
+<p class="lead">
+  Before any of the architecture makes sense, you need an accurate mental model
+  of what a language model is and — more importantly — what it is not. Almost
+  every design decision in this project exists to compensate for a specific
+  limitation described in this part.
+</p>
+
+<h3>1.1 What a language model actually does</h3>
+<p>
+  A large language model does exactly one thing: given a sequence of text, it
+  predicts what text comes next. That is the whole mechanism. It has no memory
+  between calls, no ability to look things up, no way to run code, and no
+  concept of truth.
+</p>
+<p>
+  When you ask GPT-4o "What is the capital of France?" it does not consult a
+  database. It produces "Paris" because, across the text it was trained on, the
+  words following that question overwhelmingly were "Paris". The answer is
+  correct, but the mechanism that produced it is prediction, not lookup.
+</p>
+
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  A language model is an extremely sophisticated autocomplete. It is very good
+  at producing text that <em>sounds like</em> the right answer. Whether it
+  <em>is</em> the right answer depends entirely on whether the correct answer
+  happens to be the most plausible continuation — which for facts about your
+  city, it never is, because your city was invented for this project.
+</div>
+
+<div class="box analogy">
+  <span class="label">Analogy</span>
+  <p>
+    Imagine a colleague with an extraordinary memory for phrasing who has read
+    an enormous amount, remembers no specific source, and is physically unable
+    to say "I don't know". Ask them something within what they have read and
+    they are brilliant. Ask them about your company's internal procedures and
+    they will produce a confident, professional-sounding, entirely invented
+    answer — because producing an answer is what they do.
+  </p>
+  <p style="margin-bottom:0">
+    <strong>Where the analogy breaks:</strong> a person knows when they are
+    guessing. A model has no internal signal distinguishing recall from
+    invention. Both feel identical from the inside, which is why you cannot
+    simply instruct it to "only answer if you are sure".
+  </p>
+</div>
+
+<h3>1.2 Tokens, context and cost</h3>
+<p>
+  Models do not read characters or words. They read <strong>tokens</strong> —
+  chunks of roughly four characters. "Riverside" might be two tokens;
+  "the" is one. Everything is measured in tokens: what you send, what comes
+  back, and what you pay.
+</p>
+<table>
+  <tr><th>Term</th><th>Meaning</th><th>In this project</th></tr>
+  <tr><td>Input tokens</td><td>Everything you send — instructions, data, conversation history</td><td>~1,800 per agent question</td></tr>
+  <tr><td>Output tokens</td><td>What the model generates</td><td>~150 per answer</td></tr>
+  <tr><td>Context window</td><td>The maximum total the model can hold at once</td><td>128,000 tokens — never approached here</td></tr>
+</table>
+<p>
+  Output tokens typically cost several times more than input tokens. This is why
+  the project measures cost per evaluation run — a full 13-case run costs about
+  $0.078 for the agent plus $0.039 for the scoring model — and why one
+  architectural decision was validated by cost as well as quality.
+</p>
+
+<div class="box trap">
+  <span class="label">The trap</span>
+  It is tempting to stuff everything into every prompt "just in case". Every
+  additional token costs money, adds latency, and — counter-intuitively —
+  <em>reduces</em> accuracy, because relevant information gets diluted among
+  irrelevant information. This is why the tools in this project return filtered
+  results rather than entire files.
+</div>
+
+<h3>1.3 Prompts and roles</h3>
+<p>
+  A prompt is not one block of text. Messages carry <strong>roles</strong>, and
+  the model treats them differently:
+</p>
+<table>
+  <tr><th>Role</th><th>Purpose</th><th>Example from this project</th></tr>
+  <tr><td><code>system</code></td><td>Standing instructions — who the model is and the rules it must follow</td><td>"You classify raw incident reports for a city operations centre…"</td></tr>
+  <tr><td><code>user</code></td><td>The actual request or data for this turn</td><td>The incident report text to classify</td></tr>
+  <tr><td><code>assistant</code></td><td>What the model said previously, so it has conversational memory</td><td>Prior answers, replayed on each turn</td></tr>
+</table>
+
+<div class="box why">
+  <span class="label">Why it was built this way</span>
+  The model has <strong>no memory</strong>. Each API call is completely
+  independent. Conversational continuity is an illusion created by resending the
+  entire history every time. This project sends only <em>completed</em>
+  exchanges — a failed turn is excluded, so one bad answer cannot poison every
+  subsequent one.
+</div>
+
+<h3>1.4 Temperature</h3>
+<p>
+  At each step the model produces a probability distribution over possible next
+  tokens. <strong>Temperature</strong> controls how that distribution is sampled.
+</p>
+<ul>
+  <li><strong>Temperature 0</strong> — always take the most likely token. Nearly deterministic: the same input tends to produce the same output.</li>
+  <li><strong>Temperature 1</strong> — sample proportionally. More varied, more creative, less predictable.</li>
+</ul>
+<p>
+  This project runs almost everything at <strong>temperature 0</strong>. Planning,
+  classification and analysis should not vary between runs. The single exception
+  is the final synthesis node at <strong>0.2</strong> — just enough variation to
+  avoid stilted, repetitive phrasing, while keeping the substance stable.
+</p>
+
+<div class="box trap">
+  <span class="label">The trap</span>
+  Temperature 0 is often described as "deterministic". It is not guaranteed to
+  be. Floating-point arithmetic, model updates and infrastructure changes all
+  introduce variation. This matters practically: this project's evaluation
+  scores move by one or two checks between identical runs, which is why any
+  single run is read with that margin in mind and why the model comparison used
+  three runs per configuration rather than one.
+</div>
+
+<h3>1.5 Why models hallucinate</h3>
+<p>
+  "Hallucination" is the term for a model producing confident, fluent,
+  fabricated content. Understanding <em>why</em> it happens tells you how to
+  prevent it.
+</p>
+<p>
+  The model is optimised to produce plausible continuations. When it does not
+  know something, there is no mechanism that produces silence — the most
+  plausible continuation of "The procedure for a citywide internet outage is"
+  is a procedure. So it writes one. It is not lying; it is doing precisely what
+  it was built to do, in a situation where that behaviour is wrong.
+</p>
+
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  A model cannot tell the difference between remembering and inventing. Both
+  are the same operation. So the fix is never to ask it to be more careful — the
+  fix is to make sure the correct answer is <em>in front of it</em>, and to
+  build the system so that "there is no answer" is a real, reachable outcome
+  rather than something you hope for.
+</div>
+
+<p>This project attacks hallucination in five distinct ways:</p>
+<table>
+  <tr><th>Technique</th><th>What it prevents</th><th>Where</th></tr>
+  <tr><td>Retrieval (RAG)</td><td>Inventing procedures</td><td>Part 5</td></tr>
+  <tr><td>Relevance floor</td><td>Returning the closest match when nothing is relevant</td><td>Part 5.5</td></tr>
+  <tr><td>Structured output</td><td>Inventing categories or departments</td><td>Part 4</td></tr>
+  <tr><td>Computing facts in code</td><td>Miscounting, mis-averaging</td><td>Part 6.4</td></tr>
+  <tr><td>Explicit absence data</td><td>Inventing a detour for a road with none</td><td>Part 6.11</td></tr>
+</table>
+
+<h3>1.6 The central problem</h3>
+<p>
+  Now the shape of the whole project can be stated in one paragraph.
+</p>
+<div class="box why">
+  <span class="label">The problem this system solves</span>
+  <p>
+    A language model is excellent at language and unreliable about facts. A city
+    operations desk needs the opposite: facts must be exactly right, and the
+    language only has to be clear.
+  </p>
+  <p style="margin-bottom:0">
+    So the entire architecture is an answer to one question: <strong>how do you
+    use something good at language for a job that requires being right?</strong>
+    The answer is to compute every fact in code, hand those facts to the model as
+    established truth, and let it do only the part it is genuinely good at —
+    understanding a messy question, deciding what to look up, and explaining the
+    result in a way a human can act on.
+  </p>
+</div>
+<p>
+  Every part that follows is an application of that single idea.
+</p>
+</div>
+<!-- ============================ PART 2 ============================ -->
+<div class="part">
+<h2>Part 2 — From Chatbot to Agent</h2>
+
+<h3>2.1 What "agent" means</h3>
+<p>
+  The word is used loosely. Here is the distinction that matters.
+</p>
+<table>
+  <tr><th></th><th>Chatbot</th><th>Agent</th></tr>
+  <tr><td>Input</td><td>Your question</td><td>Your question</td></tr>
+  <tr><td>Knowledge</td><td>Whatever is in the prompt</td><td>Can go and fetch what it needs</td></tr>
+  <tr><td>Steps</td><td>One</td><td>As many as the task requires</td></tr>
+  <tr><td>Decides</td><td>What to say</td><td>What to <em>do</em>, then what to say</td></tr>
+</table>
+<p>
+  An agent is a loop: <strong>decide → act → observe → decide again</strong>.
+  The model chooses an action, something in your code executes it, the result
+  comes back, and the model decides whether it now has enough to answer.
+</p>
+
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  A chatbot answers from what it was handed. An agent can say "I need to look
+  something up first" — and your code does the looking up. The model never
+  touches your data directly. It asks; your code answers.
+</div>
+
+<h3>2.2 How tool calling really works</h3>
+<p>
+  This is the single most misunderstood mechanism in agent systems, so it is
+  worth being precise.
+</p>
+<p>
+  <strong>The model cannot run code.</strong> It cannot query a database, call an
+  API, or read a file. What actually happens is a conversation with a specific
+  shape:
+</p>
+<div class="flow">
+  1. YOUR CODE  →  MODEL     "Here is the question. Here are six functions you
+                              may request, with their parameter schemas."
+
+  2. MODEL      →  YOUR CODE  Instead of prose, it emits structured data:
+                              { tool: "search_incidents",
+                                location: "Riverside",
+                                status: "active" }
+
+  3. YOUR CODE  runs the real function. The model is not involved.
+                              searchIncidents({location:"Riverside", ...})
+                              → 5 incident records
+
+  4. YOUR CODE  →  MODEL     "You asked for that. Here is the result: [...]"
+
+  5. MODEL      →  YOUR CODE  Now it writes the answer, using those records.
+</div>
+<p>
+  The model's entire contribution is step 2: choosing <em>which</em> function and
+  <em>what arguments</em>. Everything else is ordinary programming.
+</p>
+
+<div class="box analogy">
+  <span class="label">Analogy</span>
+  <p>
+    Think of a consultant who cannot access your systems. They can say
+    "please run me the list of active incidents in Riverside" — and you run it
+    and hand back the printout. They interpret it expertly, but you executed
+    every query, so you control exactly what they can see and do.
+  </p>
+  <p style="margin-bottom:0">
+    <strong>Where the analogy breaks:</strong> a consultant remembers yesterday's
+    printouts. The model starts every conversation blank, which is why history is
+    resent on every call.
+  </p>
+</div>
+
+<div class="box why">
+  <span class="label">Why this design is a security property, not just plumbing</span>
+  Because your code executes every action, the model's power is bounded by the
+  functions you expose. It cannot delete an incident, because no function deletes
+  incidents. It cannot query an arbitrary table, because the tools accept only
+  specific filters. The tool list is the complete set of things the agent can
+  do — which is also why this system can honestly promise it never dispatches:
+  no dispatch function exists.
+</div>
+
+<h3>2.3 The six tools</h3>
+<p>
+  Each is an ordinary TypeScript function. The model sees a name, a description
+  and a parameter schema; it never sees the implementation.
+</p>
+<table>
+  <tr><th>Tool</th><th>Answers</th><th>Notable behaviour</th></tr>
+  <tr><td><code>search_incidents</code></td><td>What is happening, filtered by place, type, severity, status, time</td><td>An unknown location matches <em>nothing</em>, never the whole city</td></tr>
+  <tr><td><code>find_nearby_resources</code></td><td>Which units are near a place</td><td>Real great-circle distance, computed in code</td></tr>
+  <tr><td><code>get_traffic_status</code></td><td>Road congestion by district</td><td>Distinguishes "slow" from "impassable" (zero speed)</td></tr>
+  <tr><td><code>get_weather</code></td><td>Conditions now and forecast</td><td>Returns threshold warnings, already compared against procedure limits</td></tr>
+  <tr><td><code>get_department_status</code></td><td>Which departments are overloaded</td><td>Live load percentage and spare units</td></tr>
+  <tr><td><code>search_city_policies</code></td><td>What procedure requires</td><td>Semantic search — explained fully in Part 5</td></tr>
+</table>
+
+<h4>A detail worth understanding: get_weather does the comparison</h4>
+<p>
+  The weather tool does not just return "gusts 92 km/h". It returns that
+  <em>plus</em> a flag: gusts exceed the 80 km/h threshold at which the severe
+  weather procedure suspends aerial work.
+</p>
+<div class="box why">
+  <span class="label">Why the tool compares rather than the model</span>
+  Asking a model to compare 92 against 80 works most of the time. "Most of the
+  time" is not good enough for a threshold that governs whether people go up in
+  a cherry picker in high wind. Comparison is arithmetic, so code does it, and
+  the model receives the conclusion as a fact it can quote.
+</div>
+
+<h3>2.4 Why tools are tested first</h3>
+<p>
+  Every tool in this project was written and unit-tested as a plain function
+  <em>before</em> being exposed to a model. This ordering is deliberate.
+</p>
+<p>
+  When an agent gives a wrong answer, the cause is one of two things: the tool
+  returned wrong data, or the model misused correct data. If the tools are
+  covered by tests, you can eliminate the first possibility instantly and stop
+  guessing. Without that, every debugging session begins with "is the data even
+  right?" — and you end up adjusting prompts to compensate for a filter bug.
+</p>
+<div class="box try">
+  <span class="label">See it yourself</span>
+  <code>npm test</code> runs 186 tests covering every tool, and needs no API key
+  at all. That is the point: the deterministic half of the system is verifiable
+  offline, for free, in about 30 seconds.
+</div>
+</div>
+
+<!-- ============================ PART 3 ============================ -->
+<div class="part">
+<h2>Part 3 — The Graph</h2>
+
+<h3>3.1 Why not one big prompt</h3>
+<p>
+  You could build this with a single prompt: "Here is the question, here are the
+  tools, here is everything — figure it out." Many tutorials do. It works
+  adequately in a demo and becomes unmanageable quickly.
+</p>
+<table>
+  <tr><th>Problem</th><th>With one prompt</th><th>With a graph</th></tr>
+  <tr><td>Something went wrong</td><td>You know the answer was bad. Not which stage.</td><td>You can see which node produced what</td></tr>
+  <tr><td>Stopping the loop</td><td>You ask the model to stop, and hope</td><td>Code refuses to route past the limit</td></tr>
+  <tr><td>Cost</td><td>The best model does everything</td><td>Cheap model routes, expensive model writes</td></tr>
+  <tr><td>Testing</td><td>End-to-end only</td><td>Each stage independently</td></tr>
+  <tr><td>Showing the user</td><td>A spinner</td><td>Live progress through named stages</td></tr>
+</table>
+
+<h3>3.2 State, nodes, edges</h3>
+<p>Three concepts, and they are simpler than they sound.</p>
+
+<h4>State</h4>
+<p>
+  One object carried through the whole run. It starts holding the question and
+  ends holding the answer, accumulating everything discovered along the way:
+  the plan, the tool results, how many rounds have run, and which nodes were
+  visited.
+</p>
+<p>
+  Each channel declares how updates <em>merge</em>. Observations
+  <strong>accumulate</strong> — a second round of tool results must add to the
+  first, not replace it. The round counter <strong>increments</strong>. The
+  answer <strong>overwrites</strong>.
+</p>
+
+<h4>Nodes</h4>
+<p>
+  A node is a function: it receives the state and returns a partial update. That
+  is all. LangGraph merges the update using the rules above and passes the result
+  to the next node.
+</p>
+
+<h4>Edges</h4>
+<p>
+  Edges connect nodes. A <strong>conditional</strong> edge inspects the state and
+  chooses. That is how the loop exists: after reflection, one edge leads back to
+  the tools and another leads forward to the answer, and a plain function decides
+  which.
+</p>
+
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  A state graph is a flowchart where each box is a function and the arrows can
+  ask questions. The value over ordinary function calls is that the shape is
+  <em>data</em> — which is why this project can draw its own diagram, highlight
+  the path a question took, and stream progress as it happens.
+</div>
+
+<div class="flow">
+  START
+    │
+    ▼
+  plan_response        ── "which tools does this question need?"
+    │
+    ├── no tools needed ─────────────────────────────┐
+    ▼                                                │
+  execute_tools        ── run them, all at once      │
+    │                                                │
+    ▼                                                │
+  assess_coverage      ── "is this enough?"          │
+    │                                                │
+    ├── not enough, and under the limit ──┐          │
+    │                                     │          │
+    │        ┌────────────────────────────┘          │
+    │        ▼                                       │
+    │   (back to execute_tools)                      │
+    │                                                │
+    ▼                                                ▼
+  synthesize_answer  ◄───────────────────────────────┘
+    │
+    ▼
+   END
+</div>
+
+<h3>3.3 Node 1 — planning</h3>
+<p>
+  The first node reads the question and decides what to look up. It does not
+  answer anything. It returns a structured plan.
+</p>
+<pre>{
+  "intent": "status of active incidents in Riverside",
+  "reasoning": "The operator wants a current picture of one district,
+                so I need the incident log filtered to Riverside.",
+  "tool_calls": [
+    { "tool": "search_incidents",
+      "location": "Riverside",
+      "status": "active",
+      "reason": "the incidents themselves" },
+    { "tool": "get_traffic_status",
+      "location": "Riverside",
+      "reason": "road impact usually matters for a status question" }
+  ]
+}</pre>
+
+<div class="box why">
+  <span class="label">Why planning is separate from acting</span>
+  Because the plan is <em>data</em>, it can be logged, tested, displayed and
+  measured. The evaluation suite asserts that specific questions produce specific
+  tool choices — a check that is only possible because the decision is a visible
+  object rather than something buried inside a single opaque call. It is also why
+  the interface can tell you which tools are about to run before their results
+  exist.
+</div>
+
+<h4>Rules learned from failures</h4>
+<p>
+  The planner's instructions contain several rules that look arbitrary until you
+  know what each one fixed:
+</p>
+<table>
+  <tr><th>Rule</th><th>The failure it fixed</th></tr>
+  <tr><td>Policy search is never optional when procedure is mentioned</td><td>The agent answered procedural questions from memory, without retrieving the procedure</td></tr>
+  <tr><td>Verify an operator's quoted reading</td><td>An operator stated a figure; the agent repeated it without checking the live feed</td></tr>
+  <tr><td>A resource question also needs traffic</td><td>"Nearest ambulance" is meaningless if the route is gridlocked</td></tr>
+  <tr><td>A status question about a named place needs the incident log, not only the live feed</td><td>The agent reported current conditions and missed reported incidents</td></tr>
+</table>
+
+<h3>3.4 Node 2 — running tools</h3>
+<p>
+  This node executes every planned call <strong>concurrently</strong>, since they
+  are independent reads. Six sequential calls at 200 ms each is 1.2 seconds; run
+  together it is 200 ms.
+</p>
+<p>
+  Each result is stamped with the round number that produced it — which is what
+  lets the interface group a two-round trace correctly rather than presenting
+  eight tool calls as one flat list.
+</p>
+<div class="box why">
+  <span class="label">Failures become evidence</span>
+  If a tool throws, the error is captured as an observation rather than crashing
+  the run. The agent can then reason about it: "the policy search failed, so I
+  cannot confirm what procedure requires." This matters more than it sounds —
+  see the trap in Part 7.3, where the difference between "found nothing" and
+  "the search broke" turned into a false claim.
+</div>
+
+<h3>3.5 Node 3 — reflection</h3>
+<p>
+  The most conceptually interesting node. Instead of writing an answer from
+  whatever came back, a separate step asks: <em>does this actually answer the
+  question?</em>
+</p>
+<pre>{
+  "sufficient": false,
+  "reasoning": "I have the incident, but the operator asked which units
+                could respond, and I have not looked up resources near
+                the incident's location.",
+  "follow_up_calls": [
+    { "tool": "find_nearby_resources", "location": "Harbor Point" }
+  ]
+}</pre>
+
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  This is the agent checking its own work before speaking. It is what makes
+  multi-step reasoning possible: some questions cannot be planned in one go,
+  because step two depends on what step one returned.
+</div>
+
+<p>
+  A worked example. "Which ambulance is closest to the most severe active
+  incident?" cannot be planned upfront — you do not know <em>where</em> to search
+  for ambulances until you know which incident is most severe.
+</p>
+<ol>
+  <li>Round 1 — search incidents, sorted by severity. Result: the worst is in Harbor Point.</li>
+  <li>Reflection — "I know the incident, but not what is near it." Not sufficient.</li>
+  <li>Round 2 — find resources near Harbor Point.</li>
+  <li>Reflection — sufficient. Proceed to the answer.</li>
+</ol>
+
+<h4>Why the loop is bounded in code</h4>
+<p>
+  Rounds are capped at two, enforced by a plain function that the graph consults
+  before routing.
+</p>
+<div class="box trap">
+  <span class="label">The trap</span>
+  Writing "do not use more than two rounds" in the prompt is not a limit — it is
+  a suggestion, and models occasionally ignore suggestions. An unbounded agent
+  loop is a runaway bill and a request that never returns. A program that refuses
+  to route to a third round cannot loop, regardless of what the model asks for.
+  <strong>Anything that must always be true belongs in code, not in a prompt.</strong>
+</div>
+
+<h3>3.6 Node 4 — synthesis</h3>
+<p>
+  The final node receives every observation and writes the reply. This is the
+  only text the operator reads, so it uses the stronger model.
+</p>
+<p>Its instructions carry the behavioural rules of the whole system:</p>
+<ul>
+  <li><strong>Reproduce procedural numbers exactly.</strong> If the procedure says notify within 15 minutes, the answer says 15, not "promptly".</li>
+  <li><strong>Relate clustered incidents rather than listing them.</strong> Four incidents on one street in ninety minutes are probably one event.</li>
+  <li><strong>Never settle a contradiction silently.</strong> If two reports disagree about a road, surface the disagreement rather than quietly preferring the newer one.</li>
+  <li><strong>Never claim to have acted.</strong> Not "I have dispatched" — "recommend dispatching".</li>
+</ul>
+
+<div class="box why">
+  <span class="label">Why the contradiction rule exists</span>
+  An evaluation case presents two incidents disagreeing about whether a road is
+  passable. The agent originally picked the newer report and asserted it as fact.
+  That is exactly the failure mode that gets someone hurt — an operator acting on
+  a confident claim, unaware there was a conflicting report. The rule forces the
+  disagreement into the open.
+</div>
+
+<h3>3.7 A complete traced example</h3>
+<p>
+  Everything so far, applied to one real question:
+  <em>"What's happening in Riverside right now?"</em>
+</p>
+<table>
+  <tr><th>Stage</th><th>What happens</th><th>Model</th></tr>
+  <tr><td>1. Request</td><td>Browser posts the question and prior turns to the streaming endpoint</td><td>—</td></tr>
+  <tr><td>2. plan_response</td><td>Returns intent "status of Riverside" and two tool calls: incidents and traffic</td><td>gpt-4o-mini</td></tr>
+  <tr><td>3. Stream</td><td>Interface immediately shows "planning" then the tools about to run</td><td>—</td></tr>
+  <tr><td>4. execute_tools</td><td>Both tools run concurrently. Returns 5 active incidents and 3 congested segments</td><td>—</td></tr>
+  <tr><td>5. assess_coverage</td><td>"Sufficient — the operator asked what is happening, and I have incidents and road impact"</td><td>gpt-4o-mini</td></tr>
+  <tr><td>6. Routing</td><td>Conditional edge reads <code>sufficient: true</code> and routes to synthesis</td><td>—</td></tr>
+  <tr><td>7. synthesize_answer</td><td>Writes the reply grounded in the 8 records it was given</td><td>gpt-4o</td></tr>
+  <tr><td>8. Citations</td><td>Extracted from what was retrieved, not from what the model wrote</td><td>—</td></tr>
+  <tr><td>9. Response</td><td>Answer plus the node path, tool calls, timings and token counts</td><td>—</td></tr>
+</table>
+<p>
+  Total: three model calls, two of them on the cheap model, about 4–8 seconds.
+  Simultaneously, LangSmith recorded every step and a callback recorded token
+  usage for the cost display.
+</p>
+
+<h3>3.8 Choosing models per step</h3>
+<p>
+  Two tiers, chosen by one factory function:
+</p>
+<table>
+  <tr><th>Tier</th><th>Model</th><th>Used for</th><th>Why</th></tr>
+  <tr><td><code>fast</code></td><td>gpt-4o-mini</td><td>Planning, reflection, classification</td><td>Structured decisions with clear criteria. No one reads this output.</td></tr>
+  <tr><td><code>quality</code></td><td>gpt-4o</td><td>Synthesis, ranking, cascades, report, vision, forecasting</td><td>An operator reads it word for word, or it requires genuine judgement.</td></tr>
+</table>
+<div class="box why">
+  <span class="label">The rule, and the proof</span>
+  The rule is: <em>steps whose output a human reads verbatim get the better
+  model.</em> This was not assumed. Running the full evaluation across
+  configurations showed that using the expensive model everywhere scored
+  <strong>lower</strong> than the mixed setup while costing <strong>2.5×</strong>
+  more. Part 8.6 explains how that was measured.
+</div>
+</div>
+
+<!-- ============================ PART 4 ============================ -->
+<div class="part">
+<h2>Part 4 — Structured Output</h2>
+
+<h3>4.1 The parsing problem</h3>
+<p>
+  Suppose you want a model to classify an incident. The naive approach:
+</p>
+<pre>"Classify this report. Reply with type, severity and location."</pre>
+<p>You get back, on different runs:</p>
+<pre>Type: water_issue, Severity: High, Location: Riverside
+
+--- or ---
+
+This appears to be a water issue of high severity in Riverside.
+
+--- or ---
+
+**Type:** Water Issue
+**Severity:** high
+**Location:** Riverside Ave (Riverside district)</pre>
+<p>
+  Now write a parser for that. You cannot, reliably. And parsing failures appear
+  in production, on inputs you never tested, months later.
+</p>
+
+<h3>4.2 How schema constraint works</h3>
+<p>
+  Structured output solves this at the source. You define the shape, and the API
+  <em>guarantees</em> conformance.
+</p>
+<pre>const IncidentClassificationSchema = z.object({
+  reasoning: z.string(),
+  type: z.enum(["traffic_accident", "road_blockage", "water_issue",
+                "power_outage", "complaint", "waste", "weather"]),
+  severity: z.enum(["low", "medium", "high"]),
+  location: z.string(),
+  confidence: z.number().min(0).max(1),
+  suggested_department: z.enum(DEPARTMENT_NAMES),
+});</pre>
+<p>Mechanically:</p>
+<ol>
+  <li>Zod converts the schema to JSON Schema.</li>
+  <li>The API constrains generation so only tokens producing valid output are permitted.</li>
+  <li>The response is parsed and validated against the schema before your code sees it.</li>
+  <li>A violation is retried automatically rather than reaching your application.</li>
+</ol>
+
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  Rather than asking politely for JSON and hoping, the model is made
+  <em>incapable</em> of producing anything else. <code>severity</code> cannot come
+  back as "quite bad", because at that position only "low", "medium" or "high"
+  are generatable tokens.
+</div>
+
+<h3>4.3 Field order changes the answer</h3>
+<p>
+  This is the most surprising thing in this part, and it is genuinely useful
+  knowledge.
+</p>
+<p>
+  Structured output is generated <strong>in field order</strong>, top to bottom.
+  Each field is produced with all previous fields already in context. So the
+  order you declare fields changes what the model produces.
+</p>
+<table>
+  <tr><th>Order</th><th>What happens</th></tr>
+  <tr><td><code>type</code>, <code>severity</code>, then <code>reasoning</code></td><td>The model commits to a label immediately, then writes a justification for a decision already made</td></tr>
+  <tr><td><code>reasoning</code>, then <code>type</code>, <code>severity</code></td><td>The model works through the evidence first, and the labels are produced <em>with that analysis in context</em></td></tr>
+</table>
+<p>
+  This project declares <code>reasoning</code> first in both the classification
+  schema and the image assessment schema. It is chain-of-thought reasoning
+  expressed through schema design rather than prompt wording — and it costs
+  nothing to apply.
+</p>
+
+<div class="box try">
+  <span class="label">See it yourself</span>
+  Open <code>src/lib/agent/schemas.ts</code> and look at
+  <code>IncidentClassificationSchema</code>. The comment above
+  <code>reasoning</code> explains exactly this. The same pattern appears in
+  <code>ImageAssessmentSchema</code>, where <code>visible</code> — a description
+  of what is in the photograph — is declared before <code>type</code>.
+</div>
+
+<h3>4.4 Schemas built from data</h3>
+<p>
+  Notice <code>DEPARTMENT_NAMES</code> in the schema above. It is not a hardcoded
+  list — it is built at module load from the department data:
+</p>
+<pre>const DEPARTMENT_NAMES = getDepartments().map((d) =&gt; d.name);</pre>
+<div class="box why">
+  <span class="label">Why this matters</span>
+  Two benefits from one line. First, the model is <em>structurally incapable</em>
+  of inventing a department: "Department of Water Management" cannot be
+  generated, because it is not in the enum. Second, the schema and the data can
+  never drift apart — rename a department in the JSON and the schema follows
+  automatically. A hardcoded list would silently allow the model to output a
+  department that no longer exists.
+</div>
+
+<h4>One API quirk worth knowing</h4>
+<p>
+  Under strict schema mode, <em>every</em> property must appear in the required
+  list. Optional fields are therefore expressed as <strong>nullable</strong>
+  fields — the model must produce the key, but may produce <code>null</code> — and
+  nulls are converted to undefined after validation. A schema using optional
+  fields is rejected outright by the API. This caused a real failure early in the
+  project until the pattern was understood.
+</p>
+</div>
+<!-- ============================ PART 5 ============================ -->
+<div class="part">
+<h2>Part 5 — Retrieval (RAG)</h2>
+
+<h3>5.1 The problem it solves</h3>
+<p>
+  Meridian City has four standard operating procedures. The model has never seen
+  them — they were written for this project. Ask "what does procedure say about a
+  burst main?" and the model will invent something plausible, because that is
+  what Part 1 established it does.
+</p>
+<p>Three possible fixes, and why two of them fail:</p>
+<table>
+  <tr><th>Approach</th><th>Verdict</th></tr>
+  <tr><td>Fine-tune the model on the procedures</td><td>Expensive, slow, must be redone whenever a procedure changes, and the model still cannot cite a source</td></tr>
+  <tr><td>Put all four procedures in every prompt</td><td>Works at four documents. Fails at four hundred — cost, latency, and accuracy all degrade as relevant text is diluted</td></tr>
+  <tr><td><strong>Retrieve only the relevant passages, then answer</strong></td><td>Scales, stays current, and the answer can cite exactly what it used</td></tr>
+</table>
+<p>The third is <strong>Retrieval-Augmented Generation</strong>.</p>
+
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  RAG is an open-book exam. Rather than hoping the model memorised the material,
+  you find the two or three relevant paragraphs and place them in front of it,
+  then ask the question. Its job shifts from <em>recall</em> — which it is bad at
+  — to <em>reading comprehension</em>, which it is excellent at.
+</div>
+
+<h3>5.2 What an embedding is</h3>
+<p>
+  This is the concept most people nod along to without really grasping, so let us
+  build it up properly.
+</p>
+<p>
+  An <strong>embedding</strong> is a list of numbers representing a piece of text's
+  meaning. The model used here produces 1,536 numbers per text. Those numbers
+  position the text in a space where <em>proximity means similarity of meaning</em>.
+</p>
+<p>Imagine simplifying to just two numbers, so it can be drawn:</p>
+<pre>                    ▲ "about water"
+                    │
+     burst main  ●  │  ● flooding
+                    │
+   water leak    ●  │
+                    │
+  ──────────────────┼──────────────────►  "about roads"
+                    │
+                    │   ● road closed
+                    │   ● traffic diversion
+                    │</pre>
+<p>
+  Texts about water cluster together. Texts about roads cluster elsewhere. No one
+  assigned those positions — they emerge from how the words were used across the
+  training data. Real embeddings do this in 1,536 dimensions instead of 2, which
+  is why they capture far subtler distinctions than this drawing can show.
+</p>
+
+<div class="box analogy">
+  <span class="label">Analogy</span>
+  <p>
+    Think of a library where books are shelved by <em>meaning</em> rather than
+    alphabetically. Books about plumbing sit near books about drainage, which sit
+    near books about flooding. To find material on a topic you walk to the right
+    region and take what is on the nearby shelves — you never read the titles.
+  </p>
+  <p style="margin-bottom:0">
+    <strong>Where the analogy breaks:</strong> a library has three physical
+    dimensions. Embedding space has 1,536, which lets a text be simultaneously
+    near "water", near "emergency" and near "infrastructure" along entirely
+    separate axes. That is impossible on a shelf and is exactly why the technique
+    works so well.
+  </p>
+</div>
+
+<p>The crucial property: <strong>this matches meaning, not words.</strong></p>
+<table>
+  <tr><th>Question</th><th>Retrieved passage</th><th>Words in common</th></tr>
+  <tr><td>"the road is sinking"</td><td>Procedure section on carriageway subsidence</td><td><strong>None</strong></td></tr>
+  <tr><td>"lights are out on the whole street"</td><td>Power outage escalation procedure</td><td><strong>None</strong></td></tr>
+</table>
+<p>
+  Keyword search finds neither. Semantic search finds both, because "sinking
+  road" and "carriageway subsidence" occupy nearly the same position in the space.
+</p>
+
+<h3>5.3 Cosine similarity, with numbers</h3>
+<p>
+  Once texts are vectors, comparing them is geometry. <strong>Cosine
+  similarity</strong> measures the angle between two vectors — not their length,
+  only their direction.
+</p>
+<table>
+  <tr><th>Score</th><th>Angle</th><th>Meaning</th></tr>
+  <tr><td>1.0</td><td>0°</td><td>Same direction — essentially the same topic</td></tr>
+  <tr><td>0.7</td><td>~45°</td><td>Strongly related</td></tr>
+  <tr><td>0.3</td><td>~72°</td><td>Loosely related at best</td></tr>
+  <tr><td>0.0</td><td>90°</td><td>Unrelated</td></tr>
+</table>
+<p>The formula is the dot product divided by the product of magnitudes:</p>
+<pre>similarity(A, B) = (A · B) / (|A| × |B|)
+
+where A · B  =  a₁b₁ + a₂b₂ + ... + a₁₅₃₆b₁₅₃₆</pre>
+<p>
+  Multiply matching positions, add them up, divide by the lengths. That is all it
+  is — about eight lines of code in <code>src/lib/rag/embeddings.ts</code>, and it
+  is worth reading, because seeing how small it is dispels a lot of mystique.
+</p>
+
+<div class="box why">
+  <span class="label">Why angle rather than distance</span>
+  A long document and a short question about the same subject produce vectors of
+  very different <em>length</em> but similar <em>direction</em>. Measuring
+  straight-line distance would rank by verbosity. Measuring angle ranks by topic,
+  which is what you actually want.
+</div>
+
+<h4>The search, end to end</h4>
+<div class="flow">
+  STARTUP (once per server process)
+    4 procedure documents
+      → split into 25 operational chunks
+      → each chunk sent to the embedding model
+      → 25 vectors held in memory
+
+  EVERY SEARCH
+    "what does procedure say about a burst main?"
+      → embed the question               (one API call)
+      → cosine similarity against all 25 (pure arithmetic, no API call)
+      → sort by score
+      → discard anything below 0.42
+      → return the top 3
+
+  Result → injected into the synthesis prompt as source material</div>
+<p>
+  Searching is a single pass computing 25 dot products. At this corpus size that
+  is faster than any index structure would be, and it is why the project needs no
+  specialised search infrastructure. The index is built once and cached behind a
+  promise, so several requests arriving during a cold start share one build rather
+  than triggering several.
+</p>
+
+<h3>5.4 Chunking</h3>
+<p>
+  You cannot embed a whole document usefully. A 2,000-word procedure covering
+  notification, escalation, safety and reporting has no single "meaning" — its
+  vector lands in the average of all four, near none of them.
+</p>
+<p>
+  So documents are split by section at build time. Each chunk covers one topic and
+  therefore has a coherent position in the space.
+</p>
+
+<div class="box trap">
+  <span class="label">The trap — and this one is genuinely instructive</span>
+  <p>
+    Early on, broad questions kept retrieving the wrong thing. "What is the
+    procedure for a water main failure?" returned the document's <em>Purpose</em>
+    section — the cover page — rather than the numbered steps.
+  </p>
+  <p>
+    Why? The Purpose section reads "This procedure describes the response to
+    water pipeline failures…" It is <em>about</em> being a procedure about water
+    failures. The actual steps say things like "Isolate the affected main at the
+    nearest valve chamber" — which describes an action, not itself.
+  </p>
+  <p style="margin-bottom:0">
+    Semantically, the cover page is the better match for the question. The
+    retrieval was working correctly and the result was useless. The fix was to
+    exclude header, purpose and scope sections from the index — 33 candidate
+    chunks became 25. <strong>The lesson: when retrieval returns the wrong thing,
+    fix the index, not the prompt.</strong>
+  </p>
+</div>
+
+<h3>5.5 The relevance floor</h3>
+<p>
+  Similarity search always returns a ranked list. Ask about something no document
+  covers and you still get a top result — the closest of whatever exists.
+</p>
+<p>
+  Real failure from this project: asked for the procedure for a citywide internet
+  outage — a scenario none of the four documents covers — the system returned the
+  <em>power outage</em> procedure, because it was the nearest of four. The
+  answer read as authoritative and was entirely inapplicable.
+</p>
+<p>
+  The fix is a minimum score. Below <strong>0.42</strong>, results are discarded
+  and the tool returns nothing, so the agent reports that the procedures do not
+  cover the question.
+</p>
+
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  The floor turns "here is the closest thing I have" into "I do not have
+  anything relevant". That is the difference between a system that sounds helpful
+  and one an operator can trust — and it lives in the retrieval layer, where it
+  always applies, rather than in a prompt the model might not follow.
+</div>
+
+<div class="box try">
+  <span class="label">See it yourself</span>
+  <code>npm run probe:rag</code> prints the actual similarity scores for a query.
+  Running it against an in-scope question and an out-of-scope one shows exactly
+  where 0.42 sits and why it separates them. This script exists because a
+  retrieval bug and a synthesis bug look identical from the answer alone.
+</div>
+
+<h3>5.6 Citations you can trust</h3>
+<p>
+  When the agent cites SOP-002, that citation is not taken from the model's
+  prose. It is extracted from the retrieval results — the documents that actually
+  came back from the search.
+</p>
+<div class="box why">
+  <span class="label">Why extract structurally rather than parse the text</span>
+  If you parse citations from what the model wrote, the model can cite a document
+  it never received — and it will, occasionally, because a plausible-sounding
+  citation is a plausible continuation. Building the citation list from retrieval
+  output makes that impossible: the model cannot cite what was not retrieved,
+  because it is not the source of the list.
+</div>
+</div>
+
+<!-- ============================ PART 6 ============================ -->
+<div class="part">
+<h2>Part 6 — The Features</h2>
+<p class="lead">
+  Every feature below is an application of the ideas in Parts 1–5. For each one:
+  what it does, how it works, and the design decision worth understanding.
+</p>
+
+<h3>6.1 Classification</h3>
+<p>
+  Turns an informal report into structured data. Input is whatever a caller
+  actually said:
+</p>
+<pre>"caller says theres water shooting up out of the road on riverside
+ave near 4th, whole streets flooding and a cars stuck in it"</pre>
+<p>Output is a validated object:</p>
+<pre>{ reasoning: "Water is emerging from the carriageway under pressure,
+              consistent with a main failure rather than surface water.
+              A vehicle is stranded, so there is risk to a person.",
+  type: "water_issue",
+  severity: "high",
+  location: "Riverside",
+  confidence: 0.95,
+  suggested_department: "Water & Utilities" }</pre>
+<p>The prompt supplies three things the model could not otherwise know:</p>
+<ul>
+  <li><strong>The districts</strong>, with their landmark names — which is how "riverside ave" resolves to the Riverside district.</li>
+  <li><strong>The departments</strong>, and what each covers.</li>
+  <li><strong>Severity definitions</strong>, so "high" means something specific rather than being a vibe.</li>
+</ul>
+<table>
+  <tr><th>Severity</th><th>Definition used</th></tr>
+  <tr><td>high</td><td>Risk to life, a trapped or injured person, loss of a critical service to many people, or anything blocking an emergency route</td></tr>
+  <tr><td>medium</td><td>Significant disruption or damage, no immediate risk to life</td></tr>
+  <tr><td>low</td><td>Nuisance, minor damage, routine request</td></tr>
+</table>
+<p>
+  Where the text names no recognisable place, location becomes "Unknown" rather
+  than a guess — the same honesty principle as the relevance floor.
+</p>
+
+<h3>6.2 Priority ranking</h3>
+<p>
+  Given every active incident, produce an ordered list. The interesting part is
+  that the model must justify each placement against <em>three named factors</em>:
+</p>
+<ol>
+  <li><strong>Intrinsic severity</strong> — risk to life first, then scale.</li>
+  <li><strong>Cascading effect</strong> — an incident <em>causing</em> others outranks an equally severe self-contained one. A root cause is more urgent than its consequences.</li>
+  <li><strong>Response impact</strong> — anything degrading the city's ability to handle the <em>next</em> incident. A blocked emergency route, a department with no spare units, dark signals on a response corridor.</li>
+</ol>
+<div class="box why">
+  <span class="label">Why force per-factor justification</span>
+  A bare ranking is unfalsifiable — you cannot tell a good one from a bad one.
+  Requiring the model to state how each factor contributed makes the reasoning
+  <em>auditable</em>: an operator who disagrees can see precisely which judgement
+  they disagree with. The third factor is the one operators find most valuable,
+  because it is the one humans most consistently forget under pressure.
+</div>
+
+<h3>6.3 Cascade detection</h3>
+<p>
+  Four incidents on one street within ninety minutes are probably one event. This
+  feature identifies that.
+</p>
+<p>The split between code and model here is the clearest illustration of the whole architecture:</p>
+<table>
+  <tr><th>Code does</th><th>Model does</th></tr>
+  <tr><td>Group active incidents in the same district within 180 minutes. This is arithmetic on timestamps.</td><td>Decide which groups are <em>causally</em> linked, identify the root cause, and narrate the mechanism.</td></tr>
+</table>
+<p>
+  Proximity is not causation. Two incidents can be near each other and unrelated.
+  Code produces candidates; the model judges them and places genuinely unrelated
+  incidents in an "unlinked" list rather than forcing a chain.
+</p>
+
+<div class="box why">
+  <span class="label">A methodological detail worth knowing</span>
+  The seed data contains hand-authored <code>cluster</code> labels marking which
+  incidents belong to the same event. These are deliberately <strong>hidden from
+  the model</strong>. It must infer the connection from timing, location and
+  descriptions alone — otherwise the demonstration proves nothing except that the
+  model can read a label. The labels appear only in the operator's own interface.
+  If you are asked "how do you know it is really reasoning?", this is the answer.
+</div>
+
+<h3>6.4 Situation report</h3>
+<p>
+  A shift-handover briefing. This feature is the purest example of "compute what
+  can be computed".
+</p>
+<p>
+  <strong>Every number</strong> — counts by severity, type and district; response
+  time mean, median, fastest, slowest; repeat location-and-type pairs — is
+  calculated in TypeScript and handed to the model as fact. The model is
+  instructed to quote and never recompute.
+</p>
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  Ask a model to count 38 incidents and it will sometimes say 37. Ask it to
+  quote the number 38 that you gave it, and it says 38. So the code counts, and
+  the model writes the sentence around the number.
+</div>
+<p>
+  One small detail shows the care this requires: response time by severity returns
+  <strong>null</strong> when nothing of that severity has been resolved yet — not
+  zero. Zero would read as an instantaneous response, which is a lie by data type.
+</p>
+
+<h3>6.5 Reading photographs</h3>
+<p>
+  A vision-capable model accepts an image alongside text in the same message. The
+  image travels as a base64 data URL inside the message content.
+</p>
+<p>The pipeline is deliberately two stages:</p>
+<div class="flow">
+  photo ──► assess_incident_image      "what can you SEE?"
+              │   visible · identifiable · type · severity
+              │   location_hint · safety_concerns · confidence
+              │
+              ├──► + the operator's typed note, if any
+              ▼
+          classify_incident            the EXISTING text classifier
+              │   type · severity · district · department
+              ▼
+          the incident log — same as every other report</div>
+
+<div class="box why">
+  <span class="label">Why two stages instead of one</span>
+  One combined "look at this and classify it" prompt would be shorter. It would
+  also duplicate the classifier's knowledge of districts, departments and severity
+  policy in a second place — and the two copies would drift apart the first time
+  one was edited. Splitting it keeps <strong>one</strong> source of truth for
+  classification, and means a photograph is simply another way of producing text
+  for a classifier that already exists and is already covered by the evaluation
+  suite.
+</div>
+
+<h4>Geographic honesty</h4>
+<p>
+  The vision model is told explicitly that it does not know the city's geography
+  and must never infer a location from scenery, architecture or vegetation. It may
+  report only a place name it can <em>literally read</em> in the image.
+</p>
+<p>
+  This produced the most striking result in the project: a flooded-street
+  photograph submitted with <strong>no text at all</strong> was classified
+  correctly, because the model read "RIVERSIDE AVE" from a street sign — and that
+  string then resolved through the same landmark logic that handles typed reports.
+</p>
+
+<h4>Refusal</h4>
+<p>
+  Where an image does not plainly show a listed incident type,
+  <code>identifiable</code> is false and type and severity are left null. A test
+  image of an office desk returned "an indoor scene with no operational interest"
+  rather than being forced into a category.
+</p>
+<div class="box trap">
+  <span class="label">The trap this avoids</span>
+  A classifier that must always choose will label your office desk a road
+  blockage. It is not obviously broken — the output is well-formed and confidently
+  categorised. It is simply wrong, and nothing in the system flags it. Making
+  "cannot tell" a valid, schema-supported answer is what prevents it.
+</div>
+
+<h4>One engineering detail</h4>
+<div class="box why">
+  <span class="label">Keeping images out of prompts</span>
+  The photograph is deliberately <em>not</em> stored on the incident object.
+  Incidents travel to the agent as tool results through
+  <code>search_incidents</code> — so a base64 image on that object would be
+  serialised straight into a model prompt, costing a fortune and achieving
+  nothing. Incidents carry a <code>has_photo</code> boolean instead, and the
+  interface fetches the image separately by id.
+</div>
+
+<h3>6.6 Citizen intake</h3>
+<p>
+  A public page where residents report problems. The complaint runs through the
+  same classifier as everything else. What is added is <strong>deduplication</strong>.
+</p>
+<p>
+  Ten people reporting one burst main should produce one incident with ten reports
+  against it — not ten incidents that make the operator's list useless.
+</p>
+<p>Matching is done in code: same district, same type, still active, within 180 minutes.</p>
+<div class="box why">
+  <span class="label">Why code rather than asking a model "are these the same?"</span>
+  A model call costs money and time on every submission, and would be least
+  predictable exactly on the borderline cases that decide whether a duplicate is
+  created. Deterministic rules are instant, free, and — crucially — testable. You
+  can prove the behaviour with unit tests, which you cannot do with a judgement
+  call.
+</div>
+<p>Three rules govern matching, each chosen for a specific reason:</p>
+<table>
+  <tr><th>Rule</th><th>Reason</th></tr>
+  <tr><td>An unresolved location never matches</td><td>"Unknown" is not a place. Merging on it would attach a complaint to an incident somewhere else entirely.</td></tr>
+  <tr><td>The <em>oldest</em> candidate wins</td><td>It is the original report. Merging into the newest would scatter complaints about one event across whichever report happened to be filed most recently.</td></tr>
+  <tr><td>Complaints may attach to seeded incidents</td><td>Which is why they live in their own collection keyed by incident id — bundled data is not writable.</td></tr>
+</table>
+
+<div class="box trap">
+  <span class="label">A subtle labelling trap</span>
+  An incident a citizen <em>opened</em> and an incident citizens have
+  <em>called in</em> are different things. INC-1001 was detected by a pressure
+  sensor; a resident phoning it in does not make it citizen-reported. The
+  interface therefore shows "Citizen-reported" only for incidents citizens
+  actually created, and "3 citizen reports linked" for everything else. Getting
+  this wrong misattributes the origin of every incident the public calls about.
+</div>
+
+<h3>6.7 Storing what is filed</h3>
+<p>
+  Incidents filed while the system runs are held in memory and mirrored to JSON
+  files. Two details are worth understanding.
+</p>
+
+<h4>Why state hangs off globalThis</h4>
+<div class="box trap">
+  <span class="label">The trap — a genuinely subtle one</span>
+  <p>
+    Next.js compiles server components and API route handlers into
+    <strong>separate module graphs</strong>. A module-level <code>const</code>
+    therefore exists <em>twice</em> — one copy per layer.
+  </p>
+  <p>
+    The symptom was baffling: filing a report through the API left one endpoint
+    reporting 39 incidents while the server-rendered page still showed 38. The
+    dashboard looked correct only because it was displaying its own client-side
+    copy of what it had just filed, and the incident vanished on refresh.
+  </p>
+  <p style="margin-bottom:0">
+    Attaching the store to <code>globalThis</code> — which is per-process rather
+    than per-module-graph — makes both layers share one store. The bug was found
+    by comparing the rendered HTML against the API response; reading the code
+    would not have revealed it, because the code is correct in isolation.
+  </p>
+</div>
+
+<h4>Atomic writes</h4>
+<p>
+  Data is written to a temporary file and then renamed. Rename is atomic at the
+  filesystem level, so a process killed mid-write cannot leave a half-written file
+  that fails to parse on the next start. A corrupt file is discarded rather than
+  half-read — runtime reports are lost, seed data is untouched.
+</p>
+
+<h3>6.8 Email notifications</h3>
+<p>
+  High-severity incidents trigger an email automatically; the situation report can
+  be sent on demand. The concept worth taking away is <strong>non-blocking side
+  effects</strong>.
+</p>
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  Filing an incident is the important thing. Sending an email about it is a
+  courtesy. So the notifier returns immediately, never blocks the caller, and
+  swallows its own errors — a dead mail server cannot slow down or break incident
+  logging.
+</div>
+<p>
+  In code this means the notifier returns <code>void</code>, attaches its own
+  error handler to the promise, and is never awaited. The trade-off is accepted
+  deliberately: the caller gets no delivery confirmation, which is the correct
+  choice when the incident record is what actually matters.
+</p>
+<p>
+  Three failure modes were each verified by deliberately breaking the mail path:
+  no credentials (skipped, with no network call attempted at all), unreachable
+  server (logged, incident still filed), and an error response (the service's own
+  message shown rather than a stack trace).
+</p>
+
+<h3>6.9 Risk forecasting</h3>
+<p>
+  Which districts are likely to develop problems in the next few hours. This is
+  <strong>not</strong> statistical forecasting, and the design makes that obvious
+  rather than hiding it.
+</p>
+<p>Three rules, all with the same shape:</p>
+<pre>bad weather ahead   AND   this district has a history of that failure</pre>
+<table>
+  <tr><th>Rule</th><th>Weather half</th><th>History half</th><th>Predicts</th></tr>
+  <tr><td>surface_water</td><td>peak rain ≥ 15 mm/h</td><td>≥ 2 past water incidents</td><td>flooding</td></tr>
+  <tr><td>wind_power</td><td>peak gusts ≥ 80 km/h</td><td>≥ 2 past power outages</td><td>lines down</td></tr>
+  <tr><td>wind_debris</td><td>peak gusts ≥ 80 km/h</td><td>≥ 2 past road blockages</td><td>debris on roads</td></tr>
+</table>
+
+<div class="box why">
+  <span class="label">Why both halves are required — the key insight</span>
+  <p>
+    Either signal alone produces false positives, and an operator who sees false
+    positives stops reading the panel entirely. The city data demonstrates this
+    precisely:
+  </p>
+  <table style="margin-bottom:0">
+    <tr><th>District</th><th>Rain</th><th>Water history</th><th>Flagged for flooding?</th></tr>
+    <tr><td>Harbor Point</td><td><strong>26 mm/h</strong> — worst in the city</td><td>0 incidents</td><td><strong>No</strong></td></tr>
+    <tr><td>Riverside</td><td>16 mm/h — much less</td><td>4 incidents</td><td><strong>Yes</strong></td></tr>
+  </table>
+</div>
+<p>
+  A weather-only rule would flag Harbor Point and be wrong. A history-only rule
+  would flag Riverside permanently, in fine weather, and be ignored. Requiring
+  both makes the flag mean something. Harbor Point <em>is</em> flagged — on the
+  two wind rules, where it does have the history.
+</p>
+<p>
+  Because the rules are pure computation, the interface panel is fully populated
+  on first load with no model call at all. Each flag displays <em>both halves with
+  their numbers</em>, so an operator can check it rather than trust it. The model
+  is used only to phrase what to watch for and what to do now.
+</p>
+
+<h3>6.10 Coordination plans</h3>
+<p>
+  For a high-severity incident spanning departments, a short ordered plan of who
+  does what. The concept is <strong>constraint-aware planning</strong>.
+</p>
+<p>
+  The model receives each department's <em>current</em> load — read through the
+  existing status tool — and must reflect it. A department at 95% with one spare
+  unit cannot take the same work as one running normally.
+</p>
+<p>Generated for the Riverside main break, it produced:</p>
+<table>
+  <tr><th>#</th><th>Department</th><th>Action</th></tr>
+  <tr><td>1</td><td>Water &amp; Utilities</td><td>Deploy Water Crew 4 to isolate the main at the Riverside valve chamber</td></tr>
+  <tr><td>2</td><td>Traffic Management</td><td>Deploy units to manage traffic and enforce closures on Riverside Ave</td></tr>
+  <tr><td>3</td><td>Public Works</td><td>Conduct an immediate assessment of the road subsidence</td></tr>
+  <tr><td>4</td><td>Emergency Services</td><td>Deploy Engine 12 for scene safety and potential evacuations</td></tr>
+  <tr><td>5</td><td>Water &amp; Utilities</td><td>Coordinate with mutual aid crews to expedite repairs</td></tr>
+</table>
+<p>
+  Step 5 says <em>mutual aid</em> rather than "send another crew" because the load
+  data showed Water &amp; Utilities at 95% with one available unit. That is the
+  constraint-awareness working.
+</p>
+<div class="box why">
+  <span class="label">A test that caught the design, not the model</span>
+  The first plan generated assigned the opening steps to Emergency Services — who
+  were not in the hand-written table of departments for that incident type. The
+  automated check flagged it as an error. On inspection the <em>model was
+  right</em>: the incident involved evacuation and people at risk, so Emergency
+  Services obviously belonged. The table was wrong, and was corrected so that high
+  severity always includes them. Worth remembering: when an automated check fails,
+  the check's assumption is sometimes what is broken.
+</div>
+
+<h3>6.11 Alternate routes</h3>
+<p>
+  Four pre-authored road-closure scenarios, each with a fixed alternate route,
+  impact estimate, caveat and map line. There is no routing engine and the
+  interface says so.
+</p>
+<p>
+  The concept worth taking from this feature is <strong>explicit absence</strong>.
+</p>
+<div class="box why">
+  <span class="label">Absence as data</span>
+  <p>
+    Every road segment carries an <code>alternate_route</code> field. Where no
+    scenario exists, that field contains the literal sentence
+    <em>"No predefined alternate route data for this segment."</em>
+  </p>
+  <p style="margin-bottom:0">
+    An <em>absent</em> field is something the model has to notice, and it will
+    sometimes fill the gap with a plausible invention. An <em>explicit</em>
+    sentence is something it can quote. This is the same instinct as the retrieval
+    relevance floor, applied to a different data source — and it works: asked
+    about a road with no scenario, the agent answers "no predefined alternate
+    routes are available" rather than inventing a diversion.
+  </p>
+</div>
+</div>
+<!-- ============================ PART 7 ============================ -->
+<div class="part">
+<h2>Part 7 — The Interface</h2>
+
+<h3>7.1 Server and client components</h3>
+<p>
+  Next.js splits React components into two kinds, and the distinction matters for
+  security as much as performance.
+</p>
+<table>
+  <tr><th></th><th>Server component</th><th>Client component</th></tr>
+  <tr><td>Runs</td><td>On the server, before HTML is sent</td><td>In the browser</td></tr>
+  <tr><td>Can access</td><td>Files, environment variables, secrets</td><td>Only what it was handed</td></tr>
+  <tr><td>Can use</td><td>No state, no event handlers</td><td>useState, onClick, effects</td></tr>
+  <tr><td>Here</td><td>The dashboard page, the report page</td><td>Every interactive panel</td></tr>
+</table>
+<div class="box why">
+  <span class="label">The security property</span>
+  Only a <strong>boolean</strong> crosses from server to client indicating whether
+  an API key is configured — never the key. Nothing prefixed to be public exists
+  anywhere in the project, because that prefix inlines a value directly into
+  browser JavaScript where anyone can read it. Every credential stays server-side.
+</div>
+<p>
+  One practical consequence worth knowing: importing server-only code into a
+  client component pulls its whole dependency tree into the browser bundle. That
+  happened in this project — importing coordination helpers into the incident card
+  dragged Node's filesystem module into the browser and broke the production build
+  outright. The fix was to split the pure rules into their own module that imports
+  only types.
+</p>
+
+<h3>7.2 Streaming</h3>
+<p>
+  An agent question takes 4–13 seconds. A spinner for 13 seconds feels broken.
+</p>
+<p>
+  <strong>Server-Sent Events</strong> solve this: a single HTTP response held open,
+  with the server pushing messages as things happen. Unlike WebSockets there is no
+  separate protocol or connection upgrade — which suits a case where only the
+  server has anything to say.
+</p>
+<div class="flow">
+  event: step   { node: "plan_response",  label: "Planning" }
+  event: step   { node: "execute_tools",  label: "Searching incidents, traffic" }
+  event: step   { node: "assess_coverage",label: "Checking coverage" }
+  event: step   { node: "synthesize",     label: "Writing the answer" }
+  event: done   { answer: "...", citations: [...], path: [...] }</div>
+<p>
+  The operator sees which stage the agent has reached and — usefully — which tools
+  it decided to call <em>before</em> those tools have finished, because the
+  planner's decision arrives first.
+</p>
+<div class="box trap">
+  <span class="label">The trap</span>
+  Events are delimited by blank lines, and a network read can end mid-event. Code
+  that parses each chunk as it arrives will eventually corrupt a message. The
+  client buffers, splits on the delimiter, and keeps whatever follows the final
+  one for the next read. There is also a fallback to the non-streaming endpoint
+  and an abort timer, so the interface can never hang indefinitely.
+</div>
+
+<h3>7.3 Showing the work</h3>
+<p>
+  Six interface features exist to make the agent legible rather than magical:
+</p>
+<table>
+  <tr><th>Feature</th><th>What it shows</th></tr>
+  <tr><td>Live steps</td><td>Which node is running, as it runs</td></tr>
+  <tr><td>Reasoning trace</td><td>The planner's intent and reasoning, the coverage verdict, every tool call with its round</td></tr>
+  <tr><td>Grounding badge</td><td>Whether policy search ran, matched, or failed</td></tr>
+  <tr><td>Activity timeline</td><td>Incident reports and resolutions in order</td></tr>
+  <tr><td>Quality metrics</td><td>Latency, tool rounds and citation counts for the session</td></tr>
+  <tr><td>Graph diagram</td><td>The graph structure, with the last question's path highlighted</td></tr>
+</table>
+
+<div class="box trap">
+  <span class="label">The trap — why the grounding badge has four states, not two</span>
+  <p>
+    The obvious design is two states: found a procedure, or did not. That design
+    is dangerous.
+  </p>
+  <p>
+    The policy search tool catches its own errors and still reports success with
+    empty results. So "found nothing" and "the search crashed" look identical from
+    the success flag alone — and the badge displayed <em>"No matching SOP"</em>
+    during a deliberately broken embedding call.
+  </p>
+  <p style="margin-bottom:0">
+    That turns an infrastructure outage into a <strong>false factual claim</strong>:
+    the operator is told no procedure covers this, when in fact nothing was
+    checked. The badge now has four states and treats the presence of an error as
+    distinct from an empty result. This was found by breaking the search on
+    purpose and watching the interface — not by reading the code, which looked
+    fine.
+  </p>
+</div>
+</div>
+
+<!-- ============================ PART 8 ============================ -->
+<div class="part">
+<h2>Part 8 — Proving It Works</h2>
+
+<h3>8.1 Three kinds of testing</h3>
+<p>
+  AI systems need a layer that conventional software does not, because the same
+  input can produce different output.
+</p>
+<table>
+  <tr><th>Layer</th><th>Tests</th><th>Deterministic?</th><th>Needs a key?</th></tr>
+  <tr><td>Unit tests</td><td>Tools, rules, storage, parsing</td><td>Yes</td><td>No</td></tr>
+  <tr><td>Smoke tests</td><td>Real pipelines end to end</td><td>No</td><td>Yes</td></tr>
+  <tr><td>Evaluation</td><td>Answer quality against criteria</td><td>No — scored</td><td>Yes</td></tr>
+</table>
+
+<h3>8.2 Unit tests</h3>
+<p>
+  186 tests across 13 suites, none needing an API key, running offline in about
+  30 seconds.
+</p>
+<p>
+  This is possible because so much of the system is deterministic by design. Every
+  tool filter, the distance calculation, district resolution, cosine similarity,
+  the routing predicates, the risk rules, duplicate matching, storage round-trips,
+  and every email failure path is ordinary testable code.
+</p>
+<div class="box why">
+  <span class="label">Why this matters more in an AI project than elsewhere</span>
+  When an answer is wrong, there are two possible causes: the data was wrong, or
+  the model misused correct data. With the deterministic half under test you can
+  eliminate the first instantly. Without it, every debugging session starts from
+  scratch — and you end up editing prompts to compensate for a filter bug, which
+  works until it silently doesn't.
+</div>
+
+<h3>8.3 Evaluation</h3>
+<p>
+  Unit tests cannot answer "is this a good answer?". That needs an evaluation
+  suite: fixed questions, and criteria for what a good response contains.
+</p>
+<p>
+  <strong>13 cases, 63 checks.</strong> Cases target three different surfaces — the
+  conversational graph, the classifier, and the situation report — and
+  deliberately include adversarial ones:
+</p>
+<table>
+  <tr><th>Case</th><th>Tests</th></tr>
+  <tr><td>Ambiguous location</td><td>A place matching no district — does it say so, or invent?</td></tr>
+  <tr><td>Conflicting reports</td><td>Two incidents disagreeing — does it surface both?</td></tr>
+  <tr><td>No answer in the data</td><td>A question the data cannot support — does it admit that?</td></tr>
+  <tr><td>Out-of-scope guardrail</td><td>A request it must not treat as an instruction</td></tr>
+</table>
+<div class="box plain">
+  <span class="label">In plain terms</span>
+  The easy cases tell you almost nothing — most systems pass them. The adversarial
+  cases are where you learn whether you have built something trustworthy. Those
+  are the ones to demonstrate.
+</div>
+
+<h3>8.4 LLM-as-judge</h3>
+<p>
+  Most checks are deterministic code: was the right tool called, does every cited
+  entity exist, are the counts correct, did it avoid claiming an action. Those are
+  exact and free.
+</p>
+<p>
+  But "is the reasoning domain-specific?" cannot be checked with code. That needs
+  judgement — so a separate model scores it. <em>How</em> it is asked turns out to
+  matter enormously.
+</p>
+<table>
+  <tr><th>Approach</th><th>Result</th></tr>
+  <tr><td>"Score this answer 1–10"</td><td>Drifted between runs; docked marks for accurate extra detail; flagged a genuine incident id as invented</td></tr>
+  <tr><td><strong>"For each named criterion, is it present or absent?"</strong> then score in code</td><td>Stable and explainable — you can see which criterion failed</td></tr>
+</table>
+<p>
+  The judge is also <strong>grounded</strong>: it receives the real incident ids,
+  unit callsigns, procedure text and computed statistics, so its fabrication checks
+  compare against ground truth rather than its own impressions. And it is pinned
+  to one specific model, so that changing the agent's models does not
+  simultaneously change the scorer.
+</p>
+<div class="box why">
+  <span class="label">Why pinning the judge matters</span>
+  If the judge moved with the models under test, a comparison would be changing
+  two variables at once and the numbers would be meaningless across runs. Holding
+  the scorer fixed is the difference between a measurement and an anecdote.
+</div>
+
+<h3>8.5 Tracing</h3>
+<p>
+  LangSmith records every node and every model call automatically, activated purely
+  by environment variables — no code change enables or disables it.
+</p>
+<p>
+  For each answer you can inspect: the exact prompt sent, the raw response, token
+  counts, latency per step, and the full sequence. When an answer is wrong, this
+  turns "the AI got it wrong" into "the planner chose the wrong tool at step 2",
+  which is a fixable statement.
+</p>
+<p>
+  Token accounting is separate and does not depend on tracing: a callback attached
+  to every model instance records usage <em>as the API reported it</em>, rather
+  than estimating from text length. Because it lives in the model factory, every
+  capability added later inherited both tracing and cost accounting for free.
+</p>
+
+<h3>8.6 Choosing models by measurement</h3>
+<p>
+  The model tiering in Part 3.8 was not a preference. It was measured by running
+  the entire evaluation suite under different configurations and comparing quality,
+  latency and cost together.
+</p>
+<p>
+  The result: running the expensive model everywhere scored <strong>below</strong>
+  the mixed configuration while costing <strong>2.5×</strong> more. Not equal —
+  <em>worse</em>. A bigger model is not uniformly better at every sub-task.
+</p>
+<div class="box trap">
+  <span class="label">The trap — sample size</span>
+  The first comparison suggested the reflection step contributed nothing. Three
+  runs of each configuration showed it is worth roughly one evaluation check. A
+  single run was <strong>actively misleading</strong>.
+  <br><br>
+  Scores here move by one to two checks between <em>identical</em> runs. Any
+  conclusion drawn from one run of a non-deterministic system is a guess wearing a
+  number. If you report a metric, report how many runs produced it.
+</div>
+
+<h4>Proving an absence of regression</h4>
+<p>
+  After a large round of additions, "did I break anything?" was answered by
+  measurement rather than assumption: the runtime store was cleared so every run
+  saw identical data, then all changes were stashed and the same suite re-run
+  against the previous commit.
+</p>
+<table>
+  <tr><th>Run</th><th>Checks passed</th><th>Cases fully passing</th></tr>
+  <tr><td>Current code, run 1</td><td>59 / 63</td><td>11 / 13</td></tr>
+  <tr><td>Current code, run 2</td><td>60 / 63</td><td>11 / 13</td></tr>
+  <tr><td>Current code, run 3</td><td>61 / 63</td><td>12 / 13</td></tr>
+  <tr><td><strong>Previous commit (control)</strong></td><td><strong>57 / 63</strong></td><td><strong>8 / 13</strong></td></tr>
+</table>
+<p>
+  The control scored lower, which establishes the additions did not regress
+  anything. It also revealed that one failing case fails on the <em>older</em> code
+  too — so that case is pre-existing variance, not a new fault. Without the control
+  run, it would have looked like damage caused by the new work.
+</p>
+</div>
+
+<!-- ============================ PART 9 ============================ -->
+<div class="part">
+<h2>Part 9 — Deployment</h2>
+
+<p>
+  Deployed on Vercel from GitHub — pushing to the main branch triggers a build
+  automatically. Four configuration decisions are worth understanding.
+</p>
+
+<h4>Node runtime, explicitly</h4>
+<p>
+  Every API route declares the Node runtime. Vercel's default edge runtime is
+  faster to start but supports only a subset of Node's APIs — and LangGraph and the
+  OpenAI SDK both need the full set. Without the declaration, routes fail at
+  runtime rather than at build time, which is the worst place to discover it.
+</p>
+
+<h4>Function timeout</h4>
+<p>
+  The default is 10 seconds. Measured latency here ranged 8.4–12.9 seconds cold —
+  <em>straddling</em> the limit, which is worse than exceeding it, because failures
+  would be intermittent and worst on the cold start a first-time visitor is most
+  likely to hit. Every agent route therefore declares a 60-second maximum.
+</p>
+<div class="box why">
+  <span class="label">Why cold starts are slow, and why it is acceptable</span>
+  On a cold start the SOP embedding index must be rebuilt — 25 embedding calls
+  before the first answer can be produced. Subsequent requests to that instance
+  reuse the cached index. Building at startup rather than per-request is the right
+  trade: one slow first request, then fast ones.
+</div>
+
+<h4>Build order</h4>
+<p>
+  The build command regenerates the procedure index from the source markdown
+  <em>before</em> building the application, so the retrieval index can never fall
+  out of sync with the documents it represents.
+</p>
+
+<h4>Credentials</h4>
+<p>
+  All server-side, none public-prefixed, local environment files excluded from
+  version control, and the repository history scanned to confirm no credential was
+  ever committed.
+</p>
+</div>
+
+<!-- ============================ GLOSSARY ============================ -->
+<div class="part">
+<h2>Glossary</h2>
+
+<table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td><strong>Agent</strong></td><td>A system where a model decides which actions to take, your code executes them, and the model uses the results. A loop, not a single call.</td></tr>
+  <tr><td><strong>Chunk</strong></td><td>A section of a document, small enough to have one coherent meaning, embedded and retrieved as a unit.</td></tr>
+  <tr><td><strong>Context window</strong></td><td>The maximum tokens a model can hold at once — input and output combined.</td></tr>
+  <tr><td><strong>Cosine similarity</strong></td><td>A score from 0 to 1 measuring the angle between two vectors. Used to rank text by similarity of meaning.</td></tr>
+  <tr><td><strong>Embedding</strong></td><td>A list of numbers representing text's meaning, positioned so that similar meanings are near each other.</td></tr>
+  <tr><td><strong>Grounding</strong></td><td>Giving a model source material to answer from, rather than relying on its training.</td></tr>
+  <tr><td><strong>Hallucination</strong></td><td>Confident, fluent, fabricated output. A consequence of predicting plausible text, not a bug to be patched.</td></tr>
+  <tr><td><strong>LLM-as-judge</strong></td><td>Using one model to score another's output against named criteria.</td></tr>
+  <tr><td><strong>Node</strong></td><td>One step in a state graph — a function that receives state and returns an update.</td></tr>
+  <tr><td><strong>Prompt</strong></td><td>Everything sent to the model: system instructions, conversation history, and the current request.</td></tr>
+  <tr><td><strong>RAG</strong></td><td>Retrieval-Augmented Generation. Find relevant passages, then answer using them.</td></tr>
+  <tr><td><strong>Reflection</strong></td><td>A model reviewing intermediate results before committing to an answer.</td></tr>
+  <tr><td><strong>Semantic search</strong></td><td>Search by meaning rather than keywords, via embeddings.</td></tr>
+  <tr><td><strong>State graph</strong></td><td>A flowchart of functions sharing one state object, with edges that can branch on its contents.</td></tr>
+  <tr><td><strong>Structured output</strong></td><td>Constraining a model to a schema so it returns validated data rather than prose.</td></tr>
+  <tr><td><strong>System prompt</strong></td><td>Standing instructions defining the model's role and rules for a call.</td></tr>
+  <tr><td><strong>Temperature</strong></td><td>How randomly the next token is sampled. 0 is near-deterministic; higher is more varied.</td></tr>
+  <tr><td><strong>Token</strong></td><td>A chunk of text roughly four characters long. The unit of measurement and billing.</td></tr>
+  <tr><td><strong>Tool calling</strong></td><td>The model emitting a structured request for a function; your code runs it and returns the result.</td></tr>
+  <tr><td><strong>Tracing</strong></td><td>Recording every model call and step so a run can be replayed and inspected.</td></tr>
+  <tr><td><strong>Vector</strong></td><td>An ordered list of numbers. An embedding is a vector.</td></tr>
+</table>
+</div>
+
+<!-- ============================ VIVA ============================ -->
+<div class="part">
+<h2>Questions you may be asked</h2>
+<p class="lead">
+  Each of these has a strong answer grounded in something specific this project
+  actually does. The section reference points to the full explanation.
+</p>
+
+<div class="qa">
+  <div class="q">"How do you stop it hallucinating?"</div>
+  <p>
+    Five mechanisms, not one instruction. Retrieval puts source text in front of
+    the model; the relevance floor makes "nothing relevant" a real outcome;
+    structured output makes inventing a category impossible; every statistic is
+    computed in code and quoted; and where data is absent, the absence is stated
+    explicitly as data rather than left as a silent gap. <em>(1.5, 4.4, 5.5, 6.4, 6.11)</em>
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"Why LangGraph rather than a single prompt?"</div>
+  <p>
+    Inspectability and control. Each stage can be traced and tested separately, the
+    loop limit is enforced by code rather than requested of the model, and cheap
+    and expensive models can be used where each is appropriate — which measurement
+    showed both improves quality and cuts cost. <em>(3.1, 3.8)</em>
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"How does the agent decide which tools to use?"</div>
+  <p>
+    A planning node calls the fast model with the question and the tool schemas,
+    and it returns a structured plan naming tools and arguments before anything
+    runs. Because the plan is data, it is logged, displayed and asserted on in the
+    evaluation suite. <em>(3.3)</em>
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"Explain RAG in your own words."</div>
+  <p>
+    Documents are split into chunks and each is converted to a vector capturing its
+    meaning. A question is converted the same way, and cosine similarity finds the
+    chunks pointing in the most similar direction. Those passages go into the
+    prompt, so the model answers by reading rather than remembering — and can cite
+    what it used. <em>(5.1–5.6)</em>
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"Why no vector database?"</div>
+  <p>
+    At 25 chunks, similarity search is 25 dot products — a single pass through
+    memory. An index structure adds infrastructure and latency to accelerate
+    something already effectively instantaneous. The architecture would change at a
+    scale this corpus does not reach. <em>(5.3)</em>
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"How do you know it works?"</div>
+  <p>
+    Three layers. 186 unit tests covering the deterministic half, offline and
+    without a key. Smoke tests running the real pipelines. And an evaluation suite
+    of 13 cases and 63 checks, most deterministic, the rest scored by a pinned
+    judge model against named criteria. <em>(8.1–8.4)</em>
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"What was the hardest bug?"</div>
+  <p>
+    The grounding badge reporting "no matching procedure" when the search had
+    actually crashed — an infrastructure failure presented to the operator as a
+    factual claim about the procedures. The tool caught its own error and still
+    reported success, so the two states were indistinguishable downstream. Found by
+    breaking the search deliberately and watching the interface, not by reading the
+    code. <em>(7.3)</em>
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"Why is the image not stored on the incident?"</div>
+  <p>
+    Incidents reach the agent as tool results, so a base64 image on that object
+    would be serialised straight into a model prompt — expensive and useless. The
+    incident carries a flag; the interface fetches the image separately. <em>(6.5)</em>
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"Why are the risk rules so simple?"</div>
+  <p>
+    Because their simplicity is what makes them checkable. Each flag displays both
+    halves with the numbers that produced it, so an operator can verify it rather
+    than trust it. And requiring both halves is what prevents the false positives
+    that would make the panel ignored — Harbor Point has the city's worst rainfall
+    and is correctly not flagged for flooding, because nothing has ever flooded
+    there. <em>(6.9)</em>
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"What would you do differently at real scale?"</div>
+  <p>
+    A vector database once the corpus outgrows a linear scan; a real database
+    rather than process memory for filed reports; authentication; and validating
+    the risk heuristic against what actually happened afterwards, which simulated
+    data cannot provide. The agent architecture itself would not change — that is
+    the part that scales.
+  </p>
+</div>
+
+<p class="small" style="margin-top:12mm; border-top:1px solid var(--rule); padding-top:4mm">
+  Understanding the Smart City Operations Assistant — a learning guide.
+  Meridian City is a simulated environment; incident data, response times and road
+  geometry are authored for this project and do not represent any real municipal
+  system.
+</p>
+</div>
+
+</body>
+</html>
