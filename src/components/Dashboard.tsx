@@ -16,6 +16,9 @@ const CityMap = dynamic(() => import("./CityMap"), {
   loading: () => <div className="map-loading">Loading map…</div>,
 });
 
+/** Just past the server maxDuration of 60s, so the server error wins when there is one. */
+const CLIENT_TIMEOUT_MS = 65_000;
+
 type StatusFilter = "all" | "active" | "resolved";
 type SeverityFilter = "all" | "high" | "medium" | "low";
 
@@ -66,6 +69,31 @@ export default function Dashboard({
   const lastPath =
     [...messages].reverse().find((m) => m.role === "assistant" && m.path)?.path ?? [];
 
+  /**
+   * Reads a response body that is supposed to be JSON but might not be.
+   *
+   * A gateway timeout or a platform error returns an HTML page, and calling
+   * .json() on that throws a parse error like "Unexpected token '<'", which
+   * tells the operator nothing. This turns it into a usable sentence.
+   */
+  async function readResponse(
+    response: Response
+  ): Promise<{ ok: boolean; data: Record<string, unknown> }> {
+    try {
+      return { ok: response.ok, data: await response.json() };
+    } catch {
+      return {
+        ok: false,
+        data: {
+          error:
+            response.status === 504 || response.status === 502
+              ? "The agent did not respond in time and the request was cut off upstream. Try a narrower question."
+              : `The server returned an unexpected response (HTTP ${response.status}).`,
+        },
+      };
+    }
+  }
+
   async function ask(question: string) {
     if (busy || !hasKey) return;
 
@@ -78,36 +106,51 @@ export default function Dashboard({
     setMessages((prev) => [...prev, { role: "user", content: question }]);
     setBusy(true);
 
+    // The server caps itself at 60s (maxDuration). This sits just past that so
+    // the server's own error message wins when there is one, and the spinner
+    // can still never hang forever if the connection simply dies.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CLIENT_TIMEOUT_MS);
+
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question, history }),
+        signal: controller.signal,
       });
-      const data = await response.json();
+      const { ok, data } = await readResponse(response);
 
       setMessages((prev) => [
         ...prev,
-        response.ok
+        ok
           ? {
               role: "assistant",
-              content: data.answer,
-              path: data.path,
-              toolCalls: data.toolCalls,
-              citations: data.citations,
-              elapsed_ms: data.elapsed_ms,
+              content: data.answer as string,
+              path: data.path as string[],
+              toolCalls: data.toolCalls as ChatMessage["toolCalls"],
+              citations: data.citations as string[],
+              elapsed_ms: data.elapsed_ms as number,
             }
           : {
               role: "error",
-              content: data.error ?? "The agent failed to answer.",
+              content: (data.error as string) ?? "The agent failed to answer.",
+              detail: data.detail as string | undefined,
             },
       ]);
     } catch (err) {
+      const aborted = (err as Error).name === "AbortError";
       setMessages((prev) => [
         ...prev,
-        { role: "error", content: (err as Error).message },
+        {
+          role: "error",
+          content: aborted
+            ? `The agent did not respond within ${CLIENT_TIMEOUT_MS / 1000}s, so the request was cancelled. The dashboard data below is unaffected.`
+            : `Could not reach the agent: ${(err as Error).message}. Check your connection and try again.`,
+        },
       ]);
     } finally {
+      clearTimeout(timer);
       setBusy(false);
     }
   }

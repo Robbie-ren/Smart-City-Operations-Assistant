@@ -161,12 +161,17 @@ export async function executeToolCall(
   } catch (err) {
     // A failing tool must not abort the graph — the synthesis node can still
     // answer from whatever else succeeded, and say what was unavailable.
+    // Not everything thrown is an Error, and `.message` on a bare string is
+    // undefined, which would reach the prompt as an empty failure.
+    const message =
+      err instanceof Error ? err.message : `Tool threw a non-Error value: ${String(err)}`;
+
     return {
       tool: spec.name,
       args,
       reason: call.reason,
       ok: false,
-      result: { error: (err as Error).message },
+      result: { error: message },
       duration_ms: Date.now() - started,
     };
   }

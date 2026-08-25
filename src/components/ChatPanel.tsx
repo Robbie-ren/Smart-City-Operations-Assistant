@@ -17,6 +17,8 @@ export interface ChatMessage {
   toolCalls?: ToolCallView[];
   citations?: string[];
   elapsed_ms?: number;
+  /** Technical detail for an error, shown collapsed under the message. */
+  detail?: string;
 }
 
 const SUGGESTIONS = [
@@ -72,6 +74,13 @@ export default function ChatPanel({ messages, busy, onSend, disabled }: Props) {
               <Markdown text={message.content} />
             ) : (
               message.content
+            )}
+
+            {message.role === "error" && message.detail && (
+              <details className="trace-more" style={{ marginTop: 6 }}>
+                <summary>technical detail</summary>
+                <div className="trace-lines">{message.detail}</div>
+              </details>
             )}
 
             {message.role === "assistant" && message.path && (
