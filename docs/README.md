@@ -26,9 +26,21 @@ Ends with a glossary and a set of likely questions with answers.
 component responsibilities, API surface, file map, environment variables. Terser,
 organised for looking things up rather than reading through.
 
-## Regenerating either PDF
+## Demo-Script.pdf — what to say
 
-Both are generated from self-contained HTML files with print stylesheets, in
+**24 pages.** A speaking script for the Gamma presentation, one page per slide.
+Written the way you would actually talk, not the way documentation reads: short
+sentences, plain words, marked pauses, and the words to stress.
+
+Each slide has what is on screen, the script itself, a delivery tip, and the
+questions likely to come up on that slide. Per-slide timings are measured from
+word counts rather than estimated — the full talk runs about 20 minutes. A
+3-minute cut-down version and a set of likely questions with spoken answers are
+at the end.
+
+## Regenerating any of these PDFs
+
+All three are generated from self-contained HTML files with print stylesheets, in
 this folder. Any browser can produce the PDF; headless Chrome does it without
 opening a window:
 

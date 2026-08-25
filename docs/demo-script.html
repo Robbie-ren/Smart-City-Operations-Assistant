@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo Script — Smart City Operations Assistant</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  @page :first { margin: 0; }
+  :root { --ink:#111827; --dim:#4b5563; --faint:#7b8794; --rule:#dde3ec;
+          --accent:#1d4ed8; --accent-soft:#eff4ff; --warm:#a16207; --warm-soft:#fefce8;
+          --green:#15803d; --green-soft:#f0fdf4; --code-bg:#f4f6f9; }
+  * { box-sizing:border-box; }
+  body { font-family:"Segoe UI",-apple-system,Roboto,sans-serif; color:var(--ink);
+         font-size:11pt; line-height:1.7; margin:0; }
+
+  .cover { height:297mm; padding:48mm 22mm 22mm;
+    background:linear-gradient(160deg,#0f172a 0%,#1e3a8a 60%,#2563eb 100%);
+    color:#f8fafc; page-break-after:always; display:flex; flex-direction:column; }
+  .cover .eyebrow { font-size:10pt; letter-spacing:3pt; text-transform:uppercase;
+    color:#93c5fd; margin-bottom:8mm; }
+  .cover h1 { font-size:32pt; line-height:1.1; margin:0 0 9mm; font-weight:650; letter-spacing:-0.5pt; }
+  .cover .sub { font-size:13pt; color:#c7d2fe; max-width:130mm; line-height:1.55; margin-bottom:16mm; }
+  .cover .how { border-left:3px solid #60a5fa; padding-left:6mm; color:#dbeafe;
+    font-size:11pt; max-width:132mm; line-height:1.6; }
+  .cover .meta { margin-top:auto; font-size:10pt; color:#93a3bd;
+    border-top:1px solid #334155; padding-top:6mm; }
+
+  h2 { font-size:17pt; margin:0 0 2mm; color:#0f172a; font-weight:650;
+       page-break-after:avoid; letter-spacing:-0.2pt; }
+  h3 { font-size:12.5pt; margin:7mm 0 2mm; color:#1e293b; page-break-after:avoid; font-weight:640; }
+  .slide { page-break-before:always; }
+  .slide-head { border-bottom:2px solid var(--accent); padding-bottom:3mm; margin-bottom:5mm; }
+  .slide-num { display:inline-block; background:var(--accent); color:#fff; font-size:9pt;
+    font-weight:700; padding:1mm 3mm; border-radius:3px; margin-bottom:2mm; letter-spacing:0.5pt; }
+  .timing { float:right; font-size:9.5pt; color:var(--faint); font-weight:600;
+    background:#f1f5f9; padding:1mm 3mm; border-radius:3px; }
+
+  p { margin:0 0 3.5mm; }
+  ul { margin:0 0 3.5mm; padding-left:6mm; }
+  li { margin-bottom:1.5mm; }
+  strong { font-weight:640; }
+
+  .say { background:#fff; border:1px solid var(--rule); border-left:4px solid var(--accent);
+         border-radius:3px; padding:5mm 6mm; margin:0 0 5mm; font-size:11.6pt; line-height:1.8; }
+  .say p { margin:0 0 4mm; }
+  .say p:last-child { margin-bottom:0; }
+  .say em { background:#fef9c3; font-style:normal; padding:0 1mm; }
+  .say .beat { color:var(--faint); font-size:9.5pt; font-style:italic; }
+
+  .box { padding:3.5mm 4.5mm; margin:0 0 4mm; page-break-inside:avoid; border-radius:3px; font-size:10pt; }
+  .box .label { font-size:8pt; text-transform:uppercase; letter-spacing:0.7pt;
+                font-weight:700; display:block; margin-bottom:1.5mm; }
+  .box p:last-child, .box ul:last-child { margin-bottom:0; }
+  .screen { background:#f8fafc; border-left:3px solid var(--faint); }
+  .screen .label { color:var(--faint); }
+  .tip { background:var(--warm-soft); border-left:3px solid var(--warm); }
+  .tip .label { color:var(--warm); }
+  .ask { background:var(--green-soft); border-left:3px solid var(--green); }
+  .ask .label { color:var(--green); }
+
+  table { width:100%; border-collapse:collapse; margin:0 0 4mm; font-size:10pt; page-break-inside:avoid; }
+  th { text-align:left; background:#eef2f8; border-bottom:1.5px solid var(--rule);
+       padding:2mm 2.5mm; font-weight:640; font-size:9pt; text-transform:uppercase;
+       letter-spacing:0.3pt; color:var(--dim); }
+  td { padding:2mm 2.5mm; border-bottom:1px solid #e9eef5; vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  code { font-family:"Cascadia Mono",Consolas,monospace; font-size:9.4pt;
+         background:var(--code-bg); padding:0.4mm 1.3mm; border-radius:2px; }
+  .small { font-size:9.5pt; color:var(--dim); }
+  .qa { border-left:2px solid var(--rule); padding-left:5mm; margin:0 0 4.5mm; }
+  .qa .q { font-weight:640; color:#1e293b; margin-bottom:1mm; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="eyebrow">Presentation Script</div>
+  <h1>Smart City<br>Operations Assistant</h1>
+  <div class="sub">
+    What to say on every slide — written the way you would actually speak it.
+  </div>
+  <div class="how">
+    Everything in the blue boxes is meant to be said out loud. Short sentences,
+    plain words, natural pauses. Do not memorise it — read it two or three times
+    until the shape is familiar, then say it in your own words.
+  </div>
+  <div class="meta">
+    10 slides · about 20 minutes at a comfortable pace<br>
+    A 3-minute cut-down version and likely questions are at the end
+  </div>
+</div>
+
+<!-- ===================== BEFORE YOU START ===================== -->
+<h2>Before you start</h2>
+
+<h3>How this script is laid out</h3>
+<p>Every slide has four things:</p>
+<table>
+  <tr><th>Section</th><th>What it is</th></tr>
+  <tr><td><strong>On screen</strong></td><td>A one-line reminder of what the audience is looking at</td></tr>
+  <tr><td><strong>Say this</strong> (blue box)</td><td>The actual words. Highlighted words are the ones to stress.</td></tr>
+  <tr><td><strong>Delivery tip</strong></td><td>Where to pause, what to point at, what to avoid</td></tr>
+  <tr><td><strong>If they ask</strong></td><td>Likely questions on that slide, with short answers</td></tr>
+</table>
+
+<div class="box tip">
+  <span class="label">How long this actually takes</span>
+  Timed at a normal speaking pace, the full script runs about
+  <strong>20 minutes</strong>, and the per-slide times are measured from the word
+  counts rather than estimated. If your slot is 10 minutes, use the cut-down
+  version near the end rather than saying all of this faster — rushing is what
+  makes a good talk hard to follow.
+</div>
+
+<h3>Five things that will make this go well</h3>
+<ul>
+  <li><strong>Slow down.</strong> Everyone speaks too fast when nervous. If it feels slightly too slow to you, it is about right for them.</li>
+  <li><strong>Pause after a number.</strong> Say "thirty-eight incidents" — then stop for one second. It gives the number weight.</li>
+  <li><strong>Do not read the slide.</strong> They can read. Your job is to say the thing that is <em>not</em> written there.</li>
+  <li><strong>It is fine to say "I don't know."</strong> Then add "but here is how I would find out." That answer scores better than a bluff.</li>
+  <li><strong>Have the app open in another tab.</strong> If someone asks to see it, one click is much stronger than describing it.</li>
+</ul>
+
+<div class="box tip">
+  <span class="label">One fix before you present</span>
+  On the last slide, Gamma has written the risk table as "District 1, District 2,
+  District 4". Those are not real names. When you speak, say the real ones —
+  <strong>Harbor Point</strong> and <strong>Riverside</strong>. Better still,
+  edit that table in Gamma before the presentation. The specifics are what make
+  that slide convincing.
+</div>
+
+<!-- ===================== SLIDE 1 ===================== -->
+<div class="slide">
+<div class="slide-head">
+  <span class="timing">about 1 minute</span>
+  <div class="slide-num">SLIDE 1</div>
+  <h2>Smart City Operations Assistant</h2>
+</div>
+
+<div class="box screen">
+  <span class="label">On screen</span>
+  Title slide. An illustration of a city operations control room with screens.
+</div>
+
+<div class="box tip">
+  <span class="label">Say this</span>
+</div>
+<div class="say">
+  <p>
+    Good morning. I'm going to show you a project called the Smart City
+    Operations Assistant.
+  </p>
+  <p>
+    So — picture a city control room. Reports are coming in all at once. Over the
+    radio. From sensors. From officers out on the street. And from members of the
+    public phoning in.
+  </p>
+  <p>
+    And one operator sitting there has to work out three things very quickly.
+    <em>What do I deal with first?</em> <em>Are any of these actually the same
+    problem?</em> And <em>what does the procedure say I'm supposed to do?</em>
+  </p>
+  <p>
+    That's a hard job. So I built an AI assistant to help with it.
+  </p>
+  <p>
+    And I want to be clear about one thing right at the start, because it shaped
+    the whole design. This assistant <em>advises</em>. It doesn't dispatch
+    anybody. It doesn't take action. It gives the operator better information,
+    and the human decides.
+  </p>
+</div>
+
+<div class="box tip">
+  <span class="label">Delivery tip</span>
+  Start slowly — the first thirty seconds set your pace for the whole talk. When
+  you say "what do I deal with first", count them on your fingers. And say that
+  last line — "the human decides" — a little slower than the rest. It is the
+  line that makes you sound like an engineer rather than someone demoing a toy.
+</div>
+</div>
+
+<!-- ===================== SLIDE 2 ===================== -->
+<div class="slide">
+<div class="slide-head">
+  <span class="timing">about 1&frac12; min</span>
+  <div class="slide-num">SLIDE 2</div>
+  <h2>What the System Does</h2>
+</div>
+
+<div class="box screen">
+  <span class="label">On screen</span>
+  Six big numbers — 5 districts, 38 incidents, 25 resources, 6 departments,
+  16 traffic segments, 4 SOPs. Technology tags along the bottom.
+</div>
+
+<div class="box tip">
+  <span class="label">Say this</span>
+</div>
+<div class="say">
+  <p>
+    The city is called Meridian City. It's simulated — I built the data myself,
+    and that was deliberate, and I'll come back to why in a minute.
+  </p>
+  <p>
+    So here's what's in it. Five districts. Thirty-eight incidents — some still
+    active, some already resolved. Twenty-five response units: ambulances, fire,
+    police, utility crews. Six departments, and each one has a live workload, so
+    I can tell you right now which department is overloaded. Sixteen road
+    segments with traffic conditions. And four standard operating procedures —
+    the actual rulebooks the city follows.
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    Now — <em>why simulated?</em> Because it makes the AI's job harder, not
+    easier.
+  </p>
+  <p>
+    The model has never seen this data. It wasn't in its training. So it
+    <em>cannot</em> answer from memory. Every single fact it gives back has to
+    come from data I handed it. And that means if it gets something right, I know
+    it actually looked it up.
+  </p>
+  <p>
+    The whole thing is built on Next.js for the app, LangGraph for the agent,
+    OpenAI for the models, and LangSmith for tracing and testing.
+  </p>
+</div>
+
+<div class="box tip">
+  <span class="label">Delivery tip</span>
+  Do not read all six numbers off the slide like a list — it gets boring fast.
+  Group them: "districts and incidents… units and departments… roads and
+  procedures." Then <strong>pause</strong> before "why simulated?" That question
+  is the point of the slide, and the pause makes people look up.
+</div>
+
+<div class="box ask">
+  <span class="label">If they ask</span>
+  <p><strong>"Why not use real city data?"</strong></p>
+  <p style="margin-bottom:0">
+    "Two reasons. Real open data is mostly stale, so I couldn't demo live
+    reasoning with it. And with simulated data I know exactly what the right
+    answer is for every question — which is what let me build an automated test
+    suite that scores the AI's answers."
+  </p>
+</div>
+</div>
+
+<!-- ===================== SLIDE 3 ===================== -->
+<div class="slide">
+<div class="slide-head">
+  <span class="timing">about 1&frac12; min</span>
+  <div class="slide-num">SLIDE 3</div>
+  <h2>Agent Orchestration with a State Graph</h2>
+</div>
+
+<div class="box screen">
+  <span class="label">On screen</span>
+  Four stages: Plan Response, Execute Tools, Assess Coverage, Synthesize Answer.
+</div>
+
+<div class="box tip">
+  <span class="label">Say this</span>
+</div>
+<div class="say">
+  <p>
+    Right — this is the core of the project, so I'll take it slowly.
+  </p>
+  <p>
+    Most people, when they build something with AI, write one big prompt. They
+    put everything in it and hope for the best. That works for a demo. It falls
+    apart quickly.
+  </p>
+  <p>
+    I did it differently. I broke the work into <em>four separate steps</em>, and
+    each step does one job.
+  </p>
+  <p>
+    <span class="beat">(point at the slide, bottom to top)</span>
+  </p>
+  <p>
+    Step one — <em>Plan</em>. The AI reads the question and decides what it needs
+    to look up. It doesn't answer anything yet. It just makes a plan.
+  </p>
+  <p>
+    Step two — <em>Execute</em>. My code goes and fetches that data. All of it at
+    once, in parallel, so it's fast.
+  </p>
+  <p>
+    Step three — <em>Assess</em>. And this one's my favourite. The AI looks at
+    what came back and asks itself: <em>is this actually enough to answer the
+    question?</em> If it isn't, it goes back and looks up more. That's the arrow
+    looping back.
+  </p>
+  <p>
+    Step four — <em>Synthesize</em>. Now it writes the answer, using only what it
+    actually found.
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    And here's why splitting it up matters so much. When something goes wrong — and
+    it does — I don't just know "the AI gave a bad answer". I can see
+    <em>which of those four steps</em> went wrong. That's the difference between
+    debugging it and guessing.
+  </p>
+</div>
+
+<div class="box tip">
+  <span class="label">Delivery tip</span>
+  This is the slide where you slow right down. Physically point at each of the
+  four boxes as you say them. If you rush anything else, do not rush this — the
+  four-step structure is the thing everything later depends on.
+</div>
+
+<div class="box ask">
+  <span class="label">If they ask</span>
+  <p><strong>"What's a state graph?"</strong></p>
+  <p>
+    "It's basically a flowchart where each box is a function. There's one shared
+    object that carries information through all of them, and the arrows can ask
+    questions — so it can loop back if it needs to."
+  </p>
+  <p style="margin-bottom:0">
+    <strong>"Why not just one prompt?"</strong> — "Four reasons: I can test each
+    step separately, I can see where it went wrong, I can use a cheap model for
+    the simple steps, and I can show the user live progress instead of a
+    spinner."
+  </p>
+</div>
+</div>
+
+<!-- ===================== SLIDE 4 ===================== -->
+<div class="slide">
+<div class="slide-head">
+  <span class="timing">about 1&frac12; min</span>
+  <div class="slide-num">SLIDE 4</div>
+  <h2>Routing, Planning &amp; Tool Calling</h2>
+</div>
+
+<div class="box screen">
+  <span class="label">On screen</span>
+  Two columns of explanation, and the six tool names in boxes.
+</div>
+
+<div class="box tip">
+  <span class="label">Say this</span>
+</div>
+<div class="say">
+  <p>
+    Now — this slide clears up the thing people most often get wrong about AI
+    agents.
+  </p>
+  <p>
+    <em>The AI cannot run code.</em> It can't touch my database. It can't call an
+    API. It genuinely cannot do anything.
+  </p>
+  <p>
+    So what actually happens is more like a conversation. Let me walk you
+    through it.
+  </p>
+  <p>
+    I say to the model: here's the question, and here are six functions you're
+    allowed to ask for.
+  </p>
+  <p>
+    The model doesn't write a sentence back. It writes a little bit of structured
+    data that says — <em>"please run search_incidents, for Riverside, only the
+    active ones."</em>
+  </p>
+  <p>
+    Then <em>my code</em> runs that. Not the model. My code.
+  </p>
+  <p>
+    And I hand the results back and say: here's what you asked for. And
+    <em>then</em> it writes the answer.
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    So the model's entire contribution is choosing <em>which</em> function and
+    <em>what</em> to pass it. Everything else is normal programming.
+  </p>
+  <p>
+    And that's not just a technical detail — it's a <em>safety</em> thing. The AI
+    can only ever do what's in that list of six. It can't delete an incident,
+    because I never wrote a function that deletes incidents. That's how I can
+    promise you it never dispatches anybody. There's no dispatch function for it
+    to call.
+  </p>
+</div>
+
+<div class="box tip">
+  <span class="label">Delivery tip</span>
+  The "my code runs that — not the model" line is the one to land. Slow down and
+  emphasise it. Most people in the room think the AI is somehow executing things
+  itself, and correcting that makes you look like you genuinely understand what
+  you built.
+</div>
+
+<div class="box ask">
+  <span class="label">If they ask</span>
+  <p><strong>"How does it know which tool to use?"</strong></p>
+  <p style="margin-bottom:0">
+    "Each tool has a name, a description and a list of parameters. The model gets
+    that list and picks based on the question. And because the choice comes back
+    as structured data, I can log it, show it to the user, and write automated
+    tests that check it picked the right tool."
+  </p>
+</div>
+</div>
+
+<!-- ===================== SLIDE 5 ===================== -->
+<div class="slide">
+<div class="slide-head">
+  <span class="timing">about 2 minutes</span>
+  <div class="slide-num">SLIDE 5</div>
+  <h2>Reflection: The Model Reviews Itself</h2>
+</div>
+
+<div class="box screen">
+  <span class="label">On screen</span>
+  A circular diagram: Execute Tools → Assess Coverage → back round, or forward to
+  Synthesize. "Maximum depth: 2 rounds enforced in code."
+</div>
+
+<div class="box tip">
+  <span class="label">Say this</span>
+</div>
+<div class="say">
+  <p>
+    So this is that third step, the one I said was my favourite. It's called
+    reflection.
+  </p>
+  <p>
+    The easiest way to explain it is with an actual example.
+  </p>
+  <p>
+    Say the operator asks: <em>"which ambulance is closest to the most serious
+    incident right now?"</em>
+  </p>
+  <p>
+    You <em>can't</em> plan that in one go. Think about it — I don't know where to
+    look for ambulances until I know where the incident is. I have to do the
+    first bit first.
+  </p>
+  <p>
+    So round one: find the most serious incident. It comes back — it's in Harbor
+    Point.
+  </p>
+  <p>
+    Then reflection kicks in. The AI looks at that and says: <em>hang on, I know
+    the incident, but they asked about ambulances, and I haven't looked those up
+    yet.</em> Not enough.
+  </p>
+  <p>
+    Round two: find ambulances near Harbor Point. Now it's got both pieces. Now
+    it answers.
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    Now — see that line at the bottom of the diagram? <em>Maximum two rounds,
+    enforced in code.</em> That matters more than it looks.
+  </p>
+  <p>
+    I could have just written in the prompt "please don't do more than two
+    rounds". But a prompt is a <em>request</em>. The model might ignore it. And
+    if it does, you've got an AI in an infinite loop spending your money.
+  </p>
+  <p>
+    So the limit isn't in the prompt. It's in my code. The program simply refuses
+    to go round a third time. It doesn't matter what the model asks for.
+  </p>
+  <p>
+    That's a rule I stuck to everywhere: <em>if something must always be true, it
+    goes in code — not in a prompt.</em>
+  </p>
+</div>
+
+<div class="box tip">
+  <span class="label">Delivery tip</span>
+  Tell the ambulance example as a little story, not as a technical description.
+  And that last line — "if something must always be true, it goes in code" — say
+  it slowly and then stop. It is one of the strongest sentences in your whole
+  presentation.
+</div>
+</div>
+
+<!-- ===================== SLIDE 6 ===================== -->
+<div class="slide">
+<div class="slide-head">
+  <span class="timing">about 2&frac12; min</span>
+  <div class="slide-num">SLIDE 6</div>
+  <h2>Retrieval-Augmented Generation</h2>
+</div>
+
+<div class="box screen">
+  <span class="label">On screen</span>
+  Four stacked arrows: SOP Documents → Chunking → Embedding → Similarity Search.
+</div>
+
+<div class="box tip">
+  <span class="label">Say this</span>
+</div>
+<div class="say">
+  <p>
+    OK. RAG. This one sounds complicated and really isn't, so let me start with
+    the problem.
+  </p>
+  <p>
+    My city has four procedure documents. The AI has never seen them. I wrote
+    them. So if I just ask "what does procedure say about a burst water main?" —
+    it will make something up. Confidently. It'll sound completely professional
+    and it'll be invented.
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    So here's the fix, and honestly the simplest way to think about it is: it's
+    an <em>open-book exam</em>.
+  </p>
+  <p>
+    Instead of hoping the AI memorised the textbook, I find the right two or
+    three paragraphs, put them in front of it, and <em>then</em> ask the
+    question. So its job changes completely. It stops being about remembering,
+    and becomes about reading. And reading is the thing it's genuinely brilliant
+    at.
+  </p>
+  <p>
+    Now, how do I find the right paragraphs? Three steps — that's what the arrows
+    are.
+  </p>
+  <p>
+    <em>Chunking</em> — I chop the four documents into twenty-five small pieces,
+    one topic each.
+  </p>
+  <p>
+    <em>Embedding</em> — this is the clever bit. I turn each piece into a list of
+    numbers that represents its <em>meaning</em>. So two pieces of text about the
+    same thing end up with similar numbers, even if they use completely different
+    words.
+  </p>
+  <p>
+    <em>Similarity search</em> — when a question comes in, I turn the question
+    into numbers the same way, and find the pieces whose numbers are closest.
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    And here's why that's better than a keyword search. Somebody types <em>"the
+    road is sinking"</em>. The procedure says <em>"carriageway subsidence"</em>.
+    Not a single word in common. A keyword search finds nothing. This finds it —
+    because it's matching what the words <em>mean</em>, not the words themselves.
+  </p>
+  <p>
+    And one last thing: when the answer cites a document, that citation isn't
+    something the AI wrote. I take it from what the search actually returned. So
+    it physically can't cite a document it never read.
+  </p>
+</div>
+
+<div class="box tip">
+  <span class="label">Delivery tip</span>
+  "Open-book exam" is the phrase that makes RAG click for people — lead with it.
+  The "road is sinking" example is your best line on this slide, so leave a beat
+  before it and let people register that there are no shared words.
+</div>
+</div>
+
+<!-- ===================== SLIDE 7 ===================== -->
+<div class="slide">
+<div class="slide-head">
+  <span class="timing">about 2 minutes</span>
+  <div class="slide-num">SLIDE 7</div>
+  <h2>Cosine Similarity &amp; Confidence Thresholding</h2>
+</div>
+
+<div class="box screen">
+  <span class="label">On screen</span>
+  Left: how cosine similarity works. Right: the 0.42 threshold.
+</div>
+
+<div class="box tip">
+  <span class="label">Say this</span>
+</div>
+<div class="say">
+  <p>
+    So, quickly — how do I actually measure whether two things are similar?
+  </p>
+  <p>
+    Every piece of text becomes a list of numbers, and you can think of that as a
+    <em>direction</em>. Texts about the same subject point roughly the same way.
+    Texts about different subjects point apart.
+  </p>
+  <p>
+    So I measure the angle between them. Same direction is one point zero.
+    Completely unrelated is zero. That's cosine similarity — that's genuinely all
+    it is. It's about eight lines of code.
+  </p>
+  <p>
+    <span class="beat">(pause — then change tone, this is the important half)</span>
+  </p>
+  <p>
+    Now the right-hand side. This is the part I'm actually proudest of.
+  </p>
+  <p>
+    Here's the problem. A search like this <em>always</em> gives you a best
+    match. Always. Even when nothing is relevant, something has to come top of
+    the list.
+  </p>
+  <p>
+    And that bit me. I asked it: <em>what's the procedure for a citywide internet
+    outage?</em> I have no document about that. None. And it confidently gave me
+    the <em>power outage</em> procedure — because out of four documents, that one
+    was closest.
+  </p>
+  <p>
+    It sounded right. It was completely wrong. And that's the dangerous kind of
+    wrong, because nobody would question it.
+  </p>
+  <p>
+    So I added a cut-off. Zero point four two. If the best match scores below
+    that, I throw it away, and the system says <em>"the procedures don't cover
+    this."</em>
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    And notice <em>where</em> I put that rule. I didn't write "please be honest"
+    in the prompt and hope. I put it in the search code, so it always applies. I
+    made honesty a property of the system instead of a request to the AI.
+  </p>
+</div>
+
+<div class="box tip">
+  <span class="label">Delivery tip</span>
+  Tell the internet-outage story as something that happened <em>to you</em> —
+  because it did. "That bit me" is honest and it's memorable. Panels respond well
+  to someone describing a real failure and what they did about it; it reads as
+  experience rather than theory.
+</div>
+
+<div class="box ask">
+  <span class="label">If they ask</span>
+  <p><strong>"Why 0.42? Where did that number come from?"</strong></p>
+  <p style="margin-bottom:0">
+    "I tested it. I ran real questions through and printed the actual scores —
+    there's a script in the project that does exactly that. Genuine matches
+    scored well above it, and irrelevant ones scored below. I picked the number
+    that separated them cleanly."
+  </p>
+</div>
+</div>
+
+<!-- ===================== SLIDE 8 ===================== -->
+<div class="slide">
+<div class="slide-head">
+  <span class="timing">about 2&frac12; min</span>
+  <div class="slide-num">SLIDE 8</div>
+  <h2>Structured Output &amp; Hybrid Architecture</h2>
+</div>
+
+<div class="box screen">
+  <span class="label">On screen</span>
+  Left: structured output. Right: hybrid architecture. Below: a two-column table
+  of what code does versus what the model does.
+</div>
+
+<div class="box tip">
+  <span class="label">Say this</span>
+</div>
+<div class="say">
+  <p>
+    Two ideas here, and the second one is basically the philosophy of the whole
+    project.
+  </p>
+  <p>
+    First — <em>structured output</em>. If you just ask an AI to give you back
+    type, severity and location, it'll give you a nice paragraph. And a slightly
+    different nice paragraph next time. And then your code breaks trying to read
+    it.
+  </p>
+  <p>
+    So instead I define the exact shape I want, and the API <em>forces</em> the
+    model to match it. Severity can only ever come back as low, medium or high —
+    it physically cannot return "quite bad".
+  </p>
+  <p>
+    And the department names in that list aren't hardcoded. I build them from my
+    city data. So the AI literally cannot invent a department that doesn't exist.
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    There's one small trick on this slide I really like. See where it says the
+    reasoning field comes <em>before</em> the labels?
+  </p>
+  <p>
+    The model fills those fields in order, top to bottom. So if I put "reasoning"
+    first, it has to think through the evidence <em>before</em> it picks a
+    category. If I put it last, it picks first and then writes a justification for
+    a decision it already made.
+  </p>
+  <p>
+    Same information. Different order. Better answers. And it costs nothing.
+  </p>
+  <p>
+    <span class="beat">(pause — then the big idea)</span>
+  </p>
+  <p>
+    Now the right-hand side. This is the rule I applied everywhere:
+    <em>if something has one correct answer, code does it. Only judgement goes to
+    the AI.</em>
+  </p>
+  <p>
+    So — counting incidents? Code. Working out averages? Code. Grouping things by
+    time and place? Code.
+  </p>
+  <p>
+    But <em>why</em> did these two incidents happen together? What's most urgent?
+    How do I explain this to a human? That's judgement. That goes to the AI.
+  </p>
+  <p>
+    Here's the simplest way to put it. If you ask an AI to count thirty-eight
+    incidents, sometimes it'll say thirty-seven. If you <em>give</em> it the
+    number thirty-eight and ask it to write a sentence around it, it gets it right
+    every time.
+  </p>
+  <p>
+    So my code counts. The AI writes.
+  </p>
+</div>
+
+<div class="box tip">
+  <span class="label">Delivery tip</span>
+  "My code counts, the AI writes" is your best one-liner. Say it, then stop
+  talking for a second. If you only get one sentence into their notes from this
+  whole presentation, make it that one.
+</div>
+</div>
+
+<!-- ===================== SLIDE 9 ===================== -->
+<div class="slide">
+<div class="slide-head">
+  <span class="timing">about 3 minutes</span>
+  <div class="slide-num">SLIDE 9</div>
+  <h2>Classification, Causal Inference &amp; Multimodal Input</h2>
+</div>
+
+<div class="box screen">
+  <span class="label">On screen</span>
+  Three columns: Classification &amp; Priority Ranking, Causal Inference, Multimodal
+  Input.
+</div>
+
+<div class="box tip">
+  <span class="label">Say this</span>
+</div>
+<div class="say">
+  <p>
+    Three features here. I'll take them left to right.
+  </p>
+  <p>
+    <em>First — classification.</em> Somebody phones in and says something like:
+    "there's water shooting up out of the road and a car's stuck in it." That's
+    messy, informal, real. The system turns that into proper structured data —
+    water issue, high severity, Riverside district, goes to Water and Utilities.
+  </p>
+  <p>
+    And priority ranking sorts the active incidents. But the interesting part is
+    it has to <em>justify</em> every position — against three things. How bad is
+    it. Is it causing other incidents. And is it hurting our ability to handle the
+    <em>next</em> emergency. That third one's the one humans forget under
+    pressure.
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    <em>Second — causal inference.</em> This is my favourite feature in the whole
+    project.
+  </p>
+  <p>
+    If four incidents happen on the same street within an hour and a half, they're
+    probably not four problems. They're probably one problem, and three
+    consequences.
+  </p>
+  <p>
+    So my code does the grouping — same district, within three hours. That's just
+    arithmetic on timestamps. But then the AI decides whether they're actually
+    <em>connected</em>, and explains how — the main burst, that flooded the road,
+    that caused the crash.
+  </p>
+  <p>
+    And here's the bit I'd like you to notice. My data <em>does</em> contain
+    labels saying which incidents belong together. I deliberately <em>hide</em>
+    those from the AI. It has to work it out from the timing and the descriptions
+    on its own. Otherwise I'd just be proving it can read a label.
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    <em>Third — photos.</em> Somebody can send a picture instead of typing.
+  </p>
+  <p>
+    And my favourite result from the whole project is this. I submitted a photo of
+    a flooded street with <em>no text at all</em>. No description. Nothing.
+  </p>
+  <p>
+    The model looked at it, and it read the street sign in the picture — it said
+    "Riverside Ave" — and from that it worked out the district by itself. Then it
+    classified it as a high-severity water issue and flagged that there was a
+    person standing in deep water.
+  </p>
+  <p>
+    And just as importantly — I tested it with a photo of an office desk. And it
+    said: this doesn't show anything I can identify. It refused. Which is exactly
+    what it should do, because a system that <em>always</em> gives you an answer
+    will eventually label your desk a road blockage.
+  </p>
+</div>
+
+<div class="box tip">
+  <span class="label">Delivery tip</span>
+  This is your longest slide — do not rush it, it is also your most impressive.
+  The two things to land are hiding the cluster labels, and the street sign. If
+  you have the screenshot of the flood photo in the app, this is the moment to
+  show it.
+</div>
+
+<div class="box ask">
+  <span class="label">If they ask</span>
+  <p><strong>"Does the photo go into the incident record?"</strong></p>
+  <p style="margin-bottom:0">
+    "Deliberately not. Incidents get sent to the AI as search results — so if the
+    image were attached to the incident, I'd be sending a huge image into every
+    prompt for no reason. The incident just carries a flag saying a photo exists,
+    and the screen fetches it separately."
+  </p>
+</div>
+</div>
+
+<!-- ===================== SLIDE 10 ===================== -->
+<div class="slide">
+<div class="slide-head">
+  <span class="timing">about 3 minutes</span>
+  <div class="slide-num">SLIDE 10</div>
+  <h2>Rule-Based Heuristics, Observability &amp; Model Tiering</h2>
+</div>
+
+<div class="box screen">
+  <span class="label">On screen</span>
+  Risk rules, evaluation stats, a district table, and the two model tiers.
+</div>
+
+<div class="box tip">
+  <span class="label">Say this</span>
+</div>
+<div class="say">
+  <p>
+    Last slide — three things, and then I'll finish.
+  </p>
+  <p>
+    <em>First, risk forecasting.</em> Which areas are likely to have problems in
+    the next few hours.
+  </p>
+  <p>
+    Now this is not machine learning. It's three simple rules. And every rule
+    needs <em>two</em> things to be true at once — bad weather coming,
+    <em>and</em> that district has a history of exactly that kind of failure.
+  </p>
+  <p>
+    And I can show you why both halves matter, using my own data.
+  </p>
+  <p>
+    Harbor Point has the worst rain in the city — twenty-six millimetres an hour.
+    But it has <em>never</em> had a flood. Not once. So it does <em>not</em> get
+    flagged for flooding.
+  </p>
+  <p>
+    Riverside has <em>less</em> rain — sixteen. But it's flooded four times
+    before. So it <em>does</em> get flagged.
+  </p>
+  <p>
+    If I'd only looked at weather, I'd have warned about Harbor Point and been
+    wrong. And once an operator sees two or three false alarms, they stop reading
+    the panel completely. So needing both halves is what makes the warning
+    actually worth something.
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    <em>Second — how do I know any of this works?</em>
+  </p>
+  <p>
+    I've got a hundred and eighty-six automated tests that run without needing an
+    API key at all. And on top of that, thirteen test questions with sixty-three
+    things I check on the answers. Recent runs pass fifty-nine to sixty-one out of
+    sixty-three.
+  </p>
+  <p>
+    And some of those test questions are deliberately nasty. I ask about a street
+    that doesn't exist. I give it two incidents that <em>contradict</em> each
+    other and check whether it points out the contradiction instead of just
+    picking one. I ask for information I know isn't in the data.
+  </p>
+  <p>
+    Because the easy questions don't tell you anything. Everything passes those.
+  </p>
+  <p>
+    <span class="beat">(pause)</span>
+  </p>
+  <p>
+    <em>And third — the models.</em> I use two. A cheap fast one for the planning
+    and the checking, and the better one for anything the operator actually reads.
+  </p>
+  <p>
+    And I didn't guess that. I tested it. I ran the whole thing using the
+    expensive model everywhere — and it scored <em>worse</em>, and cost two and a
+    half times more.
+  </p>
+  <p>
+    Which surprised me, honestly. But that's the point — I measured it instead of
+    assuming.
+  </p>
+  <p>
+    <span class="beat">(pause — closing)</span>
+  </p>
+  <p>
+    So that's the project. And if there's one idea I'd want you to take away, it's
+    this: an AI model is brilliant at language and unreliable about facts. So I
+    built everything around that. The code handles every fact. The AI handles the
+    language. And wherever it doesn't know something, I made sure it can actually
+    say so.
+  </p>
+  <p>
+    Thank you — happy to take questions.
+  </p>
+</div>
+
+<div class="box tip">
+  <span class="label">Delivery tip</span>
+  Remember to say <strong>Harbor Point</strong> and <strong>Riverside</strong>,
+  not "District 1" and "District 2" as the slide currently says. Slow down for the
+  closing paragraph and look up from your notes — that is the bit they will
+  remember.
+</div>
+</div>
+
+<!-- ===================== SHORT VERSION ===================== -->
+<div class="slide">
+<h2>If you only have three minutes</h2>
+<p class="small">
+  Sometimes you get cut short. Here is the version that keeps the strongest
+  material. Slides 1, 3, 6, 8 and 10 — skip the rest.
+</p>
+
+<div class="say">
+  <p>
+    This is an AI assistant for a city operations control room. Reports come in
+    from radio, sensors, officers and the public, and one operator has to work out
+    what to deal with first. The assistant helps with that — it advises, it never
+    dispatches anyone.
+  </p>
+  <p>
+    <span class="beat">(slide 3)</span> Instead of one big AI prompt, I split the
+    work into four steps. It plans what to look up, my code fetches it, then the
+    AI checks whether that was actually enough — and loops back if it wasn't — and
+    only then writes the answer. Splitting it means when something goes wrong, I
+    know which step broke.
+  </p>
+  <p>
+    <span class="beat">(slide 6)</span> For procedures, I use RAG. It's an
+    open-book exam — instead of hoping the AI memorised the rulebook, I find the
+    right paragraphs and put them in front of it. And I set a minimum relevance
+    score, so when nothing relevant exists, it says so instead of giving me the
+    closest wrong answer. That was a real bug I hit.
+  </p>
+  <p>
+    <span class="beat">(slide 8)</span> The rule behind the whole project: if
+    something has one correct answer, my code does it. Only judgement goes to the
+    AI. My code counts — the AI writes.
+  </p>
+  <p>
+    <span class="beat">(slide 10)</span> And I tested all of it. A hundred and
+    eighty-six automated tests, plus thirteen scored questions including
+    deliberately hard ones. I even tested my model choice — using the expensive
+    model everywhere scored worse and cost two and a half times more.
+  </p>
+  <p>
+    An AI is great at language and unreliable about facts. So the code handles the
+    facts, and the AI handles the language.
+  </p>
+</div>
+</div>
+
+<!-- ===================== QUESTIONS ===================== -->
+<div class="slide">
+<h2>Questions you'll probably get</h2>
+<p class="small">
+  Short spoken answers. Do not memorise them word for word — know the shape.
+</p>
+
+<div class="qa">
+  <div class="q">"How do you stop it making things up?"</div>
+  <p>
+    "Five different ways, not just one. I give it the real documents to read. I
+    set a minimum relevance score so it can say 'nothing matches'. I lock the
+    output to a fixed set of categories so it can't invent one. All the numbers
+    are calculated by my code and it just quotes them. And where I don't have
+    data, I put a sentence saying so — so it can quote that instead of filling in
+    the gap itself."
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"Why LangGraph? Why not just call the API yourself?"</div>
+  <p>
+    "I could have. But LangGraph gives me the state handling and the conditional
+    looping for free, and it plugs straight into LangSmith so every step gets
+    traced automatically. That tracing is what let me actually debug this."
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"Why no vector database?"</div>
+  <p>
+    "I've only got twenty-five chunks of text. Searching them is twenty-five quick
+    calculations — it's basically instant. A vector database would add
+    infrastructure to speed up something that's already fast. If I had ten
+    thousand documents, that answer changes."
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"What was the hardest bug?"</div>
+  <p>
+    "There's a little badge in the UI that tells the operator whether a procedure
+    was found. I broke the search on purpose to see what would happen — and it
+    said 'no matching procedure'. But that was a <em>lie</em>. The search had
+    crashed. It hadn't checked anything. So the operator would've been told 'there
+    is no procedure for this' when actually nothing was ever looked at. I fixed it
+    so a crash and an empty result look different. And I only found it because I
+    broke it deliberately — reading the code, it looked fine."
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"How much does it cost to run?"</div>
+  <p>
+    "About eight cents to run my full test suite of thirteen questions. A single
+    operator question is a fraction of a cent. I track it properly — I record the
+    real token counts the API reports, not an estimate."
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"What would you do differently for a real city?"</div>
+  <p>
+    "A proper database instead of keeping things in memory. A vector database once
+    there are more documents. Authentication, obviously. And I'd want to check the
+    risk predictions against what actually happened afterwards — which I can't do
+    with simulated data, because there is no afterwards."
+  </p>
+</div>
+
+<div class="qa">
+  <div class="q">"Can I see it running?"</div>
+  <p>
+    "Yes —" <span class="small">(have it open in another tab, and know which
+    two things you'll show: ask it a question so they see the live steps, then
+    click an incident to show the reasoning trace.)</span>
+  </p>
+</div>
+
+<p class="small" style="margin-top:10mm;border-top:1px solid var(--rule);padding-top:4mm">
+  Speaking script — Smart City Operations Assistant. Meridian City is a simulated
+  environment built for this project.
+</p>
+</div>
+
+</body>
+</html>
