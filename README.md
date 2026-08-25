@@ -18,8 +18,10 @@ LangSmith, deployable to Vercel with no database and no external services beyond
   ┌──────────────────────────── DATA (bundled JSON, no database) ─────────────────────────┐
   │  incidents.json    resources.json   departments.json                                  │
   │  traffic.json      weather.json     locations.json      sops/*.md ──► sops.json       │
+  │  detours.json — hand-authored closure scenarios (no routing engine)                    │
   │                                                                                       │
-  │  + operator reports filed at runtime (in-memory, src/lib/incidentStore.ts)            │
+  │  + operator reports and citizen complaints filed at runtime                           │
+  │    (src/lib/incidentStore.ts, mirrored to .data/*.json — no database)                 │
   └───────────────────────────────────────┬───────────────────────────────────────────────┘
                                           │  merged by src/lib/city.ts getIncidents()
                                           ▼
@@ -42,16 +44,21 @@ LangSmith, deployable to Vercel with no database and no external services beyond
   │   Also on the same model layer: classify_incident · rank_priorities                    │
   │                                 detect_cascades   · daily_situation_report             │
   │                                 assess_incident_image (vision) ──► classify_incident   │
+  │                                 risk_forecast     · coordination_plan                  │
   └───────────────────────────────────────┬───────────────────────────────────────────────┘
                                           │  HTTP, server-side only
                                           ▼
   ┌──────────────────────────── UI (Next.js App Router) ─────────────────────────────────┐
-  │  /api/chat  /api/chat/stream  /api/capabilities  /api/city  /api/graph  /api/report   │
+  │  /api/chat  /api/chat/stream  /api/capabilities  /api/city  /api/graph                │
+  │  /api/report (operator)        /api/citizen (public intake)   /api/email               │
   │       │                                                                               │
   │       ▼                                                                               │
   │  Summary bar · Leaflet map (OSM tiles) · Incident list + detail · Activity timeline    │
   │  Chat panel with live step progress, grounding badge and reasoning trace               │
   │  Report form: photo + text ──► filed incident, photo shown beside the model's read     │
+  │                                                                                        │
+  │  /report — public complaint page. Name, description, location, optional photo.          │
+  │            Duplicate check ──► link to existing incident, or open a new one.            │
   └───────────────────────────────────────────────────────────────────────────────────────┘
 
                     ╎ side path — never in the request path
@@ -144,6 +151,10 @@ The loop back from `assess_coverage` to `execute_tools` is the reflection hop. T
 | **Guardrails** | synthesis prompt + `no_claimed_action` check | The assistant must never report having acted; asserted on every chat case in the eval suite. |
 | **Multimodal input** | `src/lib/agent/vision.ts` | A photo is read by a vision model, and its assessment is fed to the *existing* text classifier rather than to a second classifier — one source of truth for type, severity and department. |
 | **Honest refusal on vision** | `ImageAssessmentSchema` | `identifiable: false` leaves type and severity null; a photo that shows no incident, with no note alongside it, is not filed at all. |
+| **Deterministic dedup** | `findMatchingIncident()` | Ten callers reporting one burst main produce one incident with ten reports against it. Matching is code (district + type + active + time window), not a model call — faster, free, and predictable on exactly the borderline cases that matter. |
+| **Non-blocking side effects** | `src/lib/email/notify.ts` | High-severity alerts are fire-and-forget: the notifier returns `void`, swallows every failure, and is called from the one place an incident is created. A dead mail server cannot slow or break incident logging. |
+| **Rule-based prediction** | `src/lib/agent/risk.ts` | Three if/then rules pair a weather threshold with a district's own incident history; the model only phrases what they found. Each flag records both halves with their numbers, so it can be checked rather than trusted. |
+| **Constraint-aware planning** | `generateCoordinationPlan()` | Orders a multi-department response against each department's *current* load, read through the existing `get_department_status` tool. |
 | **Observability** | LangSmith | Every node and model call traced automatically; each eval run recorded as a comparable Experiment. |
 | **Evaluation** | `evals/` | 10 cases across three agent surfaces, 47 checks, mostly deterministic. |
 
@@ -167,11 +178,13 @@ form both disable themselves with a visible reason. Adding the three `LANGCHAIN_
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Dashboard + agent on localhost:3000 |
-| `npm test` | 107 Jest unit tests over the tool logic — **no API key needed** |
+| `npm test` | 186 Jest unit tests over the tool logic — **no API key needed** |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run smoke` | 4 operator questions through the real graph, printing the path taken |
 | `npm run smoke:capabilities` | Classification, priority ranking, cascade detection, sitrep |
 | `npm run smoke:vision` | 4 test images through the photo-reporting pipeline, including a control that must be refused |
+| `npm run smoke:citizen` | 4 citizen complaints through intake, checking both new-incident and merge behaviour |
+| `npm run smoke:forecast` | Risk rules (positive and both negatives) and a coordination plan end to end |
 | `npm run probe:rag` | Prints SOP retrieval scores for a query — separates retrieval bugs from synthesis bugs |
 | `npm run measure` | Measures agent latency, cold vs warm, against the Vercel timeout |
 | `npm run eval` | Scores the agent on the 10-case dataset, records a LangSmith experiment |
@@ -256,14 +269,20 @@ The browser only ever talks to `/api/*`. It has no OpenAI or LangSmith credentia
 
 ## Testing
 
-**Jest — 107 tests, no API key.** Every filter path, haversine distance, fuzzy location and
+**Jest — 186 tests, no API key.** Every filter path, haversine distance, fuzzy location and
 department matching, landmark resolution, SOP threshold flags, cosine similarity, the chunk
 index, cascade candidate grouping, situation statistics, the graph's routing predicates,
-and the deterministic half of photo reporting (the incident store, the text a photo
-assessment is turned into, and the image guard).
+the deterministic half of photo reporting (the incident store, the text a photo
+assessment is turned into, and the image guard), citizen intake (duplicate matching, the
+department table, and linked-complaint counting), and JSON persistence (round-trip,
+version mismatch, and both corrupt-file paths), and email notifications (config guard,
+request shape, every failure path, and the guarantee that a broken mail server still lets
+an incident be filed), and the forecasting rules (each risk rule's positive and negative
+case, and the department impact table), and the closure-scenario lookup (including that a
+partial word must not match and that "no data" is stated rather than omitted).
 
-**Smoke tests against the real models.** `npm run smoke:agent`, `npm run smoke:capabilities`
-and `npm run smoke:vision` exercise the live pipelines. The vision one runs four images
+**Smoke tests against the real models.** `npm run smoke:agent`, `npm run smoke:capabilities`,
+`npm run smoke:vision` and `npm run smoke:citizen` exercise the live pipelines. The vision one runs four images
 through the whole path and prints a pass/fail per image; the fourth is a control that must
 be *refused*, because a system that labels an office desk as a road blockage is worse than
 one that declines.
@@ -405,7 +424,9 @@ the image by id from `/api/report`. Base64 in a tool observation would be both e
 and pointless.
 
 Images are downscaled to a 1280px edge in the browser before upload, which keeps requests
-well inside the platform body limit and strips EXIF on the way through.
+well inside the platform body limit and strips EXIF on the way through. Locally they are
+written to `.data/photos.json` so a filed report and its photo both survive a restart; see
+the persistence note under Known limitations for what that does *not* mean on Vercel.
 
 ### Test images
 
@@ -419,6 +440,259 @@ Latest run: flooded street → `water_issue` / high, and it read *Riverside Ave*
 street sign to resolve the district with no text from the operator. Fallen tree →
 `road_blockage`. Collision → `traffic_accident`. Office desk → refused, "an indoor scene
 with no operational interest".
+
+---
+
+## Citizen complaint intake
+
+`/report` is a public page, separate from the operator dashboard, where a member of the
+public describes a problem in their own words. There is no account, no sign-in and no
+password anywhere in it. The dashboard links to it from the masthead
+(**Citizen Report Portal →**) and the page links back.
+
+A complaint runs through the *same* classifier as every other report. What is added on
+this path is duplicate detection and department routing:
+
+```
+  name (optional) + description + location (optional) + photo (optional)
+        │
+        ├─ photo? ──► assess_incident_image      (the existing vision path)
+        ▼
+   classify_incident                              (the existing classifier)
+        │  type · severity · district
+        ▼
+   findMatchingIncident(type, district, now)      ← plain code, no model call
+        │
+        ├── match ──► link the complaint to that incident   (no new incident)
+        └── none  ──► open a new incident, tagged citizen_report
+                          + department from the static type table
+```
+
+**Duplicate matching is deterministic on purpose.** Same district, same type, still
+active, reported inside 180 minutes. Asking a model whether two complaints describe the
+same problem would cost a call, add latency, and be least predictable on exactly the
+borderline cases that decide whether a duplicate is created. Three rules are worth
+knowing:
+
+- **An unresolved location never matches.** "Unknown" is not a place, and merging on it
+  would attach a complaint to an incident somewhere else entirely.
+- **The oldest candidate wins**, not the newest — it is the original report of the
+  problem. Merging into the newest would scatter complaints about one burst main across
+  whichever report happened to be filed most recently.
+- **A complaint can attach to a seeded incident.** That is why linked complaints are held
+  in their own collection keyed by incident id rather than on the incident: the seed data
+  is a bundled JSON file and is not writable.
+
+**Department routing is a static table** (`DEPARTMENT_BY_TYPE`), so a complaint always
+reaches the same desk regardless of how the model phrased its classification. Names are
+checked against `departments.json` by a unit test, so a rename cannot silently leave
+intake pointing at a desk nobody staffs. Note what static means here: unlike the
+classifier — which escalates a traffic accident involving injury or entrapment to
+Emergency Services — this table always routes a traffic accident to Traffic Management.
+It is a category router, not a triage decision.
+
+**On the operator dashboard**, an incident a citizen opened is tagged *Citizen-reported*;
+an incident that citizens have *called in* shows the count instead — "3 citizen reports
+linked". The distinction matters: INC-1001 was detected by SCADA, and a resident phoning
+it in does not make it citizen-reported. Opening the incident lists each complaint with
+its reference, the self-declared name, and the location the reporter gave.
+
+Verified end to end with `npm run smoke:citizen` — 4/4 cases behaved as specified:
+
+| Complaint | Expected | Result |
+| --- | --- | --- |
+| Fly-tipping on Innovation Ave, Ward 7 | new | new **INC-2001**, routed to Sanitation |
+| Flooding on Riverside Ave | merge | linked to seeded **INC-1001** |
+| Flooding again, different caller | merge | linked to **INC-1001**, count → 2 |
+| Bins on Guild Row, Old Town | new | new incident — the Old Town waste incident is 260 minutes old, past the 180-minute window |
+
+Two complaints about the Riverside flooding produced **zero** new incidents. The
+citizen-created incidents then behaved like any other: found by `search_incidents`, ranked
+#20 of 21 by priority ranking, grouped by the Ward 7 cascade pre-filter, and counted in
+the daily report's statistics.
+
+---
+
+## Email notifications
+
+Two triggers, both through Resend's REST API. Set `RESEND_API_KEY` and `EMAIL_NOTIFY_TO`
+in `.env.local` to switch it on; with them unset the app behaves exactly as before.
+
+**Trigger 1 — a new high-severity incident.** Hooked into `addReportedIncident()`, which
+is the single place an incident is created, so operator reports and citizen complaints are
+both covered by one line. The subject carries the whole alert — `[High Severity Alert]
+Traffic Accident in Anna Nagar` — so an operator glancing at a lock screen can triage
+without opening it.
+
+**Trigger 2 — "Email me this report".** A button under the generated situation report. It
+posts the report already on screen rather than regenerating it: the operator is sending the
+words they just read, and regenerating would cost another model call and could produce
+different ones.
+
+**Email is a side effect, never a dependency.** `notifyHighSeverity()` returns `void`,
+catches its own rejections, and is never awaited by the caller. Verified against three
+failure modes, each with the mail path deliberately broken:
+
+| Failure | Result |
+| --- | --- |
+| No key configured | Incident filed. Logged `skipped — email not configured`. No network call made at all. |
+| Mail API unreachable | Incident filed in 4.7s. Logged `FAILED — fetch failed`. Zero unhandled rejections. |
+| Resend returns 4xx | Resend's own message surfaced to the operator, not a stack trace. |
+
+In every case the dashboard and `/report` both kept returning 200.
+
+**No SDK.** One POST with a bearer token needs no dependency, and every package added is
+another thing that has to resolve on Vercel's Node runtime. `RESEND_API_BASE` is
+overridable so the whole path can be exercised against a local stub without a key and
+without anything leaving the machine.
+
+**Resend free-tier trap worth knowing:** until you verify a domain, Resend only delivers to
+the address that owns the API key — any other recipient is rejected with a 403. So
+`EMAIL_NOTIFY_TO` must be your Resend signup address unless you have verified a domain.
+`.env.local.example` says so at the point of use.
+
+---
+
+## Predictive risk forecasting
+
+A **Risk forecast** panel on the dashboard showing which districts are likely to develop
+problems in the next few hours. It is a rule-based heuristic, not a forecast in any
+statistical sense, and the code is written so that stays obvious.
+
+Every rule has the same shape, and that shape is the whole point:
+
+```
+   bad weather ahead   AND   this district has a history of that failure
+```
+
+Three rules, over data the app already has — the existing `get_weather` tool and the
+incident log:
+
+| Rule | Weather half | History half | Predicts |
+| --- | --- | --- | --- |
+| `surface_water` | peak rain ≥ 15 mm/h (SOP-004 s3) | ≥ 2 past water incidents | flooding |
+| `wind_power` | peak gusts ≥ 80 km/h (SOP-004 s3) | ≥ 2 past power outages | lines down |
+| `wind_debris` | peak gusts ≥ 80 km/h | ≥ 2 past road blockages | debris on the carriageway |
+
+Thresholds are imported from the weather tool rather than copied, so they cannot drift
+away from the SOP the tool flags against.
+
+**Either half alone is not a risk, and the seed data proves it.** Harbor Point has the
+worst rainfall in the city — 26 mm/h, well over the threshold — and no water incident has
+ever been logged there, so it is **not** flagged for flooding. It *is* flagged on both wind
+rules, where it does have the history. Riverside, with less rain but four past water
+failures, is flagged. Ward 7 has a power-outage history but calm weather, and is not
+flagged at all.
+
+| District | Rain | Gusts | Flagged for | Why |
+| --- | --- | --- | --- | --- |
+| Harbor Point | 26 mm/h | 92 km/h | **high** — power, debris | wind rules match its history; water rule does not |
+| Old Town | 21 mm/h | 57 km/h | **high** — surface water | rain + 2 water incidents, and a live alert |
+| Riverside | 16 mm/h | 49 km/h | **elevated** — surface water | rain + 4 water incidents |
+| Anna Nagar | 8 mm/h | 41 km/h | — | weather below every threshold |
+| Ward 7 | 6 mm/h | 38 km/h | — | has power history, but calm weather |
+
+**The flags cost nothing to display.** `assessRisk()` is pure computation, so the panel is
+fully populated on first paint from a server prop — no model call, no spinner, and the
+reason for every flag is readable whether or not anyone presses the button. "Assess these
+risks" adds the model's phrasing on top of the same flags: what to watch for, and what to
+do now. The model is told it may only write about districts the rules flagged.
+
+---
+
+## Cross-department coordination plans
+
+High-severity incidents rarely belong to one department. A burst main is Water's job, but
+the flooded carriageway is Traffic's and the subsidence is Public Works'. A **Generate
+coordination plan** button appears on incident detail cards that qualify, and produces a
+short ordered list of who does what.
+
+**Two conditions to qualify**, both deliberate: high severity, because a routine incident
+does not need a multi-department plan; and more than one department involved, because a
+plan naming one department is just a task. A medium-severity road blockage gets no button.
+
+Code decides which departments are plausibly involved (a static impact table) and looks up
+each one's *current* load through the existing `get_department_status` tool. The model
+decides the order of operations and phrases each action — one imperative sentence, no
+essay.
+
+Generated for the seeded **INC-1001** (Riverside trunk main break, high severity):
+
+| # | Department | Action |
+| --- | --- | --- |
+| 1 | Water & Utilities | Deploy Water Crew 4 to isolate the main at the Riverside valve chamber. |
+| 2 | Traffic Management | Deploy units to manage traffic and enforce road closures on Riverside Ave. |
+| 3 | Public Works | Conduct an immediate assessment of the road subsidence on Riverside Ave. |
+| 4 | Emergency Services | Deploy Engine 12 to assist with scene safety and potential evacuations. |
+| 5 | Water & Utilities | Coordinate with mutual aid crews to expedite repairs on the trunk main. |
+| 6 | Traffic Management | Update diversion signage and communicate alternative routes to the public. |
+| 7 | Public Works | Prepare for potential road surface repairs based on assessment findings. |
+
+It also surfaced the constraint that matters: *Water & Utilities is at 95% load with only 1
+available unit* — which is why step 5 is mutual aid rather than a second crew.
+
+**A test caught the impact table being wrong, not the model.** The first plan generated was
+for a high-severity incident involving evacuation and people at risk, and the model gave
+the first two steps to Emergency Services — who were not in the table for that incident
+type. The model was right. High severity now pulls in Emergency Services whatever the type,
+matching the rule the incident classifier already applies for injury, entrapment, fire or a
+spill.
+
+**One constraint worth stating plainly.** The brief asked that a question like "which areas
+are at risk right now?" trigger this from chat, while also forbidding new tools and any
+change to the LangGraph core. Routing it through the agent would require one or the other,
+so both capabilities are exposed the way the existing ones are — as capabilities invoked
+from the UI, via `/api/capabilities`. The chat agent can still answer risk questions using
+`get_weather` and `search_incidents` as it always could; it just does not use these rules.
+
+---
+
+## Simulated alternate routes
+
+Four hand-authored closure scenarios in `src/data/detours.json`, each keyed to a real
+traffic segment. **There is no routing engine anywhere in this project.** Every alternate
+route is a fixed name, a fixed impact estimate and a fixed polyline; the line on the map is
+a drawing, not a path, and the map card says so.
+
+| Closed segment | Alternate route | Impact |
+| --- | --- | --- |
+| Harbor Road (Gate 3 – Dock St) | Port Access Ramp and Dock Street | +11 min, heavy congestion |
+| Riverside Ave (2nd – 6th) | Riverside West Loop and 4th Street | +8 min, moderate |
+| Anna Nagar Arterial (Exit 3 – 5) | Anna Nagar Blvd and Elm Street | +14 min, severe |
+| Market Lane | Cathedral Street and Guild Row | +6 min, light |
+
+Each carries a caveat, because the caveat is usually the operationally interesting part —
+the Port Access Ramp has a 7.5t limit, and the Anna Nagar diversion does *not* preserve the
+hospital approach.
+
+**On the map**, an incident whose text matches a scenario offers "Suggest alternate route"
+in its popup, which draws the fixed polyline (dashed, deliberately — a solid line would read
+as a surveyed route) and shows the impact alongside. An incident with no scenario offers
+nothing.
+
+**For the agent**, the lookup is attached to the existing `get_traffic_status` results
+rather than added as a new tool. Every segment carries an `alternate_route` field, and where
+there is no scenario that field is the literal sentence *"No predefined alternate route data
+for this segment."* — an absent field is something a model has to notice, whereas an
+explicit sentence is something it can quote. That is what stops a plausible diversion being
+invented:
+
+> **Q.** If we close Innovation Ave in Ward 7, what is the alternate route and the delay?
+> **A.** …but **no predefined alternate routes are available**. Expect delays due to heavy
+> congestion on Innovation Ave…
+
+> **Q.** If we close Market Lane, what is the alternate route and how much delay?
+> **A.** The alternate route is via Cathedral Street and Guild Row, with an estimated
+> additional travel time of 6 minutes… Cathedral Street is narrow and unsuitable for
+> articulated vehicles.
+
+**Known weakness, and it is a real one.** Whether the agent sees this data depends on
+whether the planner chooses `get_traffic_status`. Asked *"what happens if we close Market
+Lane? Is there a diversion?"* it went to policy search and incidents instead, and answered
+"there is no documented diversion plan" — which is wrong, since DET-04 exists. Phrasings
+mentioning a route, a delay or traffic land correctly every time. Making it reliable for all
+phrasings needs a planner rule, which means editing the LangGraph core; that was explicitly
+out of scope for this change, so the gap is documented rather than papered over.
 
 ---
 
@@ -438,12 +712,29 @@ OpenStreetMap geography so the tiles render something recognisable; the pins are
 and the district names are invented. Static pins only — no routing, no pathfinding, no
 geocoding, deliberately.
 
-**Eval pass rate varies run to run.** Recent runs have ranged **94–100%** (44–47 of 47
-checks). The ablation section quantifies this: identical configurations differ by 1–2
-checks between runs, so any single run should be read with that margin in mind. The consistently unstable case is `weather-linked-reasoning`: the agent sometimes
-produces a thin answer that names no specific operational impact. Everything else has been
-stable across runs. This was left rather than tuned away, because chasing it would mean
-fitting prompts to the test.
+**Eval pass rate varies run to run.** The suite is 63 checks across 13 cases. Identical
+configurations differ by several checks between runs, so any single run should be read with
+that margin in mind.
+
+Measured after the last round of additions, with the runtime report store cleared so every
+run saw identical seed data:
+
+| Run | Checks | Cases fully passing |
+| --- | --- | --- |
+| Current code, run 1 | 59/63 (94%) | 11/13 |
+| Current code, run 2 | 60/63 (95%) | 11/13 |
+| Previous commit, same day, as a control | 57/63 (90%) | 8/13 |
+
+The control run is the useful one. It was taken by stashing every change and re-running the
+identical suite, and it scored *lower* — which is how the additions were confirmed not to
+have regressed anything, rather than by assuming they hadn't. It also showed
+`conflicting-reports · surfaces_both_reports` failing on the older code too, so that case is
+pre-existing instability and not something the new features introduced.
+
+The unstable cases are `weather-linked-reasoning` (sometimes a thin answer naming no
+specific operational impact) and `conflicting-reports` (sometimes names only one of the two
+contradictory reports). Both were left rather than tuned away, because chasing them would
+mean fitting prompts to the test.
 
 **The agent sometimes cites an SOP it did not use.** On a broad question, policy search
 can return a document that clears the 0.42 relevance floor without the answer ever
@@ -464,13 +755,64 @@ vector store and persistent embeddings.
 **No what-if simulation.** The agent reasons about what *is* happening and what procedure
 requires. It cannot model what would happen if you closed a road or rerouted a crew.
 
-**Reported incidents live in server memory only.** There is no database, so an incident
-filed from the report form survives page reloads but not a server restart, and the photo is
-held alongside it (capped at 12 reports, oldest dropped). On a serverless platform this is
-worse than it sounds: a second instance starts with an empty store, so a filed incident can
-appear to vanish depending on which instance serves the next request. Fine for a demo,
-wrong for anything real — the fix is a database, which this project deliberately does not
-have.
+**Citizen reports have no status tracking, by design.** The receipt says so plainly:
+there is no account behind a reference number and nowhere to send an update. A real
+intake service needs that; this one deliberately does not have it, because it would mean
+citizen accounts.
+
+**A self-declared name is not an identity.** "Reported by" is free text with no
+verification of any kind, and the operator's view labels it as such. Nothing downstream
+should treat it as attribution.
+
+**Department routing is by category alone.** `DEPARTMENT_BY_TYPE` sends every traffic
+accident to Traffic Management, including one the classifier would have escalated to
+Emergency Services for entrapment or fire. That is what the static table was specified to
+do, and it is the right default for a public intake queue, but it is a router rather than
+triage — a real deployment would want severity in the routing decision.
+
+**Duplicate matching is district-level, not street-level.** Two unrelated water problems
+at opposite ends of the same district, inside the same three hours, will merge. Finer
+matching needs real coordinates, which the simulated data does not have.
+
+**Alternate routes are drawings, not routes.** Four scenarios, fixed polylines, fixed
+minute estimates, all authored by hand. Nothing is computed from geometry, the lines do not
+follow real streets, and the estimates are not derived from the congestion data they sit
+next to. Whether the agent surfaces them also depends on the planner picking the traffic
+tool — see the weakness noted above.
+
+**Risk forecasting is a heuristic, and the word "predictive" is doing a lot of work.**
+Three if/then rules over five districts, with a two-incident history threshold picked
+because it is the smallest number that is not a coincidence. There is no model of rainfall
+runoff, no drainage capacity, no asset condition, and no validation against what actually
+happened next — because the data is simulated and there is no "next". It surfaces a
+plausible correlation for an operator to judge, and the panel and the prompt both say so.
+
+**Coordination plans are not validated against real doctrine.** The impact table is
+authored for this project, not derived from the SOPs, and the plan is not checked against
+them. A plan can be sensible and still contradict a procedure the RAG index would have
+found.
+
+**Notifications go to one hardcoded address.** There are no subscriptions, no per-user
+routing and no digest — `EMAIL_NOTIFY_TO` is a single env var, by design for a demo. There
+is also no delivery confirmation anywhere in the UI for the high-severity trigger: it is
+fire-and-forget, so the app knows an alert was attempted and never whether it arrived.
+
+**Only high severity triggers an alert, and only on creation.** An incident escalated to
+high after the fact sends nothing, because the hook is in the creation path. Nor is there
+any rate limiting: a burst of high-severity reports is a burst of emails.
+
+**Reports persist to JSON files, not to a database.** Anything filed at runtime is held in
+memory and mirrored to `.data/reports.json` and `.data/photos.json`, so it survives a
+server restart during local development. Writes are atomic, a corrupt or version-mismatched
+file is discarded rather than half-read, and the store is capped (12 incidents, 40
+complaints, oldest dropped).
+
+**That persistence does not survive deployment.** Vercel's filesystem is read-only, so
+every write fails; this is caught, logged once, and the store runs in memory for the life
+of that instance. Worse, each serverless instance has its own memory, so a report filed
+against one instance can appear to vanish when the next request lands on another. Reports
+are effectively per-instance and ephemeral once deployed. The fix is a database, which
+this project deliberately does not have.
 
 **Two module graphs, one store — a real bug, now fixed.** Worth recording because it was
 invisible from the UI: Next.js compiles server components and route handlers separately, so
