@@ -1875,6 +1875,22 @@ body {
     padding-right: 2px;
   }
 
+  /*
+   * Without this the column silently eats its own content on a short viewport.
+   * The stack is a flex column with a max-height, so its panels are flex items
+   * that shrink below their natural height rather than overflowing — and since
+   * .panel sets overflow:hidden for its rounded corners, the surplus is simply
+   * cut off with no scrollbar anywhere, because the column never overflows
+   * either. Measured at 1280x700: the chat panel wanted 525px, was squeezed to
+   * 450px, and lost the last suggestion and the entire message composer.
+   *
+   * Holding the panels at their natural height pushes the overflow up to the
+   * column, where the scrollbar above can actually deal with it.
+   */
+  .columns > .stack:last-child > * {
+    flex-shrink: 0;
+  }
+
   .columns > .stack:last-child::-webkit-scrollbar {
     width: 9px;
   }
