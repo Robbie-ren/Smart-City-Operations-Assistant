@@ -405,5 +405,16 @@
     "status": "active",
     "description": "Secondary rear-end collision in the stationary queue on the Anna Nagar Arterial, roughly 400m back from the Exit 4 closure. Two vehicles, no injuries reported.",
     "cluster": "anna-nagar-collision"
+  },
+  {
+    "id": "INC-1038",
+    "type": "road_blockage",
+    "severity": "low",
+    "location": "Harbor Point",
+    "minutes_ago": 12,
+    "resolved_minutes_ago": null,
+    "status": "active",
+    "description": "Patrol unit reports Harbor Road reopened between Gate 3 and Dock St following pump-out. Standing water cleared, traffic flowing in both directions. Conflicts with the earlier impassability report on the same stretch.",
+    "cluster": "harbor-storm"
   }
 ]

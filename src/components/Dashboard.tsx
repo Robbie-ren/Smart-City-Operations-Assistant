@@ -61,6 +61,11 @@ export default function Dashboard({
 
   const selected = incidents.find((i) => i.id === selectedId) ?? null;
 
+  // The node path from the latest answered question, so the graph diagram can
+  // show the route that question actually took.
+  const lastPath =
+    [...messages].reverse().find((m) => m.role === "assistant" && m.path)?.path ?? [];
+
   async function ask(question: string) {
     if (busy || !hasKey) return;
 
@@ -270,7 +275,7 @@ export default function Dashboard({
 
         <div className="stack">
           <ChatPanel messages={messages} busy={busy} onSend={ask} disabled={!hasKey} />
-          <InsightsPanel disabled={!hasKey} />
+          <InsightsPanel disabled={!hasKey} lastPath={lastPath} />
         </div>
       </div>
     </div>

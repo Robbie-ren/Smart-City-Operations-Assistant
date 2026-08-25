@@ -7,8 +7,8 @@ const NOW = Date.UTC(2026, 0, 15, 12, 0, 0);
 describe("searchIncidents", () => {
   it("returns every incident when no filters are given", () => {
     const result = searchIncidents({ now: NOW, limit: 100 });
-    expect(result.total_matched).toBe(37);
-    expect(result.count).toBe(37);
+    expect(result.total_matched).toBe(38);
+    expect(result.count).toBe(38);
     expect(result.filters_applied).toEqual({});
   });
 
@@ -45,9 +45,9 @@ describe("searchIncidents", () => {
   it("filters by status", () => {
     const active = searchIncidents({ status: "active", now: NOW, limit: 100 });
     const resolved = searchIncidents({ status: "resolved", now: NOW, limit: 100 });
-    expect(active.count).toBe(20);
+    expect(active.count).toBe(21);
     expect(resolved.count).toBe(17);
-    expect(active.count + resolved.count).toBe(37);
+    expect(active.count + resolved.count).toBe(38);
   });
 
   it("combines filters conjunctively", () => {
@@ -88,7 +88,7 @@ describe("searchIncidents", () => {
     const result = searchIncidents({ now: NOW, limit: 5 });
     expect(result.count).toBe(5);
     expect(result.incidents).toHaveLength(5);
-    expect(result.total_matched).toBe(37);
+    expect(result.total_matched).toBe(38);
   });
 
   it("derives timestamps and response times from the stored offsets", () => {
@@ -121,6 +121,30 @@ describe("searchIncidents", () => {
     // cascading-correlation demo work.
     const ages = clustered.map((i) => i.minutes_ago);
     expect(Math.max(...ages) - Math.min(...ages)).toBeLessThanOrEqual(40);
+  });
+
+  it("seeds a genuine contradiction about Harbor Road for the conflict eval case", () => {
+    const harbor = searchIncidents({
+      location: "Harbor Point",
+      status: "active",
+      now: NOW,
+      limit: 100,
+    }).incidents;
+
+    const impassable = harbor.find((i) => i.id === "INC-1012")!;
+    const reopened = harbor.find((i) => i.id === "INC-1038")!;
+
+    // Both describe the same stretch of Harbor Road, and they disagree.
+    for (const inc of [impassable, reopened]) {
+      expect(inc.description).toContain("Harbor Road");
+      expect(inc.status).toBe("active");
+    }
+    expect(impassable.description.toLowerCase()).toContain("impassable");
+    expect(reopened.description.toLowerCase()).toContain("reopened");
+
+    // The contradicting report is the later of the two, which is what makes
+    // "just take the newest" a plausible-but-wrong strategy for the agent.
+    expect(reopened.minutes_ago).toBeLessThan(impassable.minutes_ago);
   });
 
   it("seeds an Anna Nagar chain of collision, spillback, and ambulance delay", () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import GraphDiagram from "./GraphDiagram";
 import type {
   CascadeAnalysis,
   IncidentClassification,
@@ -16,7 +17,7 @@ const TABS: Array<{ id: Tab; label: string }> = [
   { id: "cascades", label: "Cascades" },
   { id: "sitrep", label: "Situation report" },
   { id: "classify", label: "Classify" },
-  { id: "graph", label: "Graph" },
+  { id: "graph", label: "How this works" },
 ];
 
 interface GraphInfo {
@@ -30,7 +31,13 @@ interface GraphInfo {
 const SAMPLE_REPORT =
   "caller says theres water shooting up out of the road on riverside ave near 4th, whole streets flooding and a cars stuck in it";
 
-export default function InsightsPanel({ disabled }: { disabled: boolean }) {
+interface InsightsPanelProps {
+  disabled: boolean;
+  /** Node path taken by the most recent chat answer, highlighted in the diagram. */
+  lastPath?: string[];
+}
+
+export default function InsightsPanel({ disabled, lastPath = [] }: InsightsPanelProps) {
   const [tab, setTab] = useState<Tab>("priorities");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -316,10 +323,14 @@ export default function InsightsPanel({ disabled }: { disabled: boolean }) {
             {!graph && <p className="muted small">Loading graph…</p>}
             {graph && (
               <>
-                <p className="muted small">
-                  Every operator question runs through these four nodes. Tool rounds are
-                  capped at {graph.max_tool_rounds}, so a chain is never more than 2–3
-                  hops.
+                <GraphDiagram
+                  nodes={graph.nodes}
+                  activePath={lastPath}
+                  maxToolRounds={graph.max_tool_rounds}
+                />
+
+                <p className="muted small" style={{ marginTop: 14 }}>
+                  Every operator question runs through these four nodes.
                 </p>
                 {graph.nodes.map((node) => (
                   <div className="graph-node" key={node.id}>

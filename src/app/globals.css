@@ -895,3 +895,92 @@ textarea.free {
   padding-left: 10px;
   border-left: 1px solid var(--border);
 }
+
+/* ---------- graph diagram ---------- */
+
+.gd-wrap {
+  margin-bottom: 4px;
+}
+
+.gd-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.gd-node {
+  fill: var(--panel-2);
+  stroke: var(--border);
+  stroke-width: 1.2;
+}
+
+.gd-node.active {
+  fill: color-mix(in srgb, var(--accent) 16%, var(--panel-2));
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+
+.gd-node-id {
+  fill: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  text-anchor: middle;
+}
+
+.gd-node-role {
+  fill: var(--muted);
+  font-size: 9.5px;
+  font-family: system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+.gd-terminal {
+  fill: transparent;
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+
+.gd-terminal-label {
+  fill: var(--muted);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-anchor: middle;
+  letter-spacing: 0.06em;
+}
+
+.gd-edge {
+  stroke: var(--border);
+  stroke-width: 1.4;
+  fill: none;
+}
+
+.gd-edge.active {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.gd-arrowhead {
+  fill: var(--border);
+}
+
+.gd-arrowhead.active {
+  fill: var(--accent);
+}
+
+.gd-edge-label {
+  fill: var(--muted);
+  font-size: 9px;
+  font-family: system-ui, sans-serif;
+}
+
+.gd-edge-label.anchor-start {
+  text-anchor: start;
+}
+
+.gd-caption {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin: 8px 0 0;
+  line-height: 1.5;
+}

@@ -66,6 +66,58 @@ chain is never more than 2–3 hops. The cap is enforced in code, not by asking 
 nicely. The routing predicates are deliberately free of any LangGraph or model import so
 they can be unit-tested directly.
 
+### The agent graph
+
+The same structure is drawn in the app under **Agent insights → How this works**, where it
+also highlights the path your last question actually took. Both the drawing and this
+diagram are generated from `describeGraph()` in `src/lib/agent/graph.ts`, so neither can
+drift from the graph it documents.
+
+```
+                            ┌───────────┐
+                            │   START   │
+                            └─────┬─────┘
+                                  │
+                       ┌──────────▼──────────┐
+              ┌────────┤    plan_response    │
+              │        │   router / planner  │
+    no tools  │        └──────────┬──────────┘
+     needed   │                   │ tools planned
+              │                   │
+              │        ┌──────────▼──────────┐◄───────────┐
+              │        │    execute_tools    │            │
+              │        │   tool execution    ├────┐       │
+              │        └──────────┬──────────┘    │       │
+              │                   │ under         │ round │ gaps
+              │                   │ round cap     │ cap   │ found
+              │                   │               │ hit   │
+              │        ┌──────────▼──────────┐    │       │
+              │        │   assess_coverage   ├────────────┘
+              │        │     reflection      │    │
+              │        └──────────┬──────────┘    │
+              │                   │ sufficient    │
+              │                   │               │
+              │        ┌──────────▼──────────┐    │
+              └───────►│  synthesize_answer  │◄───┘
+                       │ synthesis + citations│
+                       └──────────┬──────────┘
+                                  │
+                            ┌─────▼─────┐
+                            │    END    │
+                            └───────────┘
+```
+
+| Node | Role | What it decides |
+| --- | --- | --- |
+| `plan_response` | Router / planner | Which of the six tools this question needs, before any run |
+| `execute_tools` | Tool execution | Runs the planned calls concurrently against the city data |
+| `assess_coverage` | Reflection | Whether a named gap remains, or the answer can be written |
+| `synthesize_answer` | Synthesis | The operator-facing answer, citing any SOP used |
+
+The loop back from `assess_coverage` to `execute_tools` is the reflection hop. The
+[ablation](#model-ablation) measures what it is worth: about one eval check, for ~2s and
+~26% more cost per question.
+
 ---
 
 ## GenAI concepts demonstrated

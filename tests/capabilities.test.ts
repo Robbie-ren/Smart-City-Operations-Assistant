@@ -74,15 +74,15 @@ describe("findCascadeCandidates", () => {
 describe("situationStats", () => {
   it("counts incidents consistently", () => {
     const stats = situationStats(NOW);
-    expect(stats.total).toBe(37);
+    expect(stats.total).toBe(38);
     expect(stats.active + stats.resolved).toBe(stats.total);
 
     const severitySum = Object.values(stats.by_severity).reduce((a, b) => a + b, 0);
     const typeSum = Object.values(stats.by_type).reduce((a, b) => a + b, 0);
     const locationSum = Object.values(stats.by_location).reduce((a, b) => a + b, 0);
-    expect(severitySum).toBe(37);
-    expect(typeSum).toBe(37);
-    expect(locationSum).toBe(37);
+    expect(severitySum).toBe(38);
+    expect(typeSum).toBe(38);
+    expect(locationSum).toBe(38);
   });
 
   it("computes response times only over resolved incidents", () => {
