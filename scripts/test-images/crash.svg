@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+  <defs>
+    <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6f8296"/>
+      <stop offset="100%" stop-color="#b4bfc8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="600" fill="url(#sky3)"/>
+
+  <!-- buildings behind the junction -->
+  <rect x="0" y="140" width="200" height="230" fill="#79706a"/>
+  <rect x="215" y="180" width="150" height="190" fill="#6d655f"/>
+  <rect x="660" y="150" width="240" height="220" fill="#807771"/>
+  <g fill="#4a545e">
+    <rect x="30" y="175" width="34" height="44"/><rect x="90" y="175" width="34" height="44"/>
+    <rect x="30" y="245" width="34" height="44"/><rect x="90" y="245" width="34" height="44"/>
+    <rect x="690" y="185" width="36" height="46"/><rect x="760" y="185" width="36" height="46"/>
+    <rect x="690" y="260" width="36" height="46"/><rect x="760" y="260" width="36" height="46"/>
+  </g>
+
+  <!-- junction tarmac -->
+  <rect x="0" y="370" width="900" height="230" fill="#525252"/>
+  <rect x="0" y="370" width="900" height="7" fill="#8b8b8b"/>
+  <!-- crossing stripes -->
+  <g fill="#e6e6e6" opacity="0.85">
+    <rect x="30" y="560" width="52" height="16"/><rect x="110" y="560" width="52" height="16"/>
+    <rect x="190" y="560" width="52" height="16"/><rect x="270" y="560" width="52" height="16"/>
+  </g>
+
+  <!-- car A: struck side-on, sitting across the lane -->
+  <g transform="rotate(-13 430 470)">
+    <path d="M300 452 l26 -46 h118 l30 46 z" fill="#c9d0d6"/>
+    <path d="M330 448 l16 -32 h82 l20 32 z" fill="#3b4854"/>
+    <rect x="292" y="448" width="192" height="30" rx="8" fill="#b3bac0"/>
+    <circle cx="330" cy="484" r="15" fill="#22262a"/>
+    <circle cx="446" cy="484" r="15" fill="#22262a"/>
+    <!-- crumpled front wing -->
+    <path d="M462 448 l30 6 l-8 26 l-24 -4 z" fill="#8d9298"/>
+    <path d="M470 452 l18 10 M474 466 l16 6" stroke="#5c6167" stroke-width="3"/>
+  </g>
+
+  <!-- car B: nose buried into car A's flank -->
+  <g transform="rotate(20 610 452)">
+    <path d="M520 436 l24 -42 h108 l28 42 z" fill="#b8342e"/>
+    <path d="M548 432 l14 -28 h76 l18 28 z" fill="#3b4854"/>
+    <rect x="513" y="432" width="176" height="28" rx="8" fill="#9d2a25"/>
+    <circle cx="549" cy="466" r="14" fill="#22262a"/>
+    <circle cx="655" cy="466" r="14" fill="#22262a"/>
+    <!-- crushed bonnet -->
+    <path d="M505 432 l-26 10 l10 22 l24 -6 z" fill="#7f221e"/>
+    <path d="M497 440 l-14 12 M501 456 l-16 8" stroke="#5a1815" stroke-width="3"/>
+  </g>
+
+  <!-- shattered glass and debris between them -->
+  <g fill="#dfe7ec" opacity="0.9">
+    <polygon points="486,502 496,494 500,506 488,510"/>
+    <polygon points="516,516 528,508 532,520 519,524"/>
+    <polygon points="462,524 472,517 477,528 464,531"/>
+    <polygon points="546,498 556,492 559,502 548,505"/>
+    <polygon points="500,538 510,532 514,542 502,545"/>
+  </g>
+  <g fill="#3a3a3a" opacity="0.8">
+    <rect x="560" y="530" width="40" height="8" rx="3" transform="rotate(12 580 534)"/>
+    <rect x="430" y="546" width="30" height="7" rx="3" transform="rotate(-8 445 549)"/>
+  </g>
+
+  <!-- fluid pooling under the impact -->
+  <ellipse cx="520" cy="520" rx="72" ry="16" fill="#2b2b2b" opacity="0.45"/>
+
+  <!-- traffic signal -->
+  <g>
+    <rect x="812" y="300" width="11" height="118" fill="#3a3a3a"/>
+    <rect x="799" y="238" width="37" height="76" rx="7" fill="#2b2b2b"/>
+    <circle cx="817" cy="258" r="10" fill="#e04a3a"/>
+    <circle cx="817" cy="282" r="9" fill="#4a4a4a"/>
+    <circle cx="817" cy="302" r="9" fill="#4a4a4a"/>
+  </g>
+
+  <!-- bystander at a distance -->
+  <g>
+    <circle cx="140" cy="404" r="12" fill="#d9b48f"/>
+    <rect x="130" y="417" width="21" height="40" rx="6" fill="#2f5f8a"/>
+    <rect x="133" y="455" width="6" height="28" fill="#33363b"/>
+    <rect x="143" y="455" width="6" height="28" fill="#33363b"/>
+  </g>
+</svg>

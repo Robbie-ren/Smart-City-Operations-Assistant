@@ -15,6 +15,7 @@ import trafficRaw from "@/data/traffic.json";
 import weatherRaw from "@/data/weather.json";
 import locationsRaw from "@/data/locations.json";
 import sopsRaw from "@/data/sops.json";
+import { getReportedIncidents } from "./incidentStore";
 
 import type {
   Department,
@@ -73,7 +74,22 @@ export function resolveDistrict(input: string): District | null {
   );
 }
 
+/**
+ * The seed log plus anything filed through the operator report form this
+ * process lifetime, newest reports first.
+ *
+ * This concatenation is the *only* place the multimodal reporting feature
+ * touches the existing system. Because everything downstream — the incident
+ * list, the map, priority ranking, cascade detection, the situation report and
+ * the agent's own `search_incidents` tool — reads incidents through this one
+ * function, a photo-reported incident participates in all of them without a
+ * single conditional anywhere else.
+ */
 export function getIncidents(now: number = Date.now()): Incident[] {
+  return [...getReportedIncidents(now), ...getSeedIncidents(now)];
+}
+
+function getSeedIncidents(now: number): Incident[] {
   return (incidentsRaw as RawIncident[]).map((raw) => {
     const reportedAt = now - raw.minutes_ago * 60_000;
     const resolvedAt =

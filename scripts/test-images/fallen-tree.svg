@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7d8fa3"/>
+      <stop offset="100%" stop-color="#bcc7cf"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="600" fill="url(#sky2)"/>
+
+  <!-- treeline / verge -->
+  <rect x="0" y="300" width="900" height="90" fill="#4e5f42"/>
+  <g fill="#3f5136">
+    <circle cx="70" cy="300" r="55"/><circle cx="140" cy="285" r="48"/>
+    <circle cx="790" cy="295" r="52"/><circle cx="860" cy="305" r="45"/>
+  </g>
+
+  <!-- road -->
+  <rect x="0" y="380" width="900" height="220" fill="#585858"/>
+  <rect x="0" y="380" width="900" height="8" fill="#8e8e8e"/>
+  <!-- centre line, interrupted by the trunk -->
+  <g fill="#e8dc74">
+    <rect x="40" y="487" width="70" height="9"/>
+    <rect x="150" y="487" width="70" height="9"/>
+    <rect x="700" y="487" width="70" height="9"/>
+    <rect x="810" y="487" width="70" height="9"/>
+  </g>
+
+  <!-- fallen trunk lying across both lanes -->
+  <g>
+    <path d="M-10 452 C 220 392, 560 520, 910 436 L 910 492 C 560 578, 220 452, -10 512 Z"
+          fill="#6b4f31"/>
+    <path d="M-10 470 C 230 414, 555 536, 910 456" stroke="#543d25" stroke-width="9" fill="none"/>
+    <path d="M-10 494 C 230 440, 555 560, 910 478" stroke="#7d5e3a" stroke-width="5" fill="none" opacity="0.8"/>
+    <!-- torn root plate at the kerb -->
+    <g fill="#5b4229">
+      <path d="M-10 430 l70 -34 l26 40 l52 -20 l14 46 l-50 40 l-96 12 z"/>
+    </g>
+    <!-- branches -->
+    <g stroke="#5f4529" stroke-width="11" fill="none" stroke-linecap="round">
+      <path d="M400 448 l-60 -78"/><path d="M470 462 l52 -92"/>
+      <path d="M600 486 l38 -66"/><path d="M330 440 l-30 -58"/>
+    </g>
+    <g fill="#4a6238" opacity="0.95">
+      <circle cx="336" cy="366" r="34"/><circle cx="527" cy="366" r="40"/>
+      <circle cx="643" cy="416" r="30"/><circle cx="296" cy="380" r="26"/>
+      <circle cx="565" cy="404" r="26"/>
+    </g>
+    <!-- scattered debris on the tarmac -->
+    <g fill="#6b4f31">
+      <rect x="230" y="540" width="46" height="9" rx="4" transform="rotate(14 253 544)"/>
+      <rect x="690" y="556" width="38" height="8" rx="4" transform="rotate(-9 709 560)"/>
+      <rect x="470" y="566" width="30" height="7" rx="3" transform="rotate(22 485 569)"/>
+    </g>
+  </g>
+
+  <!-- car stopped short of the trunk, brake lights on -->
+  <g>
+    <path d="M735 372 l20 -34 h86 l24 34 z" fill="#dfe3e6"/>
+    <path d="M757 368 l13 -24 h60 l16 24 z" fill="#40505e"/>
+    <rect x="729" y="368" width="140" height="26" rx="7" fill="#c7ccd1"/>
+    <circle cx="757" cy="398" r="12" fill="#22262a"/>
+    <circle cx="843" cy="398" r="12" fill="#22262a"/>
+    <rect x="731" y="374" width="14" height="9" rx="3" fill="#e03b3b"/>
+    <rect x="855" y="374" width="14" height="9" rx="3" fill="#e03b3b"/>
+  </g>
+
+  <!-- second car queued behind -->
+  <g opacity="0.95">
+    <path d="M60 360 l17 -28 h72 l20 28 z" fill="#3f6ea8"/>
+    <rect x="55" y="357" width="118" height="22" rx="6" fill="#35608f"/>
+    <circle cx="80" cy="382" r="10" fill="#22262a"/>
+    <circle cx="152" cy="382" r="10" fill="#22262a"/>
+  </g>
+</svg>

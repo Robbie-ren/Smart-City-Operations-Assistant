@@ -57,6 +57,34 @@ export interface Incident extends Omit<RawIncident, "minutes_ago" | "resolved_mi
   resolved_at: string | null;
   /** Minutes between report and resolution. Null while the incident is active. */
   response_minutes: number | null;
+
+  /**
+   * Present only on incidents filed through the operator report form. Seed
+   * incidents leave these undefined, so every existing consumer is unaffected —
+   * a reported incident is an ordinary Incident that happens to carry a photo.
+   */
+  source?: "operator_report";
+  /**
+   * Whether a photo was filed with this report — a flag, not the image.
+   *
+   * The image itself is deliberately NOT on this object. `searchIncidents`
+   * hands whole Incident objects to the agent as tool observations, so a base64
+   * data URL here would be serialised straight into a model prompt. The UI
+   * fetches the photo by id from /api/report instead.
+   */
+  has_photo?: boolean;
+}
+
+/** What a vision model reads off an uploaded incident photo. */
+export interface ImageAssessment {
+  visible: string;
+  identifiable: boolean;
+  unclear_reason: string | null;
+  type: IncidentType | null;
+  severity: Severity | null;
+  location_hint: string | null;
+  safety_concerns: string[];
+  confidence: number;
 }
 
 export interface Resource {

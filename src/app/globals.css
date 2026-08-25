@@ -1890,3 +1890,135 @@ body {
 .chat-log {
   height: 400px;
 }
+
+/* ---------------------------------------------------------------------------
+   Multimodal incident reporting
+   --------------------------------------------------------------------------- */
+
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+/* The real input is hidden and driven by its label, because the native file
+   button cannot be styled to match the rest of the command-centre chrome. */
+.photo-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.photo-row label.btn {
+  cursor: pointer;
+}
+
+.photo-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 180px;
+}
+
+.photo-preview {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  margin-top: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.report-filed,
+.report-rejected {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+}
+
+.report-rejected {
+  border-color: var(--medium);
+}
+
+.report-filed {
+  border-color: var(--accent-dim);
+}
+
+.report-filed-head {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.assessment {
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--panel-3);
+  margin-bottom: 10px;
+}
+
+.assessment-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hazards {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--medium);
+}
+
+/* --- photo evidence on the incident detail card --- */
+
+.photo-evidence {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--panel-2);
+}
+
+.photo-evidence-head {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+/* Side by side where there is room; stacked on a narrow panel, since the photo
+   is unreadable much below 260px. */
+.photo-evidence-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 720px) {
+  .photo-evidence-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.photo-evidence-img {
+  width: 100%;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  display: block;
+}
+
+.photo-evidence-read {
+  min-width: 0;
+}
+
+.kv.tight dt,
+.kv.tight dd {
+  padding: 2px 0;
+}

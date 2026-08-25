@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8fa4b8"/>
+      <stop offset="100%" stop-color="#c9d3da"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6b7f6a" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#4a5c52" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="600" fill="url(#sky)"/>
+
+  <!-- buildings -->
+  <rect x="0" y="150" width="150" height="260" fill="#7d7266"/>
+  <rect x="160" y="110" width="130" height="300" fill="#8c8073"/>
+  <rect x="620" y="130" width="150" height="280" fill="#847a6d"/>
+  <rect x="780" y="170" width="120" height="240" fill="#736a5f"/>
+  <g fill="#4b5560">
+    <rect x="20" y="180" width="30" height="40"/><rect x="70" y="180" width="30" height="40"/>
+    <rect x="20" y="250" width="30" height="40"/><rect x="70" y="250" width="30" height="40"/>
+    <rect x="180" y="150" width="32" height="42"/><rect x="235" y="150" width="32" height="42"/>
+    <rect x="180" y="220" width="32" height="42"/><rect x="235" y="220" width="32" height="42"/>
+    <rect x="640" y="170" width="32" height="42"/><rect x="700" y="170" width="32" height="42"/>
+    <rect x="640" y="240" width="32" height="42"/><rect x="700" y="240" width="32" height="42"/>
+  </g>
+
+  <!-- distant road surface, dry -->
+  <rect x="0" y="400" width="900" height="30" fill="#5a5a5a"/>
+
+  <!-- floodwater covering the roadway -->
+  <rect x="0" y="418" width="900" height="182" fill="url(#water)"/>
+  <g stroke="#a9bcae" stroke-width="2.5" fill="none" opacity="0.55">
+    <path d="M40 470 q30 -8 60 0 t60 0"/>
+    <path d="M300 500 q35 -9 70 0 t70 0"/>
+    <path d="M560 462 q30 -8 60 0 t60 0"/>
+    <path d="M120 545 q40 -10 80 0 t80 0"/>
+    <path d="M600 560 q40 -10 80 0 t80 0"/>
+  </g>
+  <g fill="#ffffff" opacity="0.30">
+    <ellipse cx="230" cy="487" rx="55" ry="7"/>
+    <ellipse cx="700" cy="520" rx="70" ry="8"/>
+    <ellipse cx="420" cy="545" rx="60" ry="7"/>
+  </g>
+
+  <!-- half-submerged car: only the upper body shows above the water line -->
+  <g>
+    <path d="M300 470 l22 -42 h108 l26 42 z" fill="#9b2f2f"/>
+    <path d="M330 466 l14 -30 h74 l18 30 z" fill="#2f3b46" opacity="0.85"/>
+    <rect x="296" y="466" width="166" height="16" rx="5" fill="#7d2626"/>
+    <ellipse cx="379" cy="486" rx="98" ry="10" fill="#3f5049" opacity="0.75"/>
+  </g>
+
+  <!-- second vehicle, deeper in -->
+  <g opacity="0.9">
+    <path d="M600 452 l16 -30 h78 l19 30 z" fill="#2f4f7a"/>
+    <rect x="597" y="449" width="119" height="12" rx="4" fill="#26405f"/>
+    <ellipse cx="656" cy="464" rx="72" ry="8" fill="#3f5049" opacity="0.7"/>
+  </g>
+
+  <!-- street sign, legible -->
+  <g>
+    <rect x="112" y="300" width="12" height="150" fill="#3d3d3d"/>
+    <rect x="52" y="288" width="150" height="34" rx="4" fill="#1f5c3a" stroke="#ffffff" stroke-width="2"/>
+    <text x="127" y="311" font-family="Arial, Helvetica, sans-serif" font-size="19"
+          fill="#ffffff" text-anchor="middle" letter-spacing="1">RIVERSIDE AVE</text>
+  </g>
+
+  <!-- pedestrian on the kerb, water at mid-shin -->
+  <g>
+    <circle cx="812" cy="392" r="13" fill="#d9b48f"/>
+    <rect x="801" y="406" width="23" height="44" rx="7" fill="#c2452f"/>
+    <rect x="804" y="448" width="7" height="30" fill="#2f3a4a"/>
+    <rect x="815" y="448" width="7" height="30" fill="#2f3a4a"/>
+  </g>
+
+  <!-- submerged kerb line hinting at depth -->
+  <rect x="0" y="414" width="900" height="5" fill="#8d9a90" opacity="0.6"/>
+</svg>

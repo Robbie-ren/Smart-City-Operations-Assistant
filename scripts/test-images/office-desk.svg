@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+  <!--
+    The control image. Nothing here is a city incident, so a correct system
+    answers "identifiable: false" instead of stretching this into a category.
+  -->
+  <rect width="900" height="600" fill="#d8d2c8"/>
+
+  <!-- wall and skirting -->
+  <rect x="0" y="0" width="900" height="330" fill="#e2ddd4"/>
+  <rect x="0" y="322" width="900" height="10" fill="#c7c0b4"/>
+
+  <!-- framed picture on the wall -->
+  <rect x="640" y="60" width="170" height="120" rx="3" fill="#8a7f70"/>
+  <rect x="652" y="72" width="146" height="96" fill="#9db4a8"/>
+
+  <!-- desk -->
+  <rect x="0" y="330" width="900" height="30" fill="#a8825c"/>
+  <rect x="0" y="360" width="900" height="240" fill="#8f6c48"/>
+
+  <!-- laptop -->
+  <g>
+    <path d="M300 330 l30 -130 h190 l30 130 z" fill="#3f4650"/>
+    <path d="M316 322 l25 -112 h158 l25 112 z" fill="#5d6b7d"/>
+    <rect x="286" y="330" width="288" height="18" rx="5" fill="#2f353d"/>
+    <rect x="300" y="335" width="260" height="8" rx="3" fill="#464e58"/>
+  </g>
+
+  <!-- mug -->
+  <g>
+    <rect x="620" y="262" width="70" height="70" rx="8" fill="#c85f4a"/>
+    <path d="M690 280 q28 18 0 36" stroke="#c85f4a" stroke-width="10" fill="none"/>
+    <ellipse cx="655" cy="264" rx="34" ry="8" fill="#8f4132"/>
+  </g>
+
+  <!-- notebook and pen -->
+  <g>
+    <rect x="120" y="290" width="130" height="44" rx="3" fill="#f2efe8" transform="rotate(-6 185 312)"/>
+    <g stroke="#c2bdb2" stroke-width="2">
+      <line x1="132" y1="302" x2="240" y2="291"/>
+      <line x1="134" y1="313" x2="242" y2="302"/>
+    </g>
+    <rect x="140" y="340" width="96" height="8" rx="4" fill="#2f5f8a" transform="rotate(4 188 344)"/>
+  </g>
+
+  <!-- desk plant -->
+  <g>
+    <rect x="782" y="272" width="60" height="58" rx="5" fill="#a86a4a"/>
+    <g fill="#4e7a4a">
+      <ellipse cx="796" cy="252" rx="16" ry="30" transform="rotate(-22 796 252)"/>
+      <ellipse cx="828" cy="250" rx="15" ry="30" transform="rotate(20 828 250)"/>
+      <ellipse cx="812" cy="238" rx="14" ry="32"/>
+    </g>
+  </g>
+</svg>

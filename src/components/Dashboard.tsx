@@ -55,18 +55,46 @@ export default function Dashboard({
   /** What the agent is doing right now, streamed from the graph as it runs. */
   const [liveSteps, setLiveSteps] = useState<LiveStep[]>([]);
 
+  /**
+   * Incidents filed through the report form during this page's lifetime.
+   *
+   * The server already holds them, so a refresh would pick them up anyway; this
+   * only avoids making the operator reload to see what they just filed. The
+   * dedupe by id is what keeps the two paths from double-counting after a
+   * refresh.
+   */
+  const [filed, setFiled] = useState<Incident[]>([]);
+
+  const allIncidents = useMemo(() => {
+    const seen = new Set(incidents.map((i) => i.id));
+    return [...filed.filter((i) => !seen.has(i.id)), ...incidents];
+  }, [incidents, filed]);
+
   const visible = useMemo(
     () =>
-      incidents.filter(
+      allIncidents.filter(
         (i) =>
           (status === "all" || i.status === status) &&
           (severity === "all" || i.severity === severity) &&
           (district === "all" || i.location === district)
       ),
-    [incidents, status, severity, district]
+    [allIncidents, status, severity, district]
   );
 
-  const selected = incidents.find((i) => i.id === selectedId) ?? null;
+  const selected = allIncidents.find((i) => i.id === selectedId) ?? null;
+
+  /**
+   * A freshly filed incident is selected straight away, and the filters are
+   * relaxed if they would have hidden it — filing a report and seeing nothing
+   * happen would read as a failure.
+   */
+  function onIncidentFiled(incident: Incident) {
+    setFiled((prev) => [incident, ...prev]);
+    setSelectedId(incident.id);
+    if (status === "resolved") setStatus("active");
+    if (severity !== "all" && severity !== incident.severity) setSeverity("all");
+    if (district !== "all" && district !== incident.location) setDistrict("all");
+  }
 
   // The node path from the latest answered question, so the graph diagram can
   // show the route that question actually took.
@@ -265,14 +293,18 @@ export default function Dashboard({
     }
   }
 
-  const severityCounts = useMemo(() => {
-    const active = incidents.filter((i) => i.status === "active");
+  // Counted from the merged list, not the server-rendered posture, so the
+  // headline figure and its severity breakdown cannot disagree with each other
+  // the moment an incident is filed from the report form.
+  const activeCounts = useMemo(() => {
+    const active = allIncidents.filter((i) => i.status === "active");
     return {
+      total: active.length,
       high: active.filter((i) => i.severity === "high").length,
       medium: active.filter((i) => i.severity === "medium").length,
       low: active.filter((i) => i.severity === "low").length,
     };
-  }, [incidents]);
+  }, [allIncidents]);
 
   return (
     <div className="shell">
@@ -300,11 +332,11 @@ export default function Dashboard({
       {/* Summary bar */}
       <div className="summary">
         <div className="stat">
-          <div className="stat-n">{posture.activeIncidents}</div>
+          <div className="stat-n">{activeCounts.total}</div>
           <div className="stat-k">Active incidents</div>
           <div className="stat-sub">
-            {severityCounts.high} high · {severityCounts.medium} medium ·{" "}
-            {severityCounts.low} low
+            {activeCounts.high} high · {activeCounts.medium} medium ·{" "}
+            {activeCounts.low} low
           </div>
         </div>
 
@@ -416,7 +448,7 @@ export default function Dashboard({
               </header>
               <IncidentDetail
                 incident={selected}
-                allIncidents={incidents}
+                allIncidents={allIncidents}
                 resources={resources}
                 onSelect={setSelectedId}
                 onAsk={ask}
@@ -426,7 +458,7 @@ export default function Dashboard({
           )}
 
           <ActivityTimeline
-            incidents={incidents}
+            incidents={allIncidents}
             selectedId={selectedId}
             onSelect={setSelectedId}
           />
@@ -441,7 +473,11 @@ export default function Dashboard({
             disabled={!hasKey}
           />
           <QualityMetrics messages={messages} tracing={tracing} />
-          <InsightsPanel disabled={!hasKey} lastPath={lastPath} />
+          <InsightsPanel
+            disabled={!hasKey}
+            lastPath={lastPath}
+            onIncidentFiled={onIncidentFiled}
+          />
         </div>
       </div>
     </div>

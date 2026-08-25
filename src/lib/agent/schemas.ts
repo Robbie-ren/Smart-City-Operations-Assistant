@@ -154,6 +154,72 @@ export const IncidentClassificationSchema = z.object({
 
 export type IncidentClassification = z.infer<typeof IncidentClassificationSchema>;
 
+/**
+ * Multimodal: what a vision model reads off an uploaded photo.
+ *
+ * This is deliberately NOT the same shape as IncidentClassification. It is the
+ * evidence, not the verdict: the photo can show water across a road, but only
+ * the classifier knows the district list and which department owns what. Keeping
+ * them separate is what lets the image feed the existing text classifier instead
+ * of replacing it.
+ */
+export const ImageAssessmentSchema = z.object({
+  // Description before labels, for the same reason as the classifier's
+  // reasoning field: make the model look before it commits.
+  visible: z
+    .string()
+    .describe(
+      "What is literally visible in the image, in two or three sentences. Describe only what you can actually see."
+    ),
+  identifiable: z
+    .boolean()
+    .describe(
+      "True only if the image plainly shows a city incident of one of the listed types. False for an unclear, unrelated, or ambiguous image."
+    ),
+  unclear_reason: z
+    .string()
+    .nullable()
+    .describe(
+      "When identifiable is false, one sentence on why — too dark, too close, nothing of operational interest, and so on. Null when identifiable is true."
+    ),
+  type: z
+    .enum([
+      "traffic_accident",
+      "road_blockage",
+      "water_issue",
+      "power_outage",
+      "complaint",
+      "waste",
+      "weather",
+    ])
+    .nullable()
+    .describe("The incident type the image shows. Null when identifiable is false."),
+  severity: z
+    .enum(["low", "medium", "high"])
+    .nullable()
+    .describe(
+      "Apparent severity judged from the image alone. Null when identifiable is false."
+    ),
+  location_hint: z
+    .string()
+    .nullable()
+    .describe(
+      "A place name you can actually READ in the image — a street sign, a shopfront, a bus stop. Null if no name is legible. Never infer a place from scenery."
+    ),
+  safety_concerns: z
+    .array(z.string())
+    .describe(
+      "Hazards visible to anyone approaching: live cables, deep water, fuel, unstable structures, people at risk. Empty if none are visible."
+    ),
+  confidence: z
+    .number()
+    .min(0)
+    .max(1)
+    .describe("Confidence in the type assessment, from the image alone."),
+});
+
+export type ImageAssessment = z.infer<typeof ImageAssessmentSchema>;
+
 /** Step 4: priority ranking of active incidents. */
 export const PriorityRankingSchema = z.object({
   ranking: z.array(

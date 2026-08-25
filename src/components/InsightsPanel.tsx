@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import GraphDiagram from "./GraphDiagram";
+import ReportIncident from "./ReportIncident";
+import type { Incident } from "@/lib/types";
 import type {
   CascadeAnalysis,
   IncidentClassification,
@@ -10,13 +12,14 @@ import type {
 } from "@/lib/agent/schemas";
 import type { CascadeCandidate } from "@/lib/agent/capabilities";
 
-type Tab = "priorities" | "cascades" | "sitrep" | "classify" | "graph";
+type Tab = "priorities" | "cascades" | "sitrep" | "classify" | "report" | "graph";
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: "priorities", label: "Priorities" },
   { id: "cascades", label: "Cascades" },
   { id: "sitrep", label: "Situation report" },
   { id: "classify", label: "Classify" },
+  { id: "report", label: "Report incident" },
   { id: "graph", label: "How this works" },
 ];
 
@@ -35,9 +38,15 @@ interface InsightsPanelProps {
   disabled: boolean;
   /** Node path taken by the most recent chat answer, highlighted in the diagram. */
   lastPath?: string[];
+  /** Bubbles a newly filed incident up to the dashboard's incident list. */
+  onIncidentFiled: (incident: Incident) => void;
 }
 
-export default function InsightsPanel({ disabled, lastPath = [] }: InsightsPanelProps) {
+export default function InsightsPanel({
+  disabled,
+  lastPath = [],
+  onIncidentFiled,
+}: InsightsPanelProps) {
   const [tab, setTab] = useState<Tab>("priorities");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -316,6 +325,10 @@ export default function InsightsPanel({ disabled, lastPath = [] }: InsightsPanel
               </div>
             )}
           </>
+        )}
+
+        {tab === "report" && (
+          <ReportIncident disabled={disabled} onFiled={onIncidentFiled} />
         )}
 
         {tab === "graph" && (

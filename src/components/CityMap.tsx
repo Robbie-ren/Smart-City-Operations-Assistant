@@ -96,21 +96,39 @@ export default function CityMap({
   // Fan incidents out around their district centre. The offset is derived from
   // the incident's index within its district, so a pin never moves between
   // renders and two incidents never land on the same pixel.
-  const pins = useMemo(() => {
+  //
+  // An incident whose district could not be resolved gets no pin at all. Every
+  // seed incident has a real district, but a report filed from a photo with no
+  // legible street sign and no operator note is honestly located "Unknown", and
+  // dropping that at the city centre would draw a confident pin on a place the
+  // incident is not. It is counted below the map instead.
+  const { pins, unplaced } = useMemo(() => {
     const seen = new Map<string, number>();
-    return incidents.map((incident) => {
+    const placed: Array<{ incident: Incident; lat: number; lng: number }> = [];
+    let missing = 0;
+
+    for (const incident of incidents) {
       const district = districts.find((d) => d.name === incident.location);
+      if (!district) {
+        missing++;
+        continue;
+      }
+
       const n = seen.get(incident.location) ?? 0;
       seen.set(incident.location, n + 1);
 
       const angle = n * 2.399;
       const radius = 0.0016 + Math.sqrt(n) * 0.0014;
-      const lat = (district?.lat ?? centre[0]) + Math.sin(angle) * radius;
-      const lng = (district?.lng ?? centre[1]) + Math.cos(angle) * radius * 1.3;
 
-      return { incident, lat, lng };
-    });
-  }, [incidents, districts, centre]);
+      placed.push({
+        incident,
+        lat: district.lat + Math.sin(angle) * radius,
+        lng: district.lng + Math.cos(angle) * radius * 1.3,
+      });
+    }
+
+    return { pins: placed, unplaced: missing };
+  }, [incidents, districts]);
 
   return (
     <div className="map-shell">
@@ -182,6 +200,11 @@ export default function CityMap({
           <i className="dot sev-low" /> low
         </span>
         <span className="muted">faded = resolved</span>
+        {unplaced > 0 && (
+          <span className="muted">
+            {unplaced} not mapped (location unknown)
+          </span>
+        )}
         <span className="muted">
           basemap is real geography; the incidents on it are simulated
         </span>
